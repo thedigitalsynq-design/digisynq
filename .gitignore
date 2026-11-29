@@ -1,7 +1,18 @@
-# Archive and temp folders
-_archive/
-scratch/
+# Dependencies
+node_modules/
+
+# Production build & TS incremental cache
+dist/
+dist-ssr/
+tsconfig.tsbuildinfo
+
+# Logs & local environment
 *.log
-*.bak
+.env
+.env.*
+
+# OS & editor files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

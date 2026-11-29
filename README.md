@@ -1,28 +1,26 @@
-# DigiSynq — The Entertainment Ecosystem, Synchronized
+# DIGISYNCO — Entertainment Ecosystem Stewardship
 
-> **DigiSynq connects the dots, coordinates the dots and helps the dots create more value — without owning the dots.**
+DIGISYNCO is an interactive entertainment-industry stewardship and release synchronization platform covering **1,125 stakeholder intersections** across **25 entertainment sectors**, **45 core roles**, and **24 production stages**.
 
-An asset-light ecosystem coordination, synchronization, and intelligence layer for the entertainment industry. It maps fragmented nodes — people, companies, assets, capabilities, resources, opportunities, rights, platforms, capital and audiences — and creates mechanisms through which those nodes can discover, connect, match, coordinate, synchronize, collaborate, monitor and leverage one another.
+## Platform Pages
 
----
+- **The Idea (`#overview`):** Interactive 9-node Content Lifecycle map, 35mm Production Journey strip, and the 6-Facet Interactive Cinema Die showing how coordinated launches preserve creative intent for every stakeholder.
+- **Set & Deal Realities (`#diagnosis`):** Four-group fragmentation explorer, real-world production storyboard case studies, industry shifts, creative guardrails, and alignment economics.
+- **Industry Map (`#atlas`):** Searchable 25-sector map, bidirectional role-dependency constellation (`CLOSE COLLABORATORS` & incoming peer dependencies), full `1,125`-row interactive matrix table, bottleneck/gap breakdowns, and field validation notes.
+- **Producer Desk (`#tools`):** Field stories & budget slippage dial, Production Value Ledger calculator (`.txt` summary export), and 4-layer Domino Cascade & Deal Sheet builder.
+- **How We Work (`#protocol`):** 8-stage Shoot-to-Wrap coordination loop, Project Working Circle, interactive Ethical Go / No-Go Check, and 5-stage Brand, PR & Event Partner Matching cycle.
+- **Trust & Pilots (`#charter`):** 5-tier Evidence Ladder, privacy & neutrality rules, Asset-Light Commercial Streams, Cinema-First Creative Initiatives, and the 90-Day First Pilot Playbook.
 
-## Key Architecture & Components
+## Architecture Blueprints
 
-- **`index.html`**: The complete platform interface, structured against the 51 sections of the Master Concept Blueprint.
-- **`styles.css`**: Dark obsidian-teal matte glassmorphism styling (`#08171b` / `rgba(8, 23, 27, 0.94)`), unified `Google Sans Flex` typography, and high-contrast responsive layout.
-- **`script.js`**: Interactive ecosystem coordination engines, Web Audio API sound synthesizer, command palette (`⌘K`), 20-domain interactive inspector, and 3D deck controls.
-- **`digisynq-logo.png`**: Official DigiSynq brand insignia.
-- **`DigiSynq — Expanded Master Concept Blueprint.md`**: Master concept specification across 51 core sections.
-- **`DIGISYNQ_RUNBOOK.md`**: Operational runbook covering node ontologies, state transitions, liquidity waterwalls, and multi-phase roadmap.
-
----
+- [DIGISYNCO_Strategic_Operational_Blueprint.md](./DIGISYNCO_Strategic_Operational_Blueprint.md)
+- [DIGISYNCO_Commercial_Release_Architecture.md](./DIGISYNCO_Commercial_Release_Architecture.md)
+- [Entertainment_Ecosystem_Stakeholder_Bottleneck_Gap_Matrix_v1.csv](./Entertainment_Ecosystem_Stakeholder_Bottleneck_Gap_Matrix_v1.csv)
 
 ## Local Development
 
-Serve locally using any static web server:
-
 ```bash
-python -m http.server 3000
+npm install
+npm run dev
+npm run build
 ```
-
-Then navigate to `http://localhost:3000/index.html`.
