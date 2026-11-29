@@ -8,6 +8,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageShell';
+import { FlowchartDiagram } from '../components/FlowchartDiagram';
 import {
   DIAGNOSTIC_SCENARIOS,
   ECONOMIC_LOGICS,
@@ -56,11 +57,11 @@ export const DiagnosisPage: React.FC = () => {
               <span>Why Projects Slip Between Teams</span>
             </div>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#F5F6FA]">
-              Four vital groups rarely in the same conversation
+              Four sections sharing one soundstage — rarely tuning before the downbeat plays
             </h2>
             <p className="mt-2 text-sm text-[#A5ADBD]">
-              Every department knows its own craft deeply. Friction erupts in the spaces between
-              them—and DIGISYNCO bridges those spaces without stepping on creative authority.
+              Four sections of one orchestra playing from different scores—DIGISYNCO aligns the
+              downbeat without touching anyone’s solo craft.
             </p>
 
             <div className="mt-6 space-y-2.5">
@@ -269,6 +270,109 @@ export const DiagnosisPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <div className="mx-auto mt-8 max-w-7xl">
+          <FlowchartDiagram
+            title="Four-Corner Listening & Alignment Loop"
+            caption="Toggle Fragmented vs. Aligned above, or click any corner box to open its dossier"
+            width={760}
+            height={176}
+            selectedNodeId={`c-${activeAccordion}`}
+            onSelectNode={(id) => {
+              const idx = Number(id.replace('c-', ''));
+              if (!Number.isNaN(idx)) setActiveAccordion(idx);
+            }}
+            nodes={[
+              {
+                id: 'c-0',
+                x: 16,
+                y: 26,
+                w: 164,
+                h: 62,
+                tag: 'FIRST SIGNAL',
+                title: 'Creators & Crew',
+                subtitle: 'Writers · Editors · Musicians',
+                detail: FRAGMENTED_ACTORS[0].detail,
+                tone: fragMode === 'connected' ? 'cyan' : 'amber',
+              },
+              {
+                id: 'c-1',
+                x: 204,
+                y: 26,
+                w: 164,
+                h: 62,
+                tag: 'DIAGNOSE',
+                title: 'Guilds & Advisors',
+                subtitle: 'Compare patterns safely',
+                detail: FRAGMENTED_ACTORS[1].detail,
+                tone: 'violet',
+              },
+              {
+                id: 'c-2',
+                x: 392,
+                y: 26,
+                w: 164,
+                h: 62,
+                tag: 'SOLUTIONS',
+                title: 'Post & Vendors',
+                subtitle: 'Clear specs & workflow craft',
+                detail: FRAGMENTED_ACTORS[2].detail,
+                tone: fragMode === 'connected' ? 'cyan' : 'amber',
+              },
+              {
+                id: 'c-3',
+                x: 580,
+                y: 26,
+                w: 164,
+                h: 62,
+                tag: 'RESOURCES',
+                title: 'Producers & Buyers',
+                subtitle: 'Set gates & timely cash',
+                detail: FRAGMENTED_ACTORS[3].detail,
+                tone: fragMode === 'connected' ? 'cyan' : 'danger',
+              },
+            ]}
+            edges={[
+              {
+                from: 'c-0',
+                to: 'c-1',
+                fromSide: 'right',
+                toSide: 'left',
+                dashed: fragMode === 'fragmented',
+                tone: fragMode === 'connected' ? 'cyan' : 'danger',
+              },
+              {
+                from: 'c-1',
+                to: 'c-2',
+                fromSide: 'right',
+                toSide: 'left',
+                dashed: fragMode === 'fragmented',
+                tone: fragMode === 'connected' ? 'violet' : 'amber',
+              },
+              {
+                from: 'c-2',
+                to: 'c-3',
+                fromSide: 'right',
+                toSide: 'left',
+                dashed: fragMode === 'fragmented',
+                tone: fragMode === 'connected' ? 'cyan' : 'danger',
+              },
+              {
+                from: 'c-3',
+                to: 'c-0',
+                fromSide: 'bottom',
+                toSide: 'bottom',
+                label:
+                  fragMode === 'connected'
+                    ? 'Healthy shoots & fair pay return to set'
+                    : 'Silent gap returns on the next shoot',
+                dashed: true,
+                tone: fragMode === 'connected' ? 'cyan' : 'danger',
+                bendOffsetY: 0.5,
+              },
+            ]}
+          />
+        </div>
       </section>
 
       <div className="rule-fade" />
@@ -285,7 +389,7 @@ export const DiagnosisPage: React.FC = () => {
                   Real-World Storyboard Breakdowns
                 </div>
                 <h2 className="mt-1 text-2xl font-extrabold text-[#F5F6FA]">
-                  The pain shows up in one department—the cause often sits two steps earlier.
+                  The smoke fills the final cut — while the spark struck two scenes up.
                 </h2>
               </div>
 
@@ -310,9 +414,109 @@ export const DiagnosisPage: React.FC = () => {
             <div className="mt-4 flex items-center gap-2 text-[11px] text-[#8890A3]">
               <AlertCircle className="h-3.5 w-3.5 text-[#F4BD67]" />
               <span>
-                Scene-by-scene industry breakdown showing how DIGISYNCO separates symptoms from
-                actual fixable handoffs.
+                Scene-by-scene flowchart separating early symptoms from fixable upstream handoffs.
               </span>
+            </div>
+
+            <div className="mt-4">
+              <FlowchartDiagram
+                title={`Decision & Escalation Map · ${activeScenario.title}`}
+                caption="How unaligned friction compounds vs. aligned pilot handoffs"
+                width={760}
+                height={232}
+                nodes={[
+                  {
+                    id: 'd0',
+                    x: 20,
+                    y: 16,
+                    w: 210,
+                    h: 62,
+                    tag: 'SYMPTOM',
+                    title: 'Visible Snag on Set / Tour',
+                    subtitle: activeScenario.steps[0]?.text ?? '',
+                    tone: 'neutral',
+                  },
+                  {
+                    id: 'd1',
+                    x: 275,
+                    y: 16,
+                    w: 210,
+                    h: 62,
+                    tag: 'VERIFY FIRST',
+                    title: 'Evidence Check (No Blame)',
+                    subtitle: 'Pattern across comparable teams?',
+                    tone: 'amber',
+                  },
+                  {
+                    id: 'd2',
+                    x: 530,
+                    y: 16,
+                    w: 210,
+                    h: 62,
+                    tag: 'BREAKPOINT',
+                    title: 'Where Handoff Split',
+                    subtitle: 'Unclear owner or missing clock',
+                    tone: 'violet',
+                  },
+                  {
+                    id: 'd3',
+                    x: 20,
+                    y: 148,
+                    w: 210,
+                    h: 62,
+                    tag: 'UNCOORDINATED',
+                    title: 'Domino Delays & Holds',
+                    subtitle: 'Rework, overtime & late wires',
+                    tone: 'danger',
+                  },
+                  {
+                    id: 'd4',
+                    x: 275,
+                    y: 148,
+                    w: 210,
+                    h: 62,
+                    tag: 'PILOT FIX',
+                    title: 'Soft Working Spec + Plan B',
+                    subtitle: 'Single owner & clear deadline',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'd5',
+                    x: 530,
+                    y: 148,
+                    w: 210,
+                    h: 62,
+                    tag: 'OUTCOME',
+                    title: 'Time, Pay & Craft Protected',
+                    subtitle: 'Zero hidden cost-shifting',
+                    tone: 'cyan',
+                  },
+                ]}
+                edges={[
+                  { from: 'd0', to: 'd1', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                  { from: 'd1', to: 'd2', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                  {
+                    from: 'd2',
+                    to: 'd3',
+                    fromSide: 'bottom',
+                    toSide: 'top',
+                    label: 'No handoff agreement',
+                    dashed: true,
+                    tone: 'danger',
+                    bendOffsetY: 0.38,
+                  },
+                  {
+                    from: 'd2',
+                    to: 'd4',
+                    fromSide: 'bottom',
+                    toSide: 'top',
+                    label: 'Aligned interface',
+                    tone: 'cyan',
+                    bendOffsetY: 0.68,
+                  },
+                  { from: 'd4', to: 'd5', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                ]}
+              />
             </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -367,7 +571,8 @@ export const DiagnosisPage: React.FC = () => {
               <span>Why This Matters Now</span>
             </div>
             <h2 className="mt-1.5 text-3xl font-extrabold text-[#F5F6FA]">
-              Three shifts reshaping film, music, games, and live entertainment
+              Three tides shifting film, stage, sound, and screen — raising the stakes on every
+              bridge between
             </h2>
           </div>
 
@@ -423,8 +628,12 @@ export const DiagnosisPage: React.FC = () => {
               Protecting Creative Freedom
             </div>
             <h2 className="mt-1.5 text-3xl font-extrabold text-[#F5F6FA]">
-              Guardrails that keep stewardship from becoming red tape
+              Guardrails that frame the canvas without crushing the brush
             </h2>
+            <p className="mt-1.5 text-xs italic text-[#F4BD67]">
+              Clear margins keep the frame in sight — so bold craft never flinches under bright
+              studio light.
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -443,6 +652,70 @@ export const DiagnosisPage: React.FC = () => {
               </button>
             ))}
           </div>
+
+          <FlowchartDiagram
+            title={`Guardrail Balance Map · "${activePrinciple.principle}"`}
+            caption="How intent stays true when practiced with craft empathy rather than rigid red tape"
+            width={760}
+            height={178}
+            enablePlayback={false}
+            nodes={[
+              {
+                id: 'g-core',
+                x: 18,
+                y: 54,
+                w: 210,
+                h: 68,
+                tag: 'PRINCIPLE',
+                title: activePrinciple.principle,
+                subtitle: 'Core promise of alignment',
+                tone: 'violet',
+              },
+              {
+                id: 'g-trap',
+                x: 318,
+                y: 12,
+                w: 422,
+                h: 64,
+                tag: 'IF TAKEN LITERALLY',
+                title: 'Red-Tape & Stress Trap',
+                subtitle: activePrinciple.literalRisk,
+                detail: activePrinciple.literalRisk,
+                tone: 'amber',
+              },
+              {
+                id: 'g-right',
+                x: 318,
+                y: 100,
+                w: 422,
+                h: 64,
+                tag: 'ON SET PRACTICE',
+                title: 'True Stewardship Balance',
+                subtitle: activePrinciple.strongerPrinciple,
+                detail: activePrinciple.strongerPrinciple,
+                tone: 'cyan',
+              },
+            ]}
+            edges={[
+              {
+                from: 'g-core',
+                to: 'g-trap',
+                fromSide: 'right',
+                toSide: 'left',
+                label: 'Rigid trap',
+                dashed: true,
+                tone: 'amber',
+              },
+              {
+                from: 'g-core',
+                to: 'g-right',
+                fromSide: 'right',
+                toSide: 'left',
+                label: 'Balanced rule',
+                tone: 'cyan',
+              },
+            ]}
+          />
 
           <div className="double-bezel rounded-3xl p-6 sm:p-8">
             <div className="relative space-y-5 pl-7 before:absolute before:top-2 before:bottom-2 before:left-2.5 before:w-px before:bg-[#292F3C]">
@@ -489,7 +762,7 @@ export const DiagnosisPage: React.FC = () => {
             Commercial &amp; Creative Economics
           </div>
           <h2 className="mt-2 text-3xl font-extrabold text-[#F5F6FA]">
-            Why smoother handoffs keep value in the project
+            When handoffs hold fast and deals stay clear — more value stays on set and shows up here
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ECONOMIC_LOGICS.map((el) => (

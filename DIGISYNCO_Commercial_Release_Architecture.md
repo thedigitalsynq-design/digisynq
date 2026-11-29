@@ -144,14 +144,39 @@ Every key role across the `1,125`-intersection network shares the same lightweig
 
 ```mermaid
 flowchart TD
-    M["Step 1: Match by Expertise, Reliability, Availability & Work Interest"] --> S["Step 2: Soft Trust Agreement & Shared Resource Allocation"]
-    S --> A["Layer A: Primary Matched Flow (Pre-Production to Marketing)"]
-    A --> B["Layer B: Warm Bench Standby Peers"]
-    B --> C["Layer C: Cross-Department Resource Re-Allocation"]
-    C --> D["Layer D: Soft Scope & Window Pivot"]
-    D --> E["Layer E: Blame-Free Damage Control Circle"]
-    E --> F["Layer F: Impact Containment & Wrap Postmortem"]
-    F -. "Strengthens future readiness across all nodes" .-> M
+    subgraph P["Phase 1: Match & Soft Agreement"]
+        direction TB
+        M["Match by Expertise, Reliability, Availability & Interest"] --> S["Soft Trust Agreement & Shared Resource Allocation"]
+    end
+    subgraph F1["Phase 2: Primary Execution & Fallbacks"]
+        direction TB
+        A["Layer A: Primary Matched Flow (Prep to Launch)"] --> B["Layer B: Warm Bench Standby Peers"]
+        B --> C["Layer C: Cross-Department Resource Re-Allocation"]
+        C --> D["Layer D: Soft Scope & Window Pivot"]
+    end
+    subgraph F2["Phase 3: Calm Recovery & Learning"]
+        direction TB
+        E["Layer E: Blame-Free Damage Control Circle"] --> F["Layer F: Impact Containment & Wrap Postmortem"]
+    end
+    P --> F1 --> F2
+    F2 -. "Strengthens future readiness across all nodes" .-> P
+```
+
+### Additional Process Flowcharts: Deal Sheet Payment Gate & Stakeholder Escalation
+
+```mermaid
+flowchart LR
+    SD["Sending Team Delivers Locked Package"] --> CK{"Acceptance Standard Met?"}
+    CK -- "Yes" --> AP["Named Approver Sign-Off Inside Window"] --> PAY["Release Wire, Split Sheets & Credits"]
+    CK -- "Variance or Slip" --> ISO["Isolate Disputed Item Only (Undisputed Pay Ships)"] --> BC["Activate Plans B & C + 24h Convenor Call"] --> PM["Blame-Free Wrap Postmortem"]
+    PM -. "Feeds prevention templates" .-> SD
+```
+
+```mermaid
+flowchart LR
+    SYM["Symptom Appears on Set, Post or Tour"] --> VER["Check Cross-Project Evidence (No Blame)"] --> BRK["Identify Upstream Handoff Breakpoint"]
+    BRK -- "Informal / Siloed" --> BAD["Overtime Crunch, Frozen Pay & Lost Trust"]
+    BRK -- "Soft Agreement + ABCDEF" --> GOOD["Budget, Credits, Crew Rest & Audience Trust Saved"]
 ```
 
 ### The `ABCDEF` Contingency Framework (Avoiding Glass-Break Scenarios)

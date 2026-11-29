@@ -18,6 +18,7 @@ import {
   ArrowDownLeft,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageShell';
+import { FlowchartDiagram } from '../components/FlowchartDiagram';
 import {
   SECTOR_CONNECTIONS,
   findIncomingDependenciesForRow,
@@ -571,6 +572,58 @@ export const AtlasPage: React.FC<AtlasPageProps> = ({
                       {name}
                     </button>
                   ))}
+                </div>
+                <div className="mt-3">
+                  <FlowchartDiagram
+                    title={`Cross-World Bridge · ${selectedSector}`}
+                    caption="No world sails alone — click a connected world box to jump straight across"
+                    width={460}
+                    height={190}
+                    enablePlayback={false}
+                    selectedNodeId="sec-center"
+                    onSelectNode={(id) => {
+                      if (id.startsWith('nbr-')) {
+                        const target = id.slice(4);
+                        if (target) setSelectedSector(target);
+                      }
+                    }}
+                    nodes={[
+                      {
+                        id: 'sec-center',
+                        x: 10,
+                        y: 66,
+                        w: 170,
+                        h: 58,
+                        tag: 'WORLD',
+                        title: selectedSector,
+                        subtitle: `${sectorRows.length} roles mapped`,
+                        tone: 'cyan',
+                      },
+                      ...connectedSectorNames.slice(0, 3).map((name, i) => ({
+                        id: `nbr-${name}`,
+                        x: 246,
+                        y: 10 + i * 62,
+                        w: 204,
+                        h: 48,
+                        title: name,
+                        subtitle: 'Click to explore world',
+                        tone: (i === 0 ? 'violet' : i === 1 ? 'cyan' : 'amber') as
+                          | 'cyan'
+                          | 'violet'
+                          | 'amber',
+                      })),
+                    ]}
+                    edges={connectedSectorNames.slice(0, 3).map((name, i) => ({
+                      from: 'sec-center',
+                      to: `nbr-${name}`,
+                      fromSide: 'right' as const,
+                      toSide: 'left' as const,
+                      tone: (i === 0 ? 'violet' : i === 1 ? 'cyan' : 'amber') as
+                        | 'cyan'
+                        | 'violet'
+                        | 'amber',
+                    }))}
+                  />
                 </div>
               </div>
             </aside>
@@ -1182,7 +1235,106 @@ export const AtlasPage: React.FC<AtlasPageProps> = ({
                           <div className="font-mono text-[10px] font-bold text-[#F4BD67]">
                             STANDING BEHIND THIS ROLE (SOFT FLOW · PLANS A–F)
                           </div>
-                          <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-[#A5ADBD]">
+                          <div className="mt-2">
+                            <FlowchartDiagram
+                              width={500}
+                              height={208}
+                              nodes={[
+                                {
+                                  id: 'a1',
+                                  x: 12,
+                                  y: 12,
+                                  w: 144,
+                                  h: 58,
+                                  tag: 'FEEDS IN',
+                                  title: outgoingDependencies[0]?.label ?? 'Core Peers',
+                                  subtitle: 'Upstream handoff',
+                                  tone: 'cyan',
+                                },
+                                {
+                                  id: 'a2',
+                                  x: 178,
+                                  y: 12,
+                                  w: 144,
+                                  h: 58,
+                                  tag: 'THIS ROLE',
+                                  title: selectedRow.Stakeholder_category,
+                                  subtitle: selectedRow.Value_chain_stage,
+                                  tone: 'cyan',
+                                },
+                                {
+                                  id: 'a3',
+                                  x: 344,
+                                  y: 12,
+                                  w: 144,
+                                  h: 58,
+                                  tag: 'RELIES ON IT',
+                                  title: `${incomingPeers.length} Peer Roles`,
+                                  subtitle: selectedRow.Sector,
+                                  tone: 'violet',
+                                },
+                                {
+                                  id: 'a4',
+                                  x: 12,
+                                  y: 132,
+                                  w: 144,
+                                  h: 58,
+                                  tag: 'SNAG RISK',
+                                  title: 'Bottleneck Alert',
+                                  subtitle: 'Deadline / split gap',
+                                  tone: 'amber',
+                                },
+                                {
+                                  id: 'a5',
+                                  x: 178,
+                                  y: 132,
+                                  w: 144,
+                                  h: 58,
+                                  tag: 'PLANS B & C',
+                                  title: 'Warm Standby',
+                                  subtitle: 'Pool capacity softly',
+                                  tone: 'amber',
+                                },
+                                {
+                                  id: 'a6',
+                                  x: 344,
+                                  y: 132,
+                                  w: 144,
+                                  h: 58,
+                                  tag: 'POSTMORTEM',
+                                  title: 'Blame-Free Review',
+                                  subtitle: 'No penalty · Fix loop',
+                                  tone: 'violet',
+                                },
+                              ]}
+                              edges={[
+                                { from: 'a1', to: 'a2', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                                { from: 'a2', to: 'a3', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                                {
+                                  from: 'a2',
+                                  to: 'a4',
+                                  fromSide: 'bottom',
+                                  toSide: 'top',
+                                  label: 'If snag hits',
+                                  dashed: true,
+                                  tone: 'amber',
+                                  bendOffsetY: 0.45,
+                                },
+                                { from: 'a4', to: 'a5', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                                { from: 'a5', to: 'a6', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                                {
+                                  from: 'a6',
+                                  to: 'a3',
+                                  fromSide: 'top',
+                                  toSide: 'bottom',
+                                  label: 'Continuity',
+                                  dashed: true,
+                                  tone: 'cyan',
+                                },
+                              ]}
+                            />
+                          </div>
+                          <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-[#A5ADBD]">
                             <li>
                               <strong className="text-[#55E6D0]">Plan A Match:</strong> Connect{' '}
                               {selectedRow.Stakeholder_category} with {selectedRow.Key_dependencies}{' '}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Ban, CheckCircle2, Shield } from 'lucide-react';
 import { PageHeader } from '../components/PageShell';
+import { FlowchartDiagram } from '../components/FlowchartDiagram';
 import {
   ABCDEF_CONTINGENCY_SCENARIOS,
   CAPABILITY_AREAS,
@@ -262,6 +263,112 @@ export const ProtocolPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <div className="mx-auto mt-8 max-w-7xl">
+          <FlowchartDiagram
+            title="Live Ethical Go / No-Go Signal Board"
+            caption="Click any safeguard box below (or toggle left) — one missing promise pauses the greenlight"
+            width={760}
+            height={216}
+            stepOrder={['consent', 'privacy', 'funder', 'harm', 'exit', 'verdict']}
+            onSelectNode={(id) => {
+              if (id in gateChecks) {
+                setGateChecks((prev) => ({ ...prev, [id]: !prev[id] }));
+              }
+            }}
+            nodes={[
+              {
+                id: 'consent',
+                x: 12,
+                y: 12,
+                w: 136,
+                h: 58,
+                tag: gateChecks.consent ? 'CLEAR' : 'BLOCK',
+                title: 'Open Consent',
+                subtitle: gateChecks.consent ? 'Click to test off' : 'Click to protect',
+                detail: 'Everyone involved enters willingly without pressure.',
+                tone: gateChecks.consent ? 'cyan' : 'danger',
+              },
+              {
+                id: 'privacy',
+                x: 162,
+                y: 12,
+                w: 136,
+                h: 58,
+                tag: gateChecks.privacy ? 'CLEAR' : 'BLOCK',
+                title: 'Deals Private',
+                subtitle: gateChecks.privacy ? 'Click to test off' : 'Click to protect',
+                detail: 'Cuts, scripts, and private deal terms never leak.',
+                tone: gateChecks.privacy ? 'cyan' : 'danger',
+              },
+              {
+                id: 'funder',
+                x: 312,
+                y: 12,
+                w: 136,
+                h: 58,
+                tag: gateChecks.funder ? 'CLEAR' : 'BLOCK',
+                title: 'Neutral Truth',
+                subtitle: gateChecks.funder ? 'Click to test off' : 'Click to protect',
+                detail: 'No single studio or buyer can steer honest findings.',
+                tone: gateChecks.funder ? 'cyan' : 'danger',
+              },
+              {
+                id: 'harm',
+                x: 462,
+                y: 12,
+                w: 136,
+                h: 58,
+                tag: gateChecks.harm ? 'CLEAR' : 'BLOCK',
+                title: 'Zero Unpaid Drag',
+                subtitle: gateChecks.harm ? 'Click to test off' : 'Click to protect',
+                detail: 'Crew and freelancers never carry hidden overtime debt.',
+                tone: gateChecks.harm ? 'cyan' : 'danger',
+              },
+              {
+                id: 'exit',
+                x: 612,
+                y: 12,
+                w: 136,
+                h: 58,
+                tag: gateChecks.exit ? 'CLEAR' : 'BLOCK',
+                title: 'Clean Wrap Exit',
+                subtitle: gateChecks.exit ? 'Click to test off' : 'Click to protect',
+                detail: 'Clear closing date guarantees the circle wraps cleanly.',
+                tone: gateChecks.exit ? 'cyan' : 'danger',
+              },
+              {
+                id: 'verdict',
+                x: 205,
+                y: 132,
+                w: 350,
+                h: 66,
+                tag: allGatePassed ? 'GREENLIGHT' : 'STEP BACK',
+                title: allGatePassed
+                  ? 'Convene Working Circle'
+                  : 'Pause · Protect All Five First',
+                subtitle: allGatePassed
+                  ? 'Every node holds fair boundary — rollout starts'
+                  : 'One broken seal halts onboarding without guilt',
+                detail: allGatePassed
+                  ? 'GREENLIGHT: DIGISYNCO convenes the soft-trust working circle behind every stakeholder.'
+                  : 'STEP BACK: If privacy, fairness, or neutrality slips, DIGISYNCO walks away cleanly.',
+                tone: allGatePassed ? 'cyan' : 'danger',
+              },
+            ]}
+            edges={[
+              ...(['consent', 'privacy', 'funder', 'harm', 'exit'] as const).map((k) => ({
+                from: k,
+                to: 'verdict',
+                fromSide: 'bottom' as const,
+                toSide: 'top' as const,
+                dashed: !gateChecks[k],
+                tone: (gateChecks[k] ? 'cyan' : 'danger') as 'cyan' | 'danger',
+                bendOffsetY: 0.45,
+              })),
+            ]}
+          />
+        </div>
       </section>
 
       <div className="rule-fade" />
@@ -361,13 +468,117 @@ export const ProtocolPage: React.FC = () => {
               Brand Builders, Marketing Agencies, Event Organizers &amp; PR Firms
             </div>
             <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
-              Connecting the right launch partners—without public ranking tables
+              Pairing the right hands for stage and screen — through craft calibration, never league
+              tables between
             </h2>
             <p className="mt-2 max-w-3xl text-sm text-[#A5ADBD]">
               How DIGISYNCO pairs asset-light execution partners with funded release briefs while
               honoring filmmaker taste, non-scoring fairness, and two-way post-wrap accountability.
             </p>
           </div>
+
+          <FlowchartDiagram
+            title="Launch Partner Calibration & Feedback Flowchart"
+            caption="Click any stage box to inspect fairness guardrails below"
+            width={760}
+            height={224}
+            selectedNodeId={RELEASE_PARTNER_CYCLE[selectedPartnerStepIdx]?.id}
+            onSelectNode={(id) => {
+              const found = RELEASE_PARTNER_CYCLE.findIndex((x) => x.id === id);
+              if (found >= 0) setSelectedPartnerStepIdx(found);
+            }}
+            nodes={[
+              {
+                id: 'onboarding',
+                x: 20,
+                y: 16,
+                w: 215,
+                h: 58,
+                tag: 'ONBOARDING',
+                title: 'Contextual Vetting',
+                subtitle: 'Credits · Budget Tier · Reliability',
+                tone: 'amber',
+              },
+              {
+                id: 'tagging',
+                x: 272,
+                y: 16,
+                w: 215,
+                h: 58,
+                tag: 'TAGGING',
+                title: 'Living Role & Craft Tags',
+                subtitle: 'Sector · Tone · Window Capacity',
+                tone: 'cyan',
+              },
+              {
+                id: 'calibration',
+                x: 525,
+                y: 16,
+                w: 215,
+                h: 58,
+                tag: 'CALIBRATION',
+                title: 'Confidential Fit & Trust',
+                subtitle: 'Zero public league rankings',
+                tone: 'violet',
+              },
+              {
+                id: 'matching',
+                x: 525,
+                y: 146,
+                w: 215,
+                h: 58,
+                tag: 'SHORTLIST',
+                title: 'Curated 3-Fit Brief Gate',
+                subtitle: 'Filmmaker keeps hiring choice',
+                tone: 'cyan',
+              },
+              {
+                id: 'sync-launch',
+                x: 272,
+                y: 146,
+                w: 215,
+                h: 58,
+                tag: 'EXECUTION',
+                title: 'Synced Brand, PR & Events',
+                subtitle: 'Single spine · Shared calendar',
+                tone: 'cyan',
+              },
+              {
+                id: 'feedback',
+                x: 20,
+                y: 146,
+                w: 215,
+                h: 58,
+                tag: 'DEBRIEF',
+                title: 'Bilateral 360° Postmortem',
+                subtitle: 'Rates execution + client clarity',
+                tone: 'amber',
+              },
+            ]}
+            edges={[
+              { from: 'onboarding', to: 'tagging', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              { from: 'tagging', to: 'calibration', fromSide: 'right', toSide: 'left', tone: 'violet' },
+              {
+                from: 'calibration',
+                to: 'matching',
+                fromSide: 'bottom',
+                toSide: 'top',
+                label: 'Matched brief',
+                tone: 'cyan',
+              },
+              { from: 'matching', to: 'sync-launch', fromSide: 'left', toSide: 'right', tone: 'cyan' },
+              { from: 'sync-launch', to: 'feedback', fromSide: 'left', toSide: 'right', tone: 'amber' },
+              {
+                from: 'feedback',
+                to: 'onboarding',
+                fromSide: 'top',
+                toSide: 'bottom',
+                label: 'Refines fit',
+                dashed: true,
+                tone: 'violet',
+              },
+            ]}
+          />
 
           <div className="relative hidden lg:block">
             <div className="h-1 w-full overflow-hidden rounded-full bg-[#171C27]">
@@ -480,12 +691,12 @@ export const ProtocolPage: React.FC = () => {
                     Layered Contingency · Plans A Through F
                   </div>
                   <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
-                    Always hold Plan B and Plan C—never let a shoot hit glass-break panic
+                    Hold Plans B and C ready in the wings — so a sudden cue shift never breaks what
+                    alignment brings
                   </h2>
                   <p className="mt-1.5 max-w-3xl text-xs text-[#A5ADBD]">
-                    Switch real production shocks below and walk through our six soft-landing
-                    layers—from early Plan A alignment and Plan B standby benches to blame-free
-                    damage control and postmortem closure.
+                    Switch real setbacks below and trace six soft landings — from Plan A alignment
+                    and warm benches to blame-free postmortem standings.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -513,7 +724,118 @@ export const ProtocolPage: React.FC = () => {
                 {activeAbcdefScenario.threat}
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+                <div className="lg:col-span-7">
+                  <FlowchartDiagram
+                    title="Ordered ABCDEF Escalation & Future Readiness Flowchart"
+                    caption="Top-to-bottom fallback spine with postmortem feedback loop"
+                    width={620}
+                    height={552}
+                    maxHeightClass="max-h-[560px]"
+                    selectedNodeId={activeLayerCode}
+                    onSelectNode={(id) => {
+                      if (id === 'A' || id === 'B' || id === 'C' || id === 'D' || id === 'E' || id === 'F') {
+                        setActiveLayerCode(id);
+                      }
+                    }}
+                    nodes={[
+                      {
+                        id: 'S1',
+                        x: 215,
+                        y: 14,
+                        w: 375,
+                        h: 48,
+                        title: 'Match Expertise, Availability & Interest',
+                        tone: 'cyan',
+                      },
+                      {
+                        id: 'S2',
+                        x: 215,
+                        y: 80,
+                        w: 375,
+                        h: 48,
+                        title: 'Soft Trust Agreement & Resource Pool',
+                        tone: 'violet',
+                      },
+                      {
+                        id: 'A',
+                        x: 215,
+                        y: 146,
+                        w: 375,
+                        h: 48,
+                        title: 'Layer A · Primary Matched Flow (Prep to Launch)',
+                        tone: 'cyan',
+                      },
+                      {
+                        id: 'B',
+                        x: 215,
+                        y: 212,
+                        w: 375,
+                        h: 48,
+                        title: 'Layer B · Warm Bench Standby Peers',
+                        tone: 'cyan',
+                      },
+                      {
+                        id: 'C',
+                        x: 215,
+                        y: 278,
+                        w: 375,
+                        h: 48,
+                        title: 'Layer C · Cross-Department Resource Re-Allocation',
+                        tone: 'violet',
+                      },
+                      {
+                        id: 'D',
+                        x: 215,
+                        y: 344,
+                        w: 375,
+                        h: 48,
+                        title: 'Layer D · Soft Scope & Window Pivot',
+                        tone: 'violet',
+                      },
+                      {
+                        id: 'E',
+                        x: 215,
+                        y: 410,
+                        w: 375,
+                        h: 48,
+                        title: 'Layer E · Blame-Free Damage Control Circle',
+                        tone: 'amber',
+                      },
+                      {
+                        id: 'F',
+                        x: 215,
+                        y: 476,
+                        w: 375,
+                        h: 48,
+                        title: 'Layer F · Impact Containment & Wrap Postmortem',
+                        tone: 'danger',
+                      },
+                    ]}
+                    edges={[
+                      { from: 'S1', to: 'S2', tone: 'cyan' },
+                      { from: 'S2', to: 'A', tone: 'violet' },
+                      { from: 'A', to: 'B', tone: 'cyan' },
+                      { from: 'B', to: 'C', tone: 'violet' },
+                      { from: 'C', to: 'D', tone: 'violet' },
+                      { from: 'D', to: 'E', tone: 'amber' },
+                      { from: 'E', to: 'F', tone: 'danger' },
+                      {
+                        from: 'F',
+                        to: 'S1',
+                        fromSide: 'left',
+                        toSide: 'left',
+                        loopX: 98,
+                        label: 'Strengthens readiness',
+                        dashed: true,
+                        tone: 'cyan',
+                      },
+                    ]}
+                  />
+                </div>
+
+                <div className="space-y-4 lg:col-span-5">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
                 {activeAbcdefScenario.layers.map((layer) => {
                   const active = layer.code === activeLayerCode;
                   const tone =
@@ -566,6 +888,8 @@ export const ProtocolPage: React.FC = () => {
                 <p className="mt-2 text-sm leading-relaxed text-[#F5F6FA]">
                   {activeAbcdefLayer.detail}
                 </p>
+              </div>
+                </div>
               </div>
             </div>
           </div>

@@ -59,7 +59,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   };
 
   return (
-    <div className="relative overflow-hidden border-b border-[#212734] bg-[#0C0F16]/90">
+    <div className="relative overflow-clip border-b border-[#212734] bg-[#0C0F16]/90">
       <div
         className="projector-wash"
         style={

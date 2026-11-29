@@ -12,6 +12,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageShell';
+import { FlowchartDiagram } from '../components/FlowchartDiagram';
 import {
   CASCADE_SCENARIOS,
   DEFAULT_LEAKAGE_ENTRIES,
@@ -316,6 +317,7 @@ Industry Sector: ${handoff.sector}
 
         {/* TAB 1: FIELD STORIES & SLIPPAGE */}
         {activeTab === 'telemetry' && (
+          <div className="space-y-6">
           <div className="grid gap-5 lg:grid-cols-12">
             <div className="double-bezel double-bezel-hover min-w-0 rounded-3xl p-5 sm:p-6 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -510,6 +512,93 @@ Industry Sector: ${handoff.sector}
               </div>
             </div>
           </div>
+
+          <FlowchartDiagram
+            title="Private Field Story to Shared Craft Proof Pipeline"
+            caption="A crew note starts off-the-record, sheds every name, and sharpens the next greenlight without blame"
+            width={760}
+            height={186}
+            stepOrder={['fs-0', 'fs-1', 'fs-2', 'fs-3', 'fs-4']}
+            nodes={[
+              {
+                id: 'fs-0',
+                x: 10,
+                y: 26,
+                w: 138,
+                h: 64,
+                tag: 'ON SET',
+                title: 'Spot a Snag',
+                subtitle: 'Delay, gap, or late slip',
+                detail: 'Any producer, crew member, or vendor logs a quiet hiccup from the day.',
+                tone: 'amber',
+              },
+              {
+                id: 'fs-1',
+                x: 160,
+                y: 26,
+                w: 138,
+                h: 64,
+                tag: 'PRIVATE REF',
+                title: 'Seal Case Code',
+                subtitle: 'Edit or pull anytime',
+                detail: 'Stored under an anonymous ref code—your standing and bookings stay safe.',
+                tone: 'violet',
+              },
+              {
+                id: 'fs-2',
+                x: 310,
+                y: 26,
+                w: 138,
+                h: 64,
+                tag: 'SCRUB NAMES',
+                title: 'Strip Identities',
+                subtitle: 'No studio or crew blame',
+                detail: 'Show titles, deal rates, and personal names are scrubbed before review.',
+                tone: 'violet',
+              },
+              {
+                id: 'fs-3',
+                x: 460,
+                y: 26,
+                w: 138,
+                h: 64,
+                tag: 'PATTERN CHECK',
+                title: 'Cross-Compare',
+                subtitle: 'Match across productions',
+                detail: 'We check whether the same friction hits across similar stages or windows.',
+                tone: 'cyan',
+              },
+              {
+                id: 'fs-4',
+                x: 610,
+                y: 26,
+                w: 140,
+                h: 64,
+                tag: 'NEXT TAKE',
+                title: 'Sharper Handoffs',
+                subtitle: 'Update circle rules',
+                detail: 'The lesson upgrades future Plan B/C checklists without pointing a finger.',
+                tone: 'cyan',
+              },
+            ]}
+            edges={[
+              { from: 'fs-0', to: 'fs-1', fromSide: 'right', toSide: 'left', tone: 'amber' },
+              { from: 'fs-1', to: 'fs-2', fromSide: 'right', toSide: 'left', tone: 'violet' },
+              { from: 'fs-2', to: 'fs-3', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              { from: 'fs-3', to: 'fs-4', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              {
+                from: 'fs-4',
+                to: 'fs-0',
+                fromSide: 'bottom',
+                toSide: 'bottom',
+                label: 'Quiet honesty upgrades tomorrow’s cue',
+                dashed: true,
+                tone: 'cyan',
+                bendOffsetY: 0.5,
+              },
+            ]}
+          />
+        </div>
         )}
 
         {/* TAB 2: PRODUCTION VALUE LEDGER */}
@@ -601,6 +690,84 @@ Industry Sector: ${handoff.sector}
                   </div>
                 </div>
               )}
+
+              <div className="mt-4">
+                <FlowchartDiagram
+                  title="Production Value Kept On Screen Flowchart"
+                  caption="Move any budget slider below — watch live dollars route back to crew, craft, and the cut"
+                  width={760}
+                  height={200}
+                  stepOrder={['lv-base', 'lv-gross', 'lv-fee', 'lv-net', 'lv-obs']}
+                  nodes={[
+                    {
+                      id: 'lv-base',
+                      x: 12,
+                      y: 68,
+                      w: 162,
+                      h: 64,
+                      tag: 'UNCOORDINATED',
+                      title: 'Before Alignment',
+                      subtitle: formatCurrency(totals.baseline),
+                      detail: `Without clear handoffs, projected slippage across active items totals ${formatCurrency(totals.baseline)}.`,
+                      tone: 'amber',
+                    },
+                    {
+                      id: 'lv-gross',
+                      x: 218,
+                      y: 16,
+                      w: 168,
+                      h: 62,
+                      tag: 'STOPPED LEAK',
+                      title: 'Gross Value Saved',
+                      subtitle: formatCurrency(totals.gross),
+                      detail: `Synchronized turnovers and deal clarity recover ${formatCurrency(totals.gross)} before rework strikes.`,
+                      tone: 'violet',
+                    },
+                    {
+                      id: 'lv-fee',
+                      x: 428,
+                      y: 16,
+                      w: 146,
+                      h: 62,
+                      tag: 'TRANSPARENT FEE',
+                      title: 'Stewardship Pool',
+                      subtitle: `-${formatCurrency(totals.cost)}`,
+                      detail: `Flat coordination pool costs ${formatCurrency(totals.cost)} — never hidden royalties or crew deductions.`,
+                      tone: 'neutral',
+                    },
+                    {
+                      id: 'lv-net',
+                      x: 610,
+                      y: 16,
+                      w: 138,
+                      h: 62,
+                      tag: 'KEPT ON SCREEN',
+                      title: 'Net Retained',
+                      subtitle: formatCurrency(totals.net),
+                      detail: `After deducting stewardship fees, ${formatCurrency(totals.net)} stays directly with the production.`,
+                      tone: 'cyan',
+                    },
+                    {
+                      id: 'lv-obs',
+                      x: 218,
+                      y: 118,
+                      w: 224,
+                      h: 62,
+                      tag: 'RESIDUAL SLIP',
+                      title: 'Remaining Variance',
+                      subtitle: formatCurrency(totals.observed),
+                      detail: `Remaining post-alignment slippage (${formatCurrency(totals.observed)}) feeds directly into next slate's postmortem.`,
+                      tone: 'amber',
+                    },
+                  ]}
+                  edges={[
+                    { from: 'lv-base', to: 'lv-gross', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                    { from: 'lv-base', to: 'lv-obs', fromSide: 'right', toSide: 'left', dashed: true, tone: 'amber' },
+                    { from: 'lv-gross', to: 'lv-fee', fromSide: 'right', toSide: 'left', tone: 'neutral' },
+                    { from: 'lv-fee', to: 'lv-net', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                  ]}
+                />
+              </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-12">
@@ -971,6 +1138,124 @@ Industry Sector: ${handoff.sector}
                     </div>
                   </div>
                 )}
+
+                <FlowchartDiagram
+                  title="Deal Sheet Execution, Payment Trigger & Exception Flowchart"
+                  caption="Dual-track approval & calm Plans B/C fallback path"
+                  width={760}
+                  height={226}
+                  nodes={[
+                    {
+                      id: 'h1',
+                      x: 16,
+                      y: 16,
+                      w: 156,
+                      h: 58,
+                      tag: 'SENDER',
+                      title: handoff.ownerStakeholder,
+                      subtitle: 'Delivers package',
+                      tone: 'violet',
+                    },
+                    {
+                      id: 'h2',
+                      x: 196,
+                      y: 16,
+                      w: 156,
+                      h: 58,
+                      tag: 'CHECK',
+                      title: 'Acceptance Check',
+                      subtitle: 'Specs & credits ok',
+                      tone: 'cyan',
+                    },
+                    {
+                      id: 'h3',
+                      x: 412,
+                      y: 16,
+                      w: 156,
+                      h: 58,
+                      tag: 'SIGN-OFF',
+                      title: handoff.responseDeadline,
+                      subtitle: 'Named approver',
+                      tone: 'cyan',
+                    },
+                    {
+                      id: 'h4',
+                      x: 590,
+                      y: 16,
+                      w: 154,
+                      h: 58,
+                      tag: 'PAYOUT',
+                      title: 'Wire & Credit Lock',
+                      subtitle: 'Zero stalled pay',
+                      tone: 'cyan',
+                    },
+                    {
+                      id: 'h5',
+                      x: 196,
+                      y: 146,
+                      w: 156,
+                      h: 58,
+                      tag: 'VARIANCE',
+                      title: 'Isolate Dispute',
+                      subtitle: 'Undisputed pays',
+                      tone: 'amber',
+                    },
+                    {
+                      id: 'h6',
+                      x: 412,
+                      y: 146,
+                      w: 156,
+                      h: 58,
+                      tag: 'PLANS B & C',
+                      title: 'Bench Backup',
+                      subtitle: '24h Convenor call',
+                      tone: 'amber',
+                    },
+                    {
+                      id: 'h7',
+                      x: 590,
+                      y: 146,
+                      w: 154,
+                      h: 58,
+                      tag: 'POSTMORTEM',
+                      title: 'Blame-Free Fix',
+                      subtitle: 'Log next rule',
+                      tone: 'violet',
+                    },
+                  ]}
+                  edges={[
+                    { from: 'h1', to: 'h2', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                    {
+                      from: 'h2',
+                      to: 'h3',
+                      fromSide: 'right',
+                      toSide: 'left',
+                      label: 'Pass',
+                      tone: 'cyan',
+                    },
+                    { from: 'h3', to: 'h4', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                    {
+                      from: 'h2',
+                      to: 'h5',
+                      fromSide: 'bottom',
+                      toSide: 'top',
+                      label: 'If slip / gap',
+                      dashed: true,
+                      tone: 'amber',
+                    },
+                    { from: 'h5', to: 'h6', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                    { from: 'h6', to: 'h7', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                    {
+                      from: 'h7',
+                      to: 'h4',
+                      fromSide: 'top',
+                      toSide: 'bottom',
+                      label: 'Pay rescued',
+                      dashed: true,
+                      tone: 'cyan',
+                    },
+                  ]}
+                />
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2.5 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4">

@@ -16,7 +16,7 @@ export const PAGES: PageMeta[] = [
     label: 'The Idea',
     shortLabel: 'Overview',
     title: 'Entertainment Ecosystem Stewardship',
-    subtitle: 'From first pitch and writers’ room to final mix, live stage, and audience release — protecting creative and financial value where teams meet.',
+    subtitle: 'From writers’ room and soundstage to final mix and silver screen — protecting vision, schedule, and cash at every handoff in between.',
   },
   {
     id: 'diagnosis',
@@ -24,7 +24,7 @@ export const PAGES: PageMeta[] = [
     label: 'Set & Deal Realities',
     shortLabel: 'Stories',
     title: 'How Projects Lose Value — & How Teams Prevent It',
-    subtitle: 'Real-world production stories, content lifecycles, audience dynamics, and the practical guardrails that protect creative freedom.',
+    subtitle: 'Follow the reel where handoffs slip and budgets bleed — and lock soft guardrails that give bold makers the headroom they need.',
   },
   {
     id: 'atlas',
@@ -32,7 +32,7 @@ export const PAGES: PageMeta[] = [
     label: 'Industry Map',
     shortLabel: 'Industry',
     title: 'Across 25 Entertainment Worlds & 45 Roles',
-    subtitle: 'Explore how creators, producers, crew, rights teams, venues, and platforms depend on one another across every stage of making and releasing work.',
+    subtitle: 'Trace twenty-five entertainment worlds from concept to premiere — mapping how forty-five specialized crafts connect across every frontier.',
   },
   {
     id: 'tools',
@@ -40,7 +40,7 @@ export const PAGES: PageMeta[] = [
     label: 'Producer Desk',
     shortLabel: 'Desk',
     title: 'Case Studies, Budget Protection & Deal Sheets',
-    subtitle: 'Walk through live production turnarounds, compare before-and-after project budgets, and draft plain-language handoff agreements.',
+    subtitle: 'Walk through live turnarounds, weigh value kept beside real gain — and lock clean handoff sheets before an ounce of craft goes down the drain.',
   },
   {
     id: 'protocol',
@@ -48,7 +48,7 @@ export const PAGES: PageMeta[] = [
     label: 'How We Work',
     shortLabel: 'Process',
     title: 'From First Conversation to Clean Wrap',
-    subtitle: 'A clear, temporary collaboration cycle that seats the right decision-makers, builds lasting crew and producer habits, and steps away cleanly.',
+    subtitle: 'Stand in the wings behind every seat from first table read to final frame — aligning soft agreements and Plans A–F without a single spark of blame.',
   },
   {
     id: 'charter',
@@ -56,6 +56,6 @@ export const PAGES: PageMeta[] = [
     label: 'Trust & Pilots',
     shortLabel: 'Trust',
     title: 'Trust Standards, Fair Funding & Pilot Roadmap',
-    subtitle: 'How we keep stories confidential, grade field evidence honestly, avoid conflicts of interest, and launch a 90-day industry pilot.',
+    subtitle: 'Keep sets confidential, claim only what live crews test and see — and prove in ninety days how smooth one aligned release can be.',
   },
 ];

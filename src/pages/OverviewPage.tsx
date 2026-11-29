@@ -10,6 +10,7 @@ import {
   UNIFIED_CONCEPT_TITLE,
 } from '../data/strategyData';
 import { PAGES } from '../data/pages';
+import { FlowchartDiagram } from '../components/FlowchartDiagram';
 import type { PageId, StakeholderRow } from '../types';
 
 interface OverviewPageProps {
@@ -61,6 +62,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   const [selectedNodeIdx, setSelectedNodeIdx] = useState(0);
   const [storyView, setStoryView] = useState(false);
   const [activeJourneyIdx, setActiveJourneyIdx] = useState(3);
+  const [journeyFlowMode, setJourneyFlowMode] = useState<'aligned' | 'informal'>('aligned');
   const [activeDieIdx, setActiveDieIdx] = useState(0);
   const [activeStakeholderFlowIdx, setActiveStakeholderFlowIdx] = useState(0);
   const [activeFlowStepIdx, setActiveFlowStepIdx] = useState(0);
@@ -101,8 +103,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             </div>
 
             <h1 className="mt-5 text-[clamp(2.3rem,4.9vw,4rem)] leading-[1.0] font-extrabold tracking-[-0.045em] text-balance text-[#F5F6FA]">
-              From writers’ room and set to screen, stage, and{' '}
-              <span className="text-[#55E6D0]">audience.</span>
+              From writers’ room to silver screen and stage — keeping every handoff on the same{' '}
+              <span className="text-[#55E6D0]">clean page.</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#A5ADBD] sm:text-lg">
@@ -438,12 +440,162 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   <span>A Film, Series, Album, or Tour Journey</span>
                 </div>
                 <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
-                  See where projects quietly lose time, money, and trust
+                  Where shoots, albums, and tours lose days and trust
                 </h2>
+                <p className="mt-1 text-xs italic text-[#9B8CFF]">
+                  One slipped frame can stall the whole reel — lock every handoff before the wrap gets
+                  real.
+                </p>
               </div>
-              <span className="text-xs text-[#8890A3]">
-                Click any stage of production to compare cuts
-              </span>
+              <div className="inline-flex shrink-0 rounded-full border border-[#292F3C] bg-[#0C0F16] p-1 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setJourneyFlowMode('informal')}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    journeyFlowMode === 'informal'
+                      ? 'bg-[#2A2113] text-[#F4BD67]'
+                      : 'text-[#8890A3] hover:text-[#F5F6FA]'
+                  }`}
+                >
+                  Informal Cut
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setJourneyFlowMode('aligned')}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    journeyFlowMode === 'aligned'
+                      ? 'bg-[#0E2B28] text-[#55E6D0]'
+                      : 'text-[#8890A3] hover:text-[#F5F6FA]'
+                  }`}
+                >
+                  Master Cut Aligned
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <FlowchartDiagram
+                title="Production Lifecycle Reel Flowchart"
+                caption="Click any stage or press Play Flow to trace how handoffs travel from script to release"
+                width={760}
+                height={128}
+                selectedNodeId={`j-${activeJourneyIdx}`}
+                onSelectNode={(id) => {
+                  const idx = Number(id.replace('j-', ''));
+                  if (!Number.isNaN(idx)) setActiveJourneyIdx(idx);
+                }}
+                nodes={[
+                  {
+                    id: 'j-0',
+                    x: 12,
+                    y: 26,
+                    w: 128,
+                    h: 58,
+                    tag: 'PAGE',
+                    title: 'Pitch & Story',
+                    subtitle: 'Origin & rights',
+                    detail:
+                      journeyFlowMode === 'aligned'
+                        ? CONTENT_LIFECYCLE_JOURNEY[0].withSteward
+                        : CONTENT_LIFECYCLE_JOURNEY[0].withoutSteward,
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'amber',
+                  },
+                  {
+                    id: 'j-1',
+                    x: 164,
+                    y: 26,
+                    w: 130,
+                    h: 58,
+                    tag: 'FINANCE',
+                    title: 'Greenlight Gate',
+                    subtitle: 'Cash & hold dates',
+                    detail:
+                      journeyFlowMode === 'aligned'
+                        ? CONTENT_LIFECYCLE_JOURNEY[1].withSteward
+                        : CONTENT_LIFECYCLE_JOURNEY[1].withoutSteward,
+                    tone: journeyFlowMode === 'aligned' ? 'violet' : 'amber',
+                  },
+                  {
+                    id: 'j-2',
+                    x: 318,
+                    y: 26,
+                    w: 124,
+                    h: 58,
+                    tag: 'ON SET',
+                    title: 'Cameras Roll',
+                    subtitle: 'Dailies & changes',
+                    detail:
+                      journeyFlowMode === 'aligned'
+                        ? CONTENT_LIFECYCLE_JOURNEY[2].withSteward
+                        : CONTENT_LIFECYCLE_JOURNEY[2].withoutSteward,
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'danger',
+                  },
+                  {
+                    id: 'j-3',
+                    x: 466,
+                    y: 26,
+                    w: 130,
+                    h: 58,
+                    tag: 'POST',
+                    title: 'Cut, Sound & VFX',
+                    subtitle: 'Conform lock',
+                    detail:
+                      journeyFlowMode === 'aligned'
+                        ? CONTENT_LIFECYCLE_JOURNEY[3].withSteward
+                        : CONTENT_LIFECYCLE_JOURNEY[3].withoutSteward,
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'danger',
+                  },
+                  {
+                    id: 'j-4',
+                    x: 620,
+                    y: 26,
+                    w: 128,
+                    h: 58,
+                    tag: 'RELEASE',
+                    title: 'Splits & Crowd',
+                    subtitle: 'Room & payout',
+                    detail:
+                      journeyFlowMode === 'aligned'
+                        ? CONTENT_LIFECYCLE_JOURNEY[4].withSteward
+                        : CONTENT_LIFECYCLE_JOURNEY[4].withoutSteward,
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'amber',
+                  },
+                ]}
+                edges={[
+                  {
+                    from: 'j-0',
+                    to: 'j-1',
+                    fromSide: 'right',
+                    toSide: 'left',
+                    dashed: journeyFlowMode === 'informal',
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'amber',
+                  },
+                  {
+                    from: 'j-1',
+                    to: 'j-2',
+                    fromSide: 'right',
+                    toSide: 'left',
+                    dashed: journeyFlowMode === 'informal',
+                    tone: journeyFlowMode === 'aligned' ? 'violet' : 'danger',
+                  },
+                  {
+                    from: 'j-2',
+                    to: 'j-3',
+                    fromSide: 'right',
+                    toSide: 'left',
+                    dashed: journeyFlowMode === 'informal',
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'danger',
+                  },
+                  {
+                    from: 'j-3',
+                    to: 'j-4',
+                    fromSide: 'right',
+                    toSide: 'left',
+                    dashed: journeyFlowMode === 'informal',
+                    tone: journeyFlowMode === 'aligned' ? 'cyan' : 'amber',
+                  },
+                ]}
+              />
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -503,11 +655,12 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   <span>One Story Spine · Six Perspectives</span>
                 </div>
                 <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
-                  Look at the same launch from every seat around cinema
+                  One story spine, six theater seats — where honest trade and fearless cinema meet
                 </h2>
               </div>
-              <span className="text-xs text-[#8890A3]">
-                Turn any facet of the die to inspect how cinema’s essence stays intact
+              <span className="text-xs italic text-[#A5ADBD]">
+                Turn the cinema die like a spotlight beam — see how every partner keeps craft
+                clearly seen
               </span>
             </div>
 
@@ -613,6 +766,58 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     </p>
                   </div>
                 </div>
+
+                <div className="mt-4">
+                  <FlowchartDiagram
+                    title="One Story Spine Routing Across Six Perspectives"
+                    caption="Click any seat to turn the cinema die and guard each perspective against worry"
+                    width={640}
+                    height={168}
+                    selectedNodeId={activeDieFace.id}
+                    onSelectNode={(id) => {
+                      const idx = STAKEHOLDER_DIE_FACES.findIndex((f) => f.id === id);
+                      if (idx >= 0) setActiveDieIdx(idx);
+                    }}
+                    stepOrder={STAKEHOLDER_DIE_FACES.map((f) => f.id)}
+                    nodes={[
+                      {
+                        id: 'spine',
+                        x: 205,
+                        y: 10,
+                        w: 230,
+                        h: 44,
+                        title: 'Core Artistic Spine & Clear Specs',
+                        subtitle: 'Truth protected before trailers roll',
+                        tone: 'cyan',
+                      },
+                      ...STAKEHOLDER_DIE_FACES.map((f, i) => ({
+                        id: f.id,
+                        x: 10 + i * 104,
+                        y: 102,
+                        w: 98,
+                        h: 52,
+                        title: f.stakeholder.split(',')[0].split('&')[0].trim(),
+                        subtitle: 'Turn facet',
+                        detail: `${f.stakeholder}: ${f.digisyncoValue} — Preserves: ${f.cinemaEssence}`,
+                        tone: (i % 3 === 0 ? 'cyan' : i % 3 === 1 ? 'violet' : 'amber') as
+                          | 'cyan'
+                          | 'violet'
+                          | 'amber',
+                      })),
+                    ]}
+                    edges={STAKEHOLDER_DIE_FACES.map((f, i) => ({
+                      from: 'spine',
+                      to: f.id,
+                      fromSide: 'bottom' as const,
+                      toSide: 'top' as const,
+                      tone: (i % 3 === 0 ? 'cyan' : i % 3 === 1 ? 'violet' : 'amber') as
+                        | 'cyan'
+                        | 'violet'
+                        | 'amber',
+                      bendOffsetY: 0.45,
+                    }))}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -625,7 +830,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   Standing Behind Every Node · All Stakeholder Operating Flows
                 </div>
                 <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
-                  See how DIGISYNCO works behind every stakeholder from prep to launch
+                  Standing in the wings behind every seat — from early prep through premiere week
                 </h2>
                 <p className="mt-1.5 max-w-3xl text-xs text-[#A5ADBD]">
                   Switch between Producer, Creator, Crew &amp; Post, Brand/PR/Events, Financiers/Cinemas,
@@ -691,6 +896,141 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <div className="text-base font-extrabold text-[#F5F6FA]">
                 {activeFlowStep.headline}
               </div>
+
+              <FlowchartDiagram
+                title={`Stakeholder Flow · ${activeStakeholderFlow.stakeholder}`}
+                caption="Click any box in the flowchart to trace that stage below"
+                width={760}
+                height={232}
+                selectedNodeId={
+                  (['m1', 'm2', 'm3', 'm7', 'm5'] as const)[activeFlowStepIdx] ?? 'm1'
+                }
+                onSelectNode={(id) => {
+                  const map: Record<string, number> = {
+                    m1: 0,
+                    m2: 1,
+                    m3: 2,
+                    m4: 2,
+                    m7: 3,
+                    m6: 4,
+                    m5: 4,
+                  };
+                  if (id in map) setActiveFlowStepIdx(map[id]);
+                }}
+                nodes={[
+                  {
+                    id: 'm1',
+                    x: 16,
+                    y: 16,
+                    w: 152,
+                    h: 62,
+                    tag: 'MATCH',
+                    title: activeStakeholderFlow.steps[0]?.phase.split(' · ')[0] ?? 'Role Match',
+                    subtitle: 'Craft · Calendar · Fit',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'm2',
+                    x: 196,
+                    y: 16,
+                    w: 152,
+                    h: 62,
+                    tag: 'SOFT PACT',
+                    title: 'Soft Trust Pact',
+                    subtitle: 'Shared Resource Pool',
+                    tone: 'violet',
+                  },
+                  {
+                    id: 'm3',
+                    x: 376,
+                    y: 16,
+                    w: 152,
+                    h: 62,
+                    tag: 'SYNC FLOW',
+                    title: 'Cross-Team Sync',
+                    subtitle: 'Cut Department Silos',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'm4',
+                    x: 590,
+                    y: 16,
+                    w: 154,
+                    h: 62,
+                    tag: 'RELEASE',
+                    title: 'Aligned Launch',
+                    subtitle: 'Credits & Value Safe',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'm5',
+                    x: 196,
+                    y: 148,
+                    w: 152,
+                    h: 62,
+                    tag: 'POSTMORTEM',
+                    title: 'Wrap Postmortem',
+                    subtitle: 'Blame-Free Lessons',
+                    tone: 'violet',
+                  },
+                  {
+                    id: 'm6',
+                    x: 376,
+                    y: 148,
+                    w: 152,
+                    h: 62,
+                    tag: 'STABILIZE',
+                    title: 'Damage Control',
+                    subtitle: 'Calm Containment',
+                    tone: 'amber',
+                  },
+                  {
+                    id: 'm7',
+                    x: 590,
+                    y: 148,
+                    w: 154,
+                    h: 62,
+                    tag: 'PLANS B & C',
+                    title: 'ABCDEF Fallbacks',
+                    subtitle: 'No Glass-Break Shock',
+                    tone: 'amber',
+                  },
+                ]}
+                edges={[
+                  { from: 'm1', to: 'm2', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                  { from: 'm2', to: 'm3', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                  {
+                    from: 'm3',
+                    to: 'm4',
+                    fromSide: 'right',
+                    toSide: 'left',
+                    label: 'Clear',
+                    tone: 'cyan',
+                  },
+                  {
+                    from: 'm3',
+                    to: 'm7',
+                    fromSide: 'bottom',
+                    toSide: 'top',
+                    label: 'If shock hits',
+                    dashed: true,
+                    tone: 'amber',
+                    bendOffsetY: 0.48,
+                  },
+                  { from: 'm7', to: 'm6', fromSide: 'left', toSide: 'right', tone: 'amber' },
+                  { from: 'm6', to: 'm5', fromSide: 'left', toSide: 'right', tone: 'violet' },
+                  {
+                    from: 'm5',
+                    to: 'm1',
+                    fromSide: 'left',
+                    toSide: 'bottom',
+                    label: 'Future readiness',
+                    dashed: true,
+                    tone: 'cyan',
+                  },
+                ]}
+              />
+
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-4">
                   <div className="font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
@@ -767,7 +1107,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   Explore the Guide
                 </div>
                 <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F5F6FA] sm:text-3xl">
-                  Everything organized around how entertainment actually works
+                  Mapped to the pulse of set, soundstage, and booth — choose any chapter to inspect
+                  its next cue
                 </h2>
               </div>
             </div>

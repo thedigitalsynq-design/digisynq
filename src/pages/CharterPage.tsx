@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import { PageHeader } from '../components/PageShell';
+import { FlowchartDiagram } from '../components/FlowchartDiagram';
 import {
   CATEGORY_DEMONSTRATIONS,
   CINEMA_CREATIVE_CONCEPTS,
@@ -75,6 +76,10 @@ export const CharterPage: React.FC<CharterPageProps> = ({ onNavigate }) => {
               <h2 className="mt-1.5 text-3xl font-extrabold text-[#F5F6FA]">
                 How strong is the field evidence?
               </h2>
+              <p className="mt-1.5 text-xs italic text-[#A5ADBD]">
+                Climb no higher than what live units verify and project — every rung earns its own
+                focus check.
+              </p>
             </div>
 
             <div className="space-y-1.5">
@@ -163,7 +168,8 @@ export const CharterPage: React.FC<CharterPageProps> = ({ onNavigate }) => {
                 Privacy, Fairness &amp; Neutrality
               </div>
               <h2 className="mt-1.5 text-3xl font-extrabold text-[#F5F6FA]">
-                Trust earned by rules—not promises
+                Rules carved clearly so promises stay clean — trust proved in daylight, never just
+                unseen
               </h2>
             </div>
 
@@ -191,6 +197,54 @@ export const CharterPage: React.FC<CharterPageProps> = ({ onNavigate }) => {
             </div>
           </div>
         </div>
+
+        <div className="mx-auto mt-10 max-w-7xl">
+          <FlowchartDiagram
+            title="Five-Rung Evidence Staircase · Only Claim What Craft Can Prove"
+            caption="Climb from early hunch to repeatable release standard — click any rung to inspect its promise"
+            width={760}
+            height={210}
+            selectedNodeId={`ev-${selectedTierIdx}`}
+            onSelectNode={(id) => {
+              const idx = Number(id.replace('ev-', ''));
+              if (!Number.isNaN(idx)) setSelectedTierIdx(idx);
+            }}
+            stepOrder={['ev-0', 'ev-1', 'ev-2', 'ev-3', 'ev-4']}
+            nodes={EVIDENCE_LADDER.map((tier, idx) => ({
+              id: `ev-${idx}`,
+              x: 10 + idx * 150,
+              y: 94 - idx * 19,
+              w: 138,
+              h: 64,
+              tag: tier.level.toUpperCase(),
+              title: tier.name,
+              subtitle: idx <= selectedTierIdx ? 'Verified aperture' : 'Earned later',
+              detail: `${tier.level} (${tier.name}): Requires — ${tier.requires} | Permits — ${tier.permits}`,
+              tone:
+                idx === selectedTierIdx
+                  ? 'cyan'
+                  : idx < selectedTierIdx
+                  ? 'violet'
+                  : 'amber',
+            }))}
+            edges={[
+              { from: 'ev-0', to: 'ev-1', fromSide: 'right', toSide: 'left', tone: 'amber' },
+              { from: 'ev-1', to: 'ev-2', fromSide: 'right', toSide: 'left', tone: 'violet' },
+              { from: 'ev-2', to: 'ev-3', fromSide: 'right', toSide: 'left', tone: 'violet' },
+              { from: 'ev-3', to: 'ev-4', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              {
+                from: 'ev-4',
+                to: 'ev-0',
+                fromSide: 'bottom',
+                toSide: 'bottom',
+                label: 'New snag re-enters honestly',
+                dashed: true,
+                tone: 'amber',
+                bendOffsetY: 0.65,
+              },
+            ]}
+          />
+        </div>
       </section>
 
       <div className="rule-fade" />
@@ -203,7 +257,8 @@ export const CharterPage: React.FC<CharterPageProps> = ({ onNavigate }) => {
               Sustainable Funding Model
             </div>
             <h2 className="mt-1.5 text-3xl font-extrabold text-[#F5F6FA]">
-              Paid for stewardship—never owning rights or selling industry intel
+              Paid for clear passage, never owning a frame — independent from studios, buyers, or
+              fame
             </h2>
           </div>
 
@@ -359,8 +414,12 @@ export const CharterPage: React.FC<CharterPageProps> = ({ onNavigate }) => {
                   90-Day First Pilot Playbook
                 </div>
                 <h2 className="mt-1 text-2xl font-extrabold text-[#F5F6FA]">
-                  Proving it on one real production flow ({completedPilotSteps} / 8 ready)
+                  Proving alignment on one real production slate ({completedPilotSteps} of 8 cues greenlit)
                 </h2>
+                <p className="mt-1 text-xs italic text-[#A5ADBD]">
+                  Ninety days with a clean slate and wrap — leaving stronger habits charted on the
+                  studio map.
+                </p>
               </div>
 
               <button
@@ -387,6 +446,126 @@ export const CharterPage: React.FC<CharterPageProps> = ({ onNavigate }) => {
                   />
                 );
               })}
+            </div>
+
+            <div className="mt-5">
+              <FlowchartDiagram
+                title="90-Day Pilot Lifecycle & Clean Exit Flowchart"
+                caption="Click any milestone step to toggle its readiness state below"
+                width={760}
+                height={224}
+                onSelectNode={(id) =>
+                  setPilotChecklist((p) => ({ ...p, [id]: !p[id] }))
+                }
+                nodes={[
+                  {
+                    id: '01',
+                    x: 16,
+                    y: 16,
+                    w: 166,
+                    h: 58,
+                    tag: pilotChecklist['01'] ? 'READY' : 'STEP',
+                    title: 'Narrow Flow Scope',
+                    subtitle: '1 sector · 1 friction point',
+                    tone: pilotChecklist['01'] ? 'cyan' : 'neutral',
+                  },
+                  {
+                    id: '02',
+                    x: 204,
+                    y: 16,
+                    w: 166,
+                    h: 58,
+                    tag: pilotChecklist['02'] ? 'READY' : 'STEP',
+                    title: 'Interview Working Crew',
+                    subtitle: 'Validate field stories first',
+                    tone: pilotChecklist['02'] ? 'cyan' : 'neutral',
+                  },
+                  {
+                    id: '03',
+                    x: 392,
+                    y: 16,
+                    w: 166,
+                    h: 58,
+                    tag: pilotChecklist['03'] ? 'READY' : 'STEP',
+                    title: 'Consent & Fair Pool',
+                    subtitle: '$0 fee on freelancers',
+                    tone: pilotChecklist['03'] ? 'cyan' : 'violet',
+                  },
+                  {
+                    id: '04',
+                    x: 580,
+                    y: 16,
+                    w: 164,
+                    h: 58,
+                    tag: pilotChecklist['04'] ? 'READY' : 'STEP',
+                    title: 'Pre-Pilot Baseline',
+                    subtitle: 'Rework, lag & crew rest',
+                    tone: pilotChecklist['04'] ? 'cyan' : 'violet',
+                  },
+                  {
+                    id: '08',
+                    x: 16,
+                    y: 146,
+                    w: 166,
+                    h: 58,
+                    tag: pilotChecklist['08'] ? 'READY' : 'EXIT',
+                    title: 'Wrap & Dissolve Circle',
+                    subtitle: 'Crews run habits solo',
+                    tone: pilotChecklist['08'] ? 'cyan' : 'amber',
+                  },
+                  {
+                    id: '07',
+                    x: 204,
+                    y: 146,
+                    w: 166,
+                    h: 58,
+                    tag: pilotChecklist['07'] ? 'READY' : 'STEP',
+                    title: 'Consented Playbook',
+                    subtitle: 'Share only if signed off',
+                    tone: pilotChecklist['07'] ? 'cyan' : 'amber',
+                  },
+                  {
+                    id: '06',
+                    x: 392,
+                    y: 146,
+                    w: 166,
+                    h: 58,
+                    tag: pilotChecklist['06'] ? 'READY' : 'AUDIT',
+                    title: 'Verify Zero Harm',
+                    subtitle: 'Value protected · No shift',
+                    tone: pilotChecklist['06'] ? 'cyan' : 'violet',
+                  },
+                  {
+                    id: '05',
+                    x: 580,
+                    y: 146,
+                    w: 164,
+                    h: 58,
+                    tag: pilotChecklist['05'] ? 'READY' : 'PILOT',
+                    title: 'Run Bounded Circle',
+                    subtitle: 'Handoffs + live coaching',
+                    tone: pilotChecklist['05'] ? 'cyan' : 'amber',
+                  },
+                ]}
+                edges={[
+                  { from: '01', to: '02', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                  { from: '02', to: '03', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                  { from: '03', to: '04', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                  { from: '04', to: '05', fromSide: 'bottom', toSide: 'top', tone: 'amber' },
+                  { from: '05', to: '06', fromSide: 'left', toSide: 'right', tone: 'violet' },
+                  { from: '06', to: '07', fromSide: 'left', toSide: 'right', tone: 'amber' },
+                  { from: '07', to: '08', fromSide: 'left', toSide: 'right', tone: 'cyan' },
+                  {
+                    from: '08',
+                    to: '01',
+                    fromSide: 'top',
+                    toSide: 'bottom',
+                    label: 'Next slate',
+                    dashed: true,
+                    tone: 'cyan',
+                  },
+                ]}
+              />
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -38,12 +38,13 @@
     scroll-behavior: smooth;
     background-color: #090b10;
     color: #f5f6fa;
+    overflow-x: clip;
   }
 
   body {
     background-color: #090b10;
     color: #f5f6fa;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
