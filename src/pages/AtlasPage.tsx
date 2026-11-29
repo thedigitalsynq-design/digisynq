@@ -1177,6 +1177,29 @@ export const AtlasPage: React.FC<AtlasPageProps> = ({
                             {selectedRow.Coordination_opportunity}
                           </p>
                         </div>
+
+                        <div className="rounded-xl border border-[#292F3C] bg-[#0C0F16] p-3">
+                          <div className="font-mono text-[10px] font-bold text-[#F4BD67]">
+                            STANDING BEHIND THIS ROLE (SOFT FLOW · PLANS A–F)
+                          </div>
+                          <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-[#A5ADBD]">
+                            <li>
+                              <strong className="text-[#55E6D0]">Plan A Match:</strong> Connect{' '}
+                              {selectedRow.Stakeholder_category} with {selectedRow.Key_dependencies}{' '}
+                              by availability, craft fit, and mutual soft trust agreements.
+                            </li>
+                            <li>
+                              <strong className="text-[#9B8CFF]">Plans B &amp; C Buffer:</strong>{' '}
+                              Keep warm standby peers and pooled {selectedRow.Value_chain_stage.toLowerCase()}{' '}
+                              resources ready in {selectedRow.Sector} so friction never reaches glass-break panic.
+                            </li>
+                            <li>
+                              <strong className="text-[#F4BD67]">No-Blame Postmortem:</strong>{' '}
+                              Department keeps execution ownership; DIGISYNCO supports calm stabilization
+                              and post-wrap lessons without finger-pointing.
+                            </li>
+                          </ul>
+                        </div>
                       </div>
 
                       <form

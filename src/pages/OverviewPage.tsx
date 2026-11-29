@@ -6,6 +6,7 @@ import {
   CORE_HYPOTHESIS,
   HYPOTHESIS_TESTS,
   STAKEHOLDER_DIE_FACES,
+  STAKEHOLDER_OPERATING_FLOWS,
   UNIFIED_CONCEPT_TITLE,
 } from '../data/strategyData';
 import { PAGES } from '../data/pages';
@@ -61,10 +62,15 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   const [storyView, setStoryView] = useState(false);
   const [activeJourneyIdx, setActiveJourneyIdx] = useState(3);
   const [activeDieIdx, setActiveDieIdx] = useState(0);
+  const [activeStakeholderFlowIdx, setActiveStakeholderFlowIdx] = useState(0);
+  const [activeFlowStepIdx, setActiveFlowStepIdx] = useState(0);
 
   const selectedLayer = LIFECYCLE_NODES[selectedNodeIdx];
   const activeJourney = CONTENT_LIFECYCLE_JOURNEY[activeJourneyIdx];
   const activeDieFace = STAKEHOLDER_DIE_FACES[activeDieIdx];
+  const activeStakeholderFlow = STAKEHOLDER_OPERATING_FLOWS[activeStakeholderFlowIdx];
+  const activeFlowStep =
+    activeStakeholderFlow.steps[activeFlowStepIdx] ?? activeStakeholderFlow.steps[0];
 
   const matchingMatrixRow = useMemo(
     () =>
@@ -606,6 +612,117 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       {activeDieFace.cinemaEssence}
                     </p>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Multi-Stakeholder Operating Flows: Standing Behind Every Stakeholder */}
+          <div className="double-bezel cinema-card-glow rounded-3xl p-6 sm:p-8" style={{ '--card-glow': 'rgba(85, 230, 208, 0.14)' } as React.CSSProperties}>
+            <div className="flex flex-col justify-between gap-4 border-b border-[#212734] pb-5 lg:flex-row lg:items-end">
+              <div>
+                <div className="font-mono text-[11px] font-bold tracking-wider text-[#55E6D0] uppercase">
+                  Standing Behind Every Node · All Stakeholder Operating Flows
+                </div>
+                <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
+                  See how DIGISYNCO works behind every stakeholder from prep to launch
+                </h2>
+                <p className="mt-1.5 max-w-3xl text-xs text-[#A5ADBD]">
+                  Switch between Producer, Creator, Crew &amp; Post, Brand/PR/Events, Financiers/Cinemas,
+                  or Talent &amp; Guilds—each backed by soft trust agreements, Plan B/C fallbacks,
+                  and blame-free postmortems.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('protocol')}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#55E6D0]/40 bg-[#0E2B28] px-4 py-2 text-xs font-bold text-[#55E6D0] hover:bg-[#55E6D0] hover:text-[#090B10]"
+              >
+                <span>Explore A–F Fallbacks &amp; Soft Agreements</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Stakeholder Perspective Switcher */}
+            <div className="mt-5 flex flex-wrap gap-2">
+              {STAKEHOLDER_OPERATING_FLOWS.map((flow, idx) => (
+                <button
+                  key={flow.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveStakeholderFlowIdx(idx);
+                    setActiveFlowStepIdx(0);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                    activeStakeholderFlowIdx === idx
+                      ? 'bg-[#9B8CFF] text-[#090B10] shadow-[0_0_16px_rgba(155,140,255,0.28)]'
+                      : 'border border-[#292F3C] bg-[#0C0F16] text-[#A5ADBD] hover:border-[#9B8CFF]/40 hover:text-[#F5F6FA]'
+                  }`}
+                >
+                  {flow.stakeholder}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-[#212734] bg-[#0C0F16] px-4 py-3 text-xs text-[#A5ADBD]">
+              <strong className="text-[#F5F6FA]">{activeStakeholderFlow.stakeholder}:</strong>{' '}
+              {activeStakeholderFlow.startingProblem}
+            </div>
+
+            {/* Flow Step Switcher */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {activeStakeholderFlow.steps.map((step, idx) => (
+                <button
+                  key={step.phase}
+                  type="button"
+                  onClick={() => setActiveFlowStepIdx(idx)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                    activeFlowStepIdx === idx
+                      ? 'bg-[#55E6D0] text-[#090B10] shadow-[0_0_16px_rgba(85,230,208,0.28)]'
+                      : 'border border-[#292F3C] bg-[#0C0F16] text-[#A5ADBD] hover:text-[#F5F6FA]'
+                  }`}
+                >
+                  {step.phase}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div className="text-base font-extrabold text-[#F5F6FA]">
+                {activeFlowStep.headline}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-4">
+                  <div className="font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                    What This Stakeholder Needs
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#A5ADBD]">
+                    {activeFlowStep.stakeholderNeed}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#55E6D0]/30 bg-[#0E2B28]/45 p-4">
+                  <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                    DIGISYNCO Behind the Node
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#F5F6FA]">
+                    {activeFlowStep.behindNodeAction}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#9B8CFF]/30 bg-[#191634]/45 p-4">
+                  <div className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
+                    Resource &amp; Silo Value
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#F5F6FA]">
+                    {activeFlowStep.resourceAndSoftValue}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#292F3C] bg-[#0C0F16] p-4">
+                  <div className="font-mono text-[10px] font-bold text-[#8890A3] uppercase">
+                    Shared Boundary
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#A5ADBD]">
+                    {activeFlowStep.sharedBoundary}
+                  </p>
                 </div>
               </div>
             </div>

@@ -76,6 +76,13 @@ const JOURNEY_STEPS = [
   { num: 4, title: 'Draft the Deal Sheet', caption: 'Write plain-language handoff rules tying delivery to timely pay.' },
 ];
 
+const DEFAULT_PLAN_BC: Record<number, string> = {
+  0: 'Plan B: Pre-briefed sister finishing suite on standby; Plan C: Re-sequence non-VFX reels to protect festival lock & hold blame-free postmortem.',
+  1: 'Plan B: Escrowed provisional split holding contested %, paying undisputed talent immediately; Plan C: Licensed backup catalog track while clearing master.',
+  2: 'Plan B: Advance local union settlement sheet 48h prior; Plan C: Pay verified stage/sound vendors at 90% immediately while auditing variances jointly.',
+  3: 'Plan B: Pivot to secondary behind-the-scenes craft narrative; Plan C: Activate neighborhood cinema Q&A rooms paired with festival embargo adjustments.',
+};
+
 export const ToolsPage: React.FC<ToolsPageProps> = ({
   externalHandoff,
   pinnedRows,
@@ -108,11 +115,15 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
   const [simStage, setSimStage] = useState(2);
   const [cascadeIdx, setCascadeIdx] = useState(0);
   const [handoff, setHandoff] = useState<HandoffSpec>(externalHandoff ?? HANDOFF_PRESETS[0]);
+  const [planBCFallback, setPlanBCFallback] = useState<string>(DEFAULT_PLAN_BC[0]);
   const [copied, setCopied] = useState(false);
 
   React.useEffect(() => {
     if (externalHandoff) {
       setHandoff(externalHandoff);
+      setPlanBCFallback(
+        'Plan B: Standby partner bench already briefed on tone/specs; Plan C: Re-pool schedule & shared studio capacity for blame-free containment + wrap postmortem.'
+      );
       setActiveTab('handoff');
       setSimStage(3);
     }
@@ -151,8 +162,10 @@ Industry Sector: ${handoff.sector}
 - Ready-for-Sign-Off Standard: ${handoff.acceptanceCriteria}
 - Named Approver & Turnaround Window: ${handoff.decisionMaker} (${handoff.responseDeadline})
 - Payment, Rights & Screen Credit Trigger: ${handoff.paymentRightsCredit}
-- If Something Slips (Fallback Path): ${handoff.exceptionPath}`,
-    [handoff]
+- If Something Slips (Soft Damage Control): ${handoff.exceptionPath}
+- ABCDEF Fallback Bench (Plans B & C): ${planBCFallback}
+- Blame-Free Wrap Rule: Each department owns craft delivery; DIGISYNCO supports stabilization & wrap postmortem cleanly.`,
+    [handoff, planBCFallback]
   );
 
   const handleSubmitStory = (e: React.FormEvent) => {
@@ -808,6 +821,7 @@ Industry Sector: ${handoff.sector}
                     onClick={() => {
                       setCascadeIdx(idx);
                       setHandoff(HANDOFF_PRESETS[cs.presetIndex]);
+                      setPlanBCFallback(DEFAULT_PLAN_BC[idx] ?? DEFAULT_PLAN_BC[0]);
                     }}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                       cascadeIdx === idx
@@ -996,8 +1010,15 @@ Industry Sector: ${handoff.sector}
                       onChange={(e) =>
                         setHandoff({ ...handoff, exceptionPath: e.target.value })
                       }
-                      aria-label="Fallback path"
+                      aria-label="Soft damage control path"
                       className="w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    />
+                    <textarea
+                      rows={2}
+                      value={planBCFallback}
+                      onChange={(e) => setPlanBCFallback(e.target.value)}
+                      aria-label="Plans B and C layered fallbacks"
+                      className="w-full rounded-xl border border-[#9B8CFF]/35 bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
                     />
                   </div>
 

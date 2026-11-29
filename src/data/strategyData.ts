@@ -867,3 +867,398 @@ export const CINEMA_CREATIVE_CONCEPTS = [
     detail: 'Tap connections across our 25 entertainment sectors to unite soundtrack drops, graphic novel tie-ins, live concerts, and screenings into one coherent cultural moment.',
   },
 ];
+
+export interface StakeholderOperatingFlow {
+  id: string;
+  stakeholder: string;
+  tagline: string;
+  startingProblem: string;
+  steps: {
+    phase: string;
+    headline: string;
+    stakeholderNeed: string;
+    behindNodeAction: string;
+    resourceAndSoftValue: string;
+    sharedBoundary: string;
+  }[];
+}
+
+export const STAKEHOLDER_OPERATING_FLOWS: StakeholderOperatingFlow[] = [
+  {
+    id: 'producer',
+    stakeholder: 'Producer & Showrunner',
+    tagline: 'Building the right film team from prep through launch without silo panic',
+    startingProblem: 'Struggling to assemble available, aligned department leads and hold schedules steady from script to release.',
+    steps: [
+      {
+        phase: 'Team Match · Prep',
+        headline: 'Producer looks for the right film team across departments',
+        stakeholderNeed: 'Needs DP, production designer, editor, composer, and launch leads aligned to both budget tier and creative vision.',
+        behindNodeAction: 'Searches our living network across expertise, verified delivery history, live calendar availability, and creative interest.',
+        resourceAndSoftValue: 'Curates balanced Plan A fits with pre-vetted Plan B/C bench leads quietly in reserve.',
+        sharedBoundary: 'Producer keeps final hiring, rate, and creative authority—DIGISYNCO only connects and aligns.',
+      },
+      {
+        phase: 'Soft Trust Agreements',
+        headline: 'Align calendars, expectations & shared assets gently',
+        stakeholderNeed: 'Needs clear commitments without heavy legal bottlenecks delaying prep.',
+        behindNodeAction: 'Facilitates plain-language soft trust agreements linking shooting blocks, gear/studio sharing, and milestone approvals.',
+        resourceAndSoftValue: 'Pools stages, trucks, and vendor windows efficiently across departments—cutting idle waste.',
+        sharedBoundary: 'Each department remains responsible for its own execution; DIGISYNCO does not take 100% liability.',
+      },
+      {
+        phase: 'Silo & Resource Sync',
+        headline: 'Keep set, post, sound, and legal moving on one clock',
+        stakeholderNeed: 'Needs live visibility when script trims or weather days hit downstream post and marketing.',
+        behindNodeAction: 'Passes early schedule adjustments softly across post, music, and PR so departments adjust smoothly before trouble compounds.',
+        resourceAndSoftValue: 'Breaks inter-department silos and stops surprise overtime crashes.',
+        sharedBoundary: 'Line producers and heads run set ops directly; DIGISYNCO safeguards cross-team communication.',
+      },
+      {
+        phase: 'ABCDEF Fallbacks',
+        headline: 'Activate Plan B or C smoothly before glass breaks',
+        stakeholderNeed: 'Needs immediate calm alternatives if a lead technician slips or a location drops last minute.',
+        behindNodeAction: 'Triggers pre-briefed Plan B alternates, cross-unit Plan C scene shifts, or soft scope pivots cleanly.',
+        resourceAndSoftValue: 'Absorbs unexpected shocks cleanly at minimum financial and emotional cost.',
+        sharedBoundary: 'Producers choose which contingency layer fits; respective teams execute the pivot.',
+      },
+      {
+        phase: 'Damage Control & Postmortem',
+        headline: 'Support calm stabilization without blame and lock lessons',
+        stakeholderNeed: 'Needs relationships preserved and honest hindsight after release or disruption.',
+        behindNodeAction: 'Steps in as a neutral buffer to calm vendors/partners without blame, then hosts an honest wrap postmortem.',
+        resourceAndSoftValue: 'Operational insights feed future project readiness across the whole network.',
+        sharedBoundary: 'Formal remedies remain with each department; DIGISYNCO stewards shared learning.',
+      },
+    ],
+  },
+  {
+    id: 'creator',
+    stakeholder: 'Writer, Director & Composer',
+    tagline: 'Protecting artistic voice, development equity, and splits across the lifecycle',
+    startingProblem: 'Notes arrive from too many executives, edits squeeze scores late, or music splits stall sync licensing.',
+    steps: [
+      {
+        phase: 'Clear Match · Development',
+        headline: 'Connect creators with empathetic editors, producers & music reps',
+        stakeholderNeed: 'Wants collaborators who respect the project’s voice, fair dev pay, and realistic turnaround windows.',
+        behindNodeAction: 'Checks genre sensibility, past craft track record, availability, and genuine interest before matching rooms.',
+        resourceAndSoftValue: 'Avoids mismatched creative pairings and dead-end unpaid spec pitches.',
+        sharedBoundary: 'Writers keep story voice, directors keep cut, and composers keep publishing control.',
+      },
+      {
+        phase: 'Soft Brief & Notes Gate',
+        headline: 'Establish one accountable notes voice & early split sheets',
+        stakeholderNeed: 'Stop contradictory revision loops and unsigned composer/songwriter demos.',
+        behindNodeAction: 'Seats soft agreements setting consolidated single-voice notes dates and 5-minute demo split sheets upfront.',
+        resourceAndSoftValue: 'Frees hours of wasted rewrites and keeps royalties unblocked ahead of picture lock.',
+        sharedBoundary: 'Creators and commissioners negotiate fee rates directly inside clear boundaries.',
+      },
+      {
+        phase: 'Cross-Team Protection',
+        headline: 'Carry artistic spine intact into VFX, trailer & PR rooms',
+        stakeholderNeed: 'Prevent late rough-cut compromises or misleading promotional campaigns.',
+        behindNodeAction: 'Translates the director’s artistic spine directly to marketing, trailer editors, and press reps before campaigns launch.',
+        resourceAndSoftValue: 'Eliminates rework between editorial cut and promotional messaging.',
+        sharedBoundary: 'Marketing specialists stay free to craft bold outreach aligned to the core story.',
+      },
+      {
+        phase: 'Plans B & C Creative Buffer',
+        headline: 'Pivot cleanly when temp score, script, or shooting days tighten',
+        stakeholderNeed: 'Save creative quality when weather, cast holds, or late picture edits squeeze finishing time.',
+        behindNodeAction: 'Activates Plan B alternate session players, sister mix stages, or staged festival/theatrical cut deliveries.',
+        resourceAndSoftValue: 'Protects craft rest and avoids rushed compromises that scar the finished art.',
+        sharedBoundary: 'Creative owners sign off every artistic fallback option.',
+      },
+      {
+        phase: 'Blame-Free Postmortem',
+        headline: 'Protect credits, resolve cue variances & refine next slate',
+        stakeholderNeed: 'Ensure fair screen/music credit and learn cleanly when cuts ran tight.',
+        behindNodeAction: 'Coordinates blame-free credit/cue postmortems resolving undisputed shares cleanly while keeping lessons private.',
+        resourceAndSoftValue: 'Stronger credit hygiene and calmer collaborations on the next film.',
+        sharedBoundary: 'Publishing/union disputes settle via designated legal or union channels.',
+      },
+    ],
+  },
+  {
+    id: 'crew',
+    stakeholder: 'Crew, Post & VFX Teams',
+    tagline: 'Standing behind below-the-line craftspeople, editors & post facilities',
+    startingProblem: 'Set trims go undocumented, conform rework burns weekends, and wrap invoices drag months without status clarity.',
+    steps: [
+      {
+        phase: 'Fit & Window Match',
+        headline: 'Verify crew readiness, prep depth & realistic post bays',
+        stakeholderNeed: 'Match shoots with crew and finishing facilities whose gear, software, and capacity fit actual delivery clocks.',
+        behindNodeAction: 'Cross-checks facility bays, DIT/editorial bench availability, and technical spec compatibility upfront.',
+        resourceAndSoftValue: 'Eliminates double-booked render bays and under-staffed shoot turns.',
+        sharedBoundary: 'Department heads and post houses set their own day rates and internal staffing.',
+      },
+      {
+        phase: 'Soft Turnover Pact',
+        headline: 'Lock 48h turnover specs & milestone payment clocks softly',
+        stakeholderNeed: 'Stop invisible weekend rescue work caused by unlogged on-set lens or trim changes.',
+        behindNodeAction: 'Sets plain-language turnover checklists tying clean shoot-block handoffs directly to Net-15 vendor invoices.',
+        resourceAndSoftValue: 'Better allocation of editorial hours and studio bays—cutting emergency overtime.',
+        sharedBoundary: 'Post supervisors verify technical delivery; producers approve budget variance.',
+      },
+      {
+        phase: 'Daily Set-Post Bridge',
+        headline: 'End silent silos between unit production and post suites',
+        stakeholderNeed: 'Keep VFX pulls, temp sound, and location swaps aligned in real time.',
+        behindNodeAction: 'Connects script supervisor, DIT, and post lead via concise daily handoff updates without heavy meetings.',
+        resourceAndSoftValue: 'Saves weeks of downstream conform rebuilding and lost plate frames.',
+        sharedBoundary: 'DIGISYNCO facilitates information flow without running dailies or managing crew.',
+      },
+      {
+        phase: 'Sister-Bay Plans B & C',
+        headline: 'Offload sudden conform spikes before crew burnout hits',
+        stakeholderNeed: 'Prevent missed festival delivery or exhausted assistants when reshoots run long.',
+        behindNodeAction: 'Engages pre-matched Plan B overflow editorial bays or splits reel finishing tracks cleanly across partner facilities.',
+        resourceAndSoftValue: 'Avoids irreversible glass-break deadline misses without squeezing crew rest.',
+        sharedBoundary: 'Lead editor and post house govern asset security and creative approvals.',
+      },
+      {
+        phase: 'Fair Recovery & Postmortem',
+        headline: 'Resolve late invoices calmly & fix recurring wrap bottlenecks',
+        stakeholderNeed: 'Fix invoice freezes and protect crew relationships without retaliation risk.',
+        behindNodeAction: 'Convenes neutral damage-control check-ins separating undisputed crew pay while auditing root causes cleanly.',
+        resourceAndSoftValue: 'Faster cash turnaround and practical wrap checklists carried forward.',
+        sharedBoundary: 'Contract enforcement stays with payroll, unions, or legal counsel if escalated.',
+      },
+    ],
+  },
+  {
+    id: 'launch-partners',
+    stakeholder: 'Brand, Marketing, Events & PR',
+    tagline: 'Serving specialist agencies with clean briefs, cleared assets & calm contingencies',
+    startingProblem: 'Spec pitch fatigue, vague client expectations, late stills/trailers, and conflicting premiere schedules.',
+    steps: [
+      {
+        phase: 'Targeted Brief Match',
+        headline: 'Receive qualified, tone-matched briefs instead of blind cattle calls',
+        stakeholderNeed: 'Join funded campaigns tailored to the agency’s true craft, territory, and release scale.',
+        behindNodeAction: 'Matches brand, PR, marketing, and experiential event nodes by past domain fit, live bandwidth, and project interest.',
+        resourceAndSoftValue: 'Ends wasted unpaid speculative pitching while lifting campaign-to-film chemistry.',
+        sharedBoundary: 'Agencies pitch their own creative concepts and hold client fee contracts.',
+      },
+      {
+        phase: 'Soft Brief & Embargo Lock',
+        headline: 'Sync trailers, press dates, brand activations & venues cleanly',
+        stakeholderNeed: 'Stop distributor, PR rep, social team, and event venue colliding over different dates.',
+        behindNodeAction: 'Seats soft trust agreements aligning asset readiness dates, embargoes, credit lists, and single-voice approvals.',
+        resourceAndSoftValue: 'Stops duplicated agency spend and protects launch timing 21+ days out.',
+        sharedBoundary: 'Each partner retains creative freedom over publicity, brand tie-ins, and room design.',
+      },
+      {
+        phase: 'Cross-Partner Alignment',
+        headline: 'Link on-set Living Press Kits straight to launch teams',
+        stakeholderNeed: 'Rich behind-the-scenes craft stories rather than hollow generic social noise.',
+        behindNodeAction: 'Carries on-set filmmaker/composer interviews and cleared stills smoothly into publicity & experiential plans.',
+        resourceAndSoftValue: 'More cultural heat per dollar spent across press, cinemas, and communities.',
+        sharedBoundary: 'Filmmakers approve tone boundaries; agencies deliver campaign craft.',
+      },
+      {
+        phase: 'Launch Plans B & C Pivot',
+        headline: 'Flip press angles or premiere venues calmly if schedules shift',
+        stakeholderNeed: 'Prevent release embarrassment if talent availability drops or a theatrical slot moves.',
+        behindNodeAction: 'Activates pre-approved Plan B storytelling angles (craft/soundtrack tour) and standby regional host rooms.',
+        resourceAndSoftValue: 'Prevents toxic press leaks and sunk event deposits without panic.',
+        sharedBoundary: 'Promoters and publicists execute updated announcements on their channels.',
+      },
+      {
+        phase: 'Bilateral 360° Postmortem',
+        headline: 'Review campaign craft alongside client brief clarity',
+        stakeholderNeed: 'Honest growth insights that do not unfairly blame agencies for distribution shocks.',
+        behindNodeAction: 'Collects confidential two-way feedback after release—auditing both execution craft and brief discipline.',
+        resourceAndSoftValue: 'Smarter matching weights and cleaner client briefs on upcoming releases.',
+        sharedBoundary: 'Zero public agency leaderboards; lessons stay focused on workflow betterment.',
+      },
+    ],
+  },
+  {
+    id: 'financier-distrib',
+    stakeholder: 'Financier, Distributor & Exhibitor',
+    tagline: 'Protecting release windows, box-office flow, and capital predictability',
+    startingProblem: 'Fragmented P&A waste, delayed completion bonds/delivery packs, and opening nights unprepared for local crowds.',
+    steps: [
+      {
+        phase: 'Slate & Readiness Vetting',
+        headline: 'Connect funds, sales agents & venues to verified teams early',
+        stakeholderNeed: 'Confidence that commissioned films have cohesive crew, post, and release capability before capital locks.',
+        behindNodeAction: 'Surfaces availability, cross-department alignment, and potential early choke points across the slate.',
+        resourceAndSoftValue: 'Better capital allocation across co-financiers without bloating oversight.',
+        sharedBoundary: 'Financiers keep greenlight terms, recoupment waterfalls, and territory deals.',
+      },
+      {
+        phase: 'Window & Delivery Agreements',
+        headline: 'Synchronize picture lock, E&O clearances & theatre bookings',
+        stakeholderNeed: 'Avoid costly penalty clauses or missed Cannes/Venice/theatrical playdates.',
+        behindNodeAction: 'Facilitates soft milestone gates linking wrap turnovers, music cue clearances, and exhibitor DCP prep.',
+        resourceAndSoftValue: 'Reduces holding costs, penalties, and redundant sales-agent chasing.',
+        sharedBoundary: 'Legal counsel and bond companies govern formal enforcement.',
+      },
+      {
+        phase: 'Exhibitor-to-Marketing Bridge',
+        headline: 'Deliver Premiere Readiness Packs weeks before doors open',
+        stakeholderNeed: 'Fill cinema seats meaningfully with vetted local organizers, Q&As, and timely promo assets.',
+        behindNodeAction: 'Bridges marketing agencies, festivals, and venue programmers smoothly around local audience campaigns.',
+        resourceAndSoftValue: 'Turns theatrical windows into profitable community events.',
+        sharedBoundary: 'Exhibitors own booking terms, screen splits, and box-office operations.',
+      },
+      {
+        phase: 'Portfolio Plans B & C Staging',
+        headline: 'Re-sequence territories or hybrid releases if windows collide',
+        stakeholderNeed: 'Preserve asset value when a crowded tentpole or late cut threatens opening weekend.',
+        behindNodeAction: 'Models Plan B staggered regional rollouts, curated event circuits, or targeted VOD sequences cleanly.',
+        resourceAndSoftValue: 'Prevents panic dumping and salvages release equity calmly.',
+        sharedBoundary: 'Distributors keep ultimate pricing and window strategy.',
+      },
+      {
+        phase: 'Clean Settlement & Postmortem',
+        headline: 'Audit box-office, P&A ROI & release lessons cleanly',
+        stakeholderNeed: 'Transparent reconciliation across exhibitors, distributors, and producers without endless disputes.',
+        behindNodeAction: 'Supports rapid 5-day settlement audits separating disputed line items while releasing undisputed shares and running slate postmortems.',
+        resourceAndSoftValue: 'Faster trust across future co-productions and distribution runs.',
+        sharedBoundary: 'Accounting ledgers remain with rights holders and financial controllers.',
+      },
+    ],
+  },
+  {
+    id: 'talent-guilds',
+    stakeholder: 'Talent, Agents & Guilds',
+    tagline: 'Safeguarding performer scheduling, safety, credit accuracy, and fair representation',
+    startingProblem: 'Unpaid hold limbo, rushed shoot safety shortcuts, and erased below-the-line/supporting cast credits.',
+    steps: [
+      {
+        phase: 'Transparent Hold & Fit Match',
+        headline: 'Check genuine availability & artistic appetite upfront',
+        stakeholderNeed: 'Stop endless unpaid soft holds that block performers and reps from booking other real work.',
+        behindNodeAction: 'Verifies live project readiness, realistic shoot dates, and mutual role interest before formal offers lock.',
+        resourceAndSoftValue: 'Higher cast availability reliability across both indies and tentpoles.',
+        sharedBoundary: 'Agents and managers negotiate all compensation, billing, and perks.',
+      },
+      {
+        phase: 'Plain-Language Deal & Safety Gate',
+        headline: 'Align rehearsal, stunt/intimacy prep & credit spelling early',
+        stakeholderNeed: 'Protect welfare, rest, and accurate credit positioning before cameras roll.',
+        behindNodeAction: 'Embeds clear soft safety, rehearsal, and credit confirmation steps directly into prep turnover checklists.',
+        resourceAndSoftValue: 'Avoids costly set stoppages, grievances, and wrap reshoots.',
+        sharedBoundary: 'Unions and guilds enforce binding collective bargaining minimums.',
+      },
+      {
+        phase: 'Press, Junket & Appearance Sync',
+        headline: 'Stop chaotic last-minute publicity clashes across projects',
+        stakeholderNeed: 'Coordinate festival carpets, wardrobe, press embargoes, and filming conflicts.',
+        behindNodeAction: 'Synchronizes talent calendars quietly across producer, agent, and PR publicist months before launch.',
+        resourceAndSoftValue: 'Happier talent participation yielding stronger, authentic press coverage.',
+        sharedBoundary: 'Reps retain schedule approval and image clearance rights.',
+      },
+      {
+        phase: 'Recalibration Plans B & C',
+        headline: 'Shift unit order or press formats softly if illness/overrun hits',
+        stakeholderNeed: 'Cover sudden unavailability without blaming performers or stalling shoot days.',
+        behindNodeAction: 'Triggers Plan B block order swaps, pre-recorded virtual press rooms, or Plan C double/stunt prep buffers.',
+        resourceAndSoftValue: 'Keeps cameras rolling smoothly while protecting performer health.',
+        sharedBoundary: 'Medical and union protocols govern all on-set fitness decisions.',
+      },
+      {
+        phase: 'Equitable Credits & Postmortem',
+        headline: 'Feed anonymized welfare & payment truths into sector policy',
+        stakeholderNeed: 'Ensure pattern-level harms (late residuals, hidden crunch) reach guilds backed by evidence.',
+        behindNodeAction: 'Conducts blame-free wrap check-ins preserving contributor privacy while updating sector readiness insights.',
+        resourceAndSoftValue: 'Raises industry trust without naming or blacklisting individuals.',
+        sharedBoundary: 'DIGISYNCO never rates performers or bypasses union grievance routes.',
+      },
+    ],
+  },
+];
+
+export const SOFT_TRUST_CHARTER = {
+  stance: 'DIGISYNCO stands quietly behind every stakeholder—reducing friction, pooling resources, and absorbing early shocks through trust-based soft solutions without assuming 100% legal liability or overstepping any department’s craft.',
+  pillars: [
+    {
+      title: 'Soft, Trust-Based Agreements',
+      detail: 'Lightweight, plain-language commitments between connected nodes clarify deliverables, timing, and Plan B triggers before friction starts.',
+    },
+    {
+      title: 'Blame-Free Damage Control',
+      detail: 'If an issue arises, DIGISYNCO steps in calmly to contain operational impact and align fixes—never fueling blame games across departments.',
+    },
+    {
+      title: 'Structured Postmortem Learning',
+      detail: 'After crisis containment or project wrap, affected roles hold a private postmortem so operational insight strengthens future readiness.',
+    },
+    {
+      title: 'Department Ownership Intact',
+      detail: 'Each department remains accountable for its own craft execution; DIGISYNCO facilitates stronger synchronization rather than absorbing total liability.',
+    },
+  ],
+};
+
+export interface AbcdefScenario {
+  id: string;
+  title: string;
+  threat: string;
+  layers: {
+    code: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+    label: string;
+    role: string;
+    detail: string;
+  }[];
+}
+
+export const ABCDEF_CONTINGENCY_SCENARIOS: AbcdefScenario[] = [
+  {
+    id: 'dp-conflict',
+    title: 'Key Crew Clash: Lead DP Held on Overrunning Series',
+    threat: 'Glass-break risk: Principal photography stalls 5 days out with crew hotels and stage holds burning budget.',
+    layers: [
+      { code: 'A', label: 'Plan A · Primary Node Sync', role: 'Locked Team & Window', detail: 'Vetted DP matched early by visual reel, rate band, and mutual work interest with prep dates checked against series wrap.' },
+      { code: 'B', label: 'Plan B · Warm Bench Standby', role: 'Shadowed Second Choice', detail: 'Pre-cleared alternate cinematographer already vetted on tone & lighting plot steps in smoothly with zero re-scouting lag.' },
+      { code: 'C', label: 'Plan C · Cross-Unit Re-Allocation', role: 'Schedule & Camera Re-Pool', detail: 'Line producer pulls interior dialogue scenes or second-unit plates forward while sharing gaffer/camera package continuity.' },
+      { code: 'D', label: 'Plan D · Soft Window Split', role: 'Block Re-Sequencing', detail: 'Co-financier and casting adjust shoot block order softly without forfeiting stage bookings or crew retainer protections.' },
+      { code: 'E', label: 'Plan E · Blame-Free Damage Control', role: 'Neutral Convenor Stabilization', detail: 'Calm multi-party sync realigns studio vendor deposits and call-sheet budgets quietly with zero blame toward departments.' },
+      { code: 'F', label: 'Plan F · Containment & Postmortem', role: 'Zero Glass-Break Wrap', detail: 'Minimum impact absorbed across slate reserves; postmortem logs series-overrun warning buffer for future crew contracts.' },
+    ],
+  },
+  {
+    id: 'post-slip',
+    title: 'Post-Production Crunch: VFX & Sound Facility Slippage',
+    threat: 'Glass-break risk: Missed festival premiere master lock damages world sales momentum and marketing rollout.',
+    layers: [
+      { code: 'A', label: 'Plan A · Verified Turnover Flow', role: 'Locked Post Window', detail: 'Camera/edit turnovers align cleanly 48h after each block so VFX/sound facilities track picture cuts seamlessly.' },
+      { code: 'B', label: 'Plan B · Sister Bay Overflow', role: 'Aligned Partner Bench', detail: 'Pre-matched specialist finishing boutique absorbs overflow conform shots or stem mixes using shared spec templates.' },
+      { code: 'C', label: 'Plan C · Resource & Asset Re-Slice', role: 'Parallel Temp & Final Mix', detail: 'Split non-VFX reels onto separate finishing tracks so festival preview DCP finishes while complex reels refine.' },
+      { code: 'D', label: 'Plan D · Tiered Delivery Agreement', role: 'Festival vs. Theatrical Lock', detail: 'Festival programmers accept calibrated screening copy while full global delivery master completes two weeks later cleanly.' },
+      { code: 'E', label: 'Plan E · Soft Damage Control', role: 'PR & Exhibitor Recalibration', detail: 'Neutral call unites sales agent, post lead, and festival director behind unified messaging without finger-pointing.' },
+      { code: 'F', label: 'Plan F · Credit Protection & Postmortem', role: 'Preserved Relationships', detail: 'Undisputed vendor fees settle on time; confidential postmortem calibrates buffer formulas for future finishing schedules.' },
+    ],
+  },
+  {
+    id: 'release-shock',
+    title: 'Launch Disruption: PR & Brand Campaign Misalignment',
+    threat: 'Glass-break risk: Competing release shifts or misaligned agency messaging undermines opening audience trust.',
+    layers: [
+      { code: 'A', label: 'Plan A · Unified Story Spine', role: 'Matched Launch Partners', detail: 'Brand, marketing, event, and PR firms work off one filmmaker-approved artistic spine and synchronized embargo sheet.' },
+      { code: 'B', label: 'Plan B · Alternate Angle & Venue', role: 'Pre-Approved Secondary Hook', detail: 'Pre-cleared second press narrative (craft/score focus) and backup screening rooms pivot smoothly within 24 hours.' },
+      { code: 'C', label: 'Plan C · Cross-Channel Resource Shift', role: 'Community & Guild Pooling', detail: 'Shift spend out of crowded broad ads toward targeted festival Q&As, podcast circuits, and filmmaker collectives.' },
+      { code: 'D', label: 'Plan D · Soft Window Slide', role: 'Platform & Theatrical Sequencing', detail: 'Adjust regional city tour stops or staggered streaming exclusivity cleanly with exhibitors without wasting print/digital media.' },
+      { code: 'E', label: 'Plan E · Calm Crisis Buffer', role: 'Joint Stakeholder Stabilization', detail: 'DIGISYNCO steps in softly between distributor, PR firm, and producer to resolve conflicting briefs without public fallout.' },
+      { code: 'F', label: 'Plan F · Graceful Pivot & Postmortem', role: 'Protected Brand Equity', detail: 'Reclaim audience goodwill through honest craft screenings and run a bilateral debrief capturing lessons across partners.' },
+    ],
+  },
+  {
+    id: 'talent-cue-shock',
+    title: 'Creator & Talent Shock: Unresolved Cue Splits or Cast Hold Clash',
+    threat: 'Glass-break risk: Broadcast sync deadline freezes all royalties or forces emergency recasting days before wrap.',
+    layers: [
+      { code: 'A', label: 'Plan A · Early Split & Hold Lock', role: 'Signed Prep Terms', detail: 'Lock music split sheets at demo wrap and verify cast/performer shooting holds upfront across productions.' },
+      { code: 'B', label: 'Plan B · Standby Talent & Neutral Holding', role: 'Provisional Escrow & Bench', detail: 'Isolate any single disputed writer share cleanly in holding while 100% of undisputed collaborators receive timely payment.' },
+      { code: 'C', label: 'Plan C · Cross-Block Schedule Swap', role: 'Scene & Scoring Re-Order', detail: 'Shift studio scoring rooms or pull alternate scenes/cast units forward without forcing expensive idle days.' },
+      { code: 'D', label: 'Plan D · Cleared Catalog Substitution', role: 'Soft Creative Pivot', detail: 'Activate pre-vetted indie music supervisor catalog tracks cleanly while primary song clearances resolve.' },
+      { code: 'E', label: 'Plan E · Neutral Blame-Free Mediation', role: 'Calmed Deal Room', detail: 'Neutral convenor bridges agents, composers, and publishers softly without litigation threats or press leaks.' },
+      { code: 'F', label: 'Plan F · Preserved Goodwill & Postmortem', role: 'Sector Readiness Gain', detail: 'Final splits lock cleanly post-release and an honest postmortem strengthens prep templates for every artist on the next slate.' },
+    ],
+  },
+];
