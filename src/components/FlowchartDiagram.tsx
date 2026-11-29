@@ -3,10 +3,12 @@ import { Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export type FlowTone = 'cyan' | 'violet' | 'amber' | 'danger' | 'neutral';
 
+export type AnchorSide = 'top' | 'right' | 'bottom' | 'left';
+
 export interface FlowNode {
   id: string;
-  x: number; // left x inside viewBox
-  y: number; // top y inside viewBox
+  x: number;
+  y: number;
   w: number;
   h: number;
   title: string;
@@ -16,8 +18,6 @@ export interface FlowNode {
   tone?: FlowTone;
 }
 
-export type AnchorSide = 'top' | 'bottom' | 'left' | 'right';
-
 export interface FlowEdge {
   from: string;
   to: string;
@@ -26,9 +26,7 @@ export interface FlowEdge {
   label?: string;
   dashed?: boolean;
   tone?: FlowTone;
-  /** Optional x-coordinate for an outer return loop gutter */
   loopX?: number;
-  /** Offset factor (0.2..0.8) along orthogonal bend */
   bendOffsetY?: number;
 }
 
@@ -40,53 +38,55 @@ interface FlowchartDiagramProps {
   nodes: FlowNode[];
   edges: FlowEdge[];
   selectedNodeId?: string;
-  onSelectNode?: (id: string) => void;
+  onSelectNode?: (nodeId: string) => void;
   stepOrder?: string[];
   enablePlayback?: boolean;
   maxHeightClass?: string;
 }
 
-const TONE_PALETTE: Record<FlowTone, { stroke: string; fill: string; text: string; pillBg: string }> = {
+const TONE_PALETTE: Record<
+  FlowTone,
+  { stroke: string; fill: string; text: string; pillBg: string }
+> = {
   cyan: {
     stroke: '#55E6D0',
     fill: '#0E2B28',
     text: '#55E6D0',
-    pillBg: '#091A18',
+    pillBg: '#0E2B28',
   },
   violet: {
     stroke: '#9B8CFF',
     fill: '#191634',
-    text: '#9B8CFF',
-    pillBg: '#121027',
+    text: '#C7BEFF',
+    pillBg: '#191634',
   },
   amber: {
     stroke: '#F4BD67',
     fill: '#2A2113',
     text: '#F4BD67',
-    pillBg: '#1E170D',
+    pillBg: '#2A2113',
   },
   danger: {
     stroke: '#F2666B',
     fill: '#2A1418',
-    text: '#F2666B',
-    pillBg: '#1D0E11',
+    text: '#F79A9D',
+    pillBg: '#2A1418',
   },
   neutral: {
-    stroke: '#3A4253',
+    stroke: '#4B5569',
     fill: '#171C27',
-    text: '#A5ADBD',
-    pillBg: '#0C0F16',
+    text: '#C8D0DF',
+    pillBg: '#171C27',
   },
 };
 
-function clampLabel(text: string, availablePx: number, charPx: number): string {
-  const clean = text.trim();
-  const maxChars = Math.max(8, Math.floor(availablePx / charPx));
-  if (clean.length <= maxChars) return clean;
-  const slice = clean.slice(0, maxChars - 1);
-  const lastSpace = slice.lastIndexOf(' ');
-  const cut = lastSpace >= Math.floor(maxChars * 0.5) ? slice.slice(0, lastSpace) : slice;
-  return `${cut.replace(/[·,:;\s]+$/, '')}…`;
+function clampLabel(text: string, maxWidthPx: number, charWidthPx: number): string {
+  const maxChars = Math.max(8, Math.floor(maxWidthPx / charWidthPx));
+  if (text.length <= maxChars) return text;
+  const candidate = text.slice(0, Math.max(3, maxChars - 1));
+  const lastSpace = candidate.lastIndexOf(' ');
+  const trimmed = lastSpace > 4 ? candidate.slice(0, lastSpace) : candidate.trimEnd();
+  return `${trimmed.trimEnd()}…`;
 }
 
 function getAnchor(node: FlowNode, side: AnchorSide): { x: number; y: number } {
@@ -116,9 +116,20 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
   maxHeightClass = 'max-h-[540px]',
 }) => {
   const uid = React.useId().replace(/:/g, '');
+  const diagramLabel = title ?? 'Process flow diagram';
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const [internalNodeId, setInternalNodeId] = useState<string | undefined>(undefined);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const handler = (ev: MediaQueryListEvent) => setReducedMotion(ev.matches);
+    mq.addEventListener?.('change', handler);
+    return () => mq.removeEventListener?.('change', handler);
+  }, []);
 
   const traceOrder = stepOrder && stepOrder.length ? stepOrder : nodes.map((n) => n.id);
   const activeNodeId = selectedNodeId ?? internalNodeId;
@@ -142,7 +153,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
   };
 
   useEffect(() => {
-    if (!isPlaying || !traceOrder.length) return;
+    if (!isPlaying || reducedMotion || !traceOrder.length) return;
     const timer = window.setTimeout(() => {
       const curIdx = activeNodeId ? traceOrder.indexOf(activeNodeId) : -1;
       const nextIdx = (curIdx + 1) % traceOrder.length;
@@ -150,7 +161,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
     }, 1700);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPlaying, activeNodeId, traceOrder.join('|')]);
+  }, [isPlaying, reducedMotion, activeNodeId, traceOrder.join('|')]);
 
   return (
     <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 sm:p-5">
@@ -162,7 +173,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                 {title}
               </div>
             )}
-            {caption && <div className="mt-0.5 text-[11px] text-[#8890A3]">{caption}</div>}
+            {caption && <div className="mt-0.5 text-[11px] text-[#A5ADBD]">{caption}</div>}
           </div>
 
           {enablePlayback && nodes.length > 1 && (
@@ -173,38 +184,45 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                   setIsPlaying(false);
                   stepBy(-1);
                 }}
-                aria-label="Previous step in flowchart"
-                className="rounded-full p-1 text-[#A5ADBD] transition-colors hover:bg-[#1E2432] hover:text-[#F5F6FA]"
+                aria-label={`Previous step in ${diagramLabel}`}
+                className="rounded-full p-1.5 text-[#A5ADBD] transition-colors hover:bg-[#1E2432] hover:text-[#F5F6FA]"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isPlaying && !activeNodeId && traceOrder.length) {
-                    selectNode(traceOrder[0]);
-                  }
-                  setIsPlaying((p) => !p);
-                }}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 transition-colors ${
-                  isPlaying
-                    ? 'bg-[#0E2B28] text-[#55E6D0]'
-                    : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
-                }`}
-              >
-                {isPlaying ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
-                <span>{isPlaying ? 'Tracing' : 'Play Flow'}</span>
-              </button>
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isPlaying && !activeNodeId && traceOrder.length) {
+                      selectNode(traceOrder[0]);
+                    }
+                    setIsPlaying((p) => !p);
+                  }}
+                  aria-label={`${isPlaying ? 'Pause' : 'Play'} steps in ${diagramLabel}`}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
+                    isPlaying
+                      ? 'bg-[#0E2B28] text-[#55E6D0]'
+                      : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
+                  }`}
+                >
+                  {isPlaying ? (
+                    <Pause className="h-2.5 w-2.5" aria-hidden="true" />
+                  ) : (
+                    <Play className="h-2.5 w-2.5" aria-hidden="true" />
+                  )}
+                  <span>{isPlaying ? 'Pause' : 'Play steps'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
                   setIsPlaying(false);
                   stepBy(1);
                 }}
-                aria-label="Next step in flowchart"
-                className="rounded-full p-1 text-[#A5ADBD] transition-colors hover:bg-[#1E2432] hover:text-[#F5F6FA]"
+                aria-label={`Next step in ${diagramLabel}`}
+                className="rounded-full p-1.5 text-[#A5ADBD] transition-colors hover:bg-[#1E2432] hover:text-[#F5F6FA]"
               >
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -215,7 +233,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
         viewBox={`0 0 ${width} ${height}`}
         className={`h-auto w-full select-none ${maxHeightClass}`}
         role="img"
-        aria-label={title ?? 'Ecosystem Process Flowchart'}
+        aria-label={diagramLabel}
       >
         <defs>
           {(Object.keys(TONE_PALETTE) as FlowTone[]).map((t) => (
@@ -234,7 +252,6 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
           ))}
         </defs>
 
-        {/* Edges */}
         {(() => {
           const resolvedEdges = edges
             .map((e) => {
@@ -297,6 +314,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                   Boolean(activeNodeId) &&
                   (e.from === activeNodeId || e.to === activeNodeId);
                 const dimmed = Boolean(activeNodeId) && !isConnected;
+
                 return (
                   <g key={`line-${e.from}-${e.to}-${idx}`}>
                     {isConnected && (
@@ -316,13 +334,12 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                       strokeOpacity={isConnected ? 1 : dimmed ? 0.35 : e.dashed ? 0.72 : 0.85}
                       strokeDasharray={e.dashed ? '5 4' : undefined}
                       markerEnd={`url(#arrow-${uid}-${tone})`}
-                      className={e.dashed || isConnected ? 'animate-flow-dash-slow' : undefined}
+                      className={!reducedMotion && (e.dashed || isConnected) ? 'animate-flow-dash-slow' : undefined}
                     />
                   </g>
                 );
               })}
 
-              {/* Nodes */}
               {nodes.map((node) => {
                 const isSelected = activeNodeId === node.id;
                 const tone: FlowTone = node.tone ?? 'neutral';
@@ -332,11 +349,25 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                 return (
                   <g
                     key={node.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={
+                      node.subtitle
+                        ? `${node.title}: ${node.subtitle}`
+                        : node.title
+                    }
                     onClick={() => {
                       setIsPlaying(false);
                       selectNode(node.id);
                     }}
-                    className="cursor-pointer"
+                    onKeyDown={(ev) => {
+                      if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault();
+                        setIsPlaying(false);
+                        selectNode(node.id);
+                      }
+                    }}
+                    className="cursor-pointer focus:outline-none"
                   >
                     {isSelected && (
                       <rect
@@ -347,7 +378,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                         rx="13"
                         fill="none"
                         stroke={pal.stroke}
-                        strokeOpacity="0.35"
+                        strokeOpacity="0.45"
                         strokeWidth="2"
                       />
                     )}
@@ -358,8 +389,8 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                       height={node.h}
                       rx="10"
                       fill={isSelected ? pal.fill : '#171C27'}
-                      stroke={isSelected ? pal.stroke : tone === 'neutral' ? '#292F3C' : pal.stroke}
-                      strokeOpacity={isSelected ? 1 : tone === 'neutral' ? 1 : 0.45}
+                      stroke={isSelected ? pal.stroke : tone === 'neutral' ? '#364154' : pal.stroke}
+                      strokeOpacity={isSelected ? 1 : tone === 'neutral' ? 1 : 0.5}
                       strokeWidth={isSelected ? 1.8 : 1.1}
                     />
 
@@ -411,7 +442,6 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                 );
               })}
 
-              {/* Edge label pills rendered cleanly in top layer */}
               {resolvedEdges.map(({ e, labelPos, tone }, idx) => {
                 if (!e.label) return null;
                 const stroke = TONE_PALETTE[tone].stroke;
@@ -427,7 +457,7 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
                       rx="9"
                       fill="#090B10"
                       stroke={stroke}
-                      strokeOpacity="0.55"
+                      strokeOpacity="0.6"
                       strokeWidth="0.9"
                     />
                     <text
@@ -448,7 +478,10 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
       </svg>
 
       {activeNode?.detail && (
-        <div className="mt-3 rounded-xl border border-[#292F3C] bg-[#171C27]/85 px-3.5 py-2.5 text-xs">
+        <div
+          className="mt-3 rounded-xl border border-[#292F3C] bg-[#171C27]/90 px-3.5 py-2.5 text-xs"
+          aria-live="polite"
+        >
           <span
             className="mr-2 font-mono text-[10px] font-bold uppercase"
             style={{ color: TONE_PALETTE[activeNode.tone ?? 'cyan'].text }}
@@ -458,6 +491,17 @@ export const FlowchartDiagram: React.FC<FlowchartDiagramProps> = ({
           <span className="text-[#F5F6FA]">{activeNode.detail}</span>
         </div>
       )}
+
+      {/* Accessible static reading sequence */}
+      <ol className="sr-only">
+        {nodes.map((n) => (
+          <li key={`seq-${n.id}`}>
+            {n.title}
+            {n.subtitle ? ` — ${n.subtitle}` : ''}
+            {n.detail ? `: ${n.detail}` : ''}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 };

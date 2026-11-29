@@ -1,4 +1,4 @@
-import type { PageId } from '../types';
+import type { PageId } from '../types.ts';
 
 export interface PageMeta {
   id: PageId;
@@ -15,47 +15,53 @@ export const PAGES: PageMeta[] = [
     num: '01',
     label: 'The Idea',
     shortLabel: 'Overview',
-    title: 'Entertainment Ecosystem Stewardship',
-    subtitle: 'From writers’ room and soundstage to final mix and silver screen — protecting vision, schedule, and cash at every handoff in between.',
+    title: 'Neutral Handoff Coordination for Entertainment',
+    subtitle:
+      'Find where deliverables, approvals, payments, and credits stall between independent teams—and agree on a clearer written handoff without giving up creative or budget authority.',
   },
   {
     id: 'diagnosis',
     num: '02',
     label: 'Set & Deal Realities',
     shortLabel: 'Stories',
-    title: 'How Projects Lose Value — & How Teams Prevent It',
-    subtitle: 'Follow the reel where handoffs slip and budgets bleed — and lock soft guardrails that give bold makers the headroom they need.',
+    title: 'Diagnosing Breakdowns Across Productions',
+    subtitle:
+      'Separate visible bottlenecks from upstream causes across crew, post houses, rights teams, and producers using testable hypotheses and no-burden checks.',
   },
   {
     id: 'atlas',
     num: '03',
     label: 'Industry Map',
     shortLabel: 'Industry',
-    title: 'Across 25 Entertainment Worlds & 45 Roles',
-    subtitle: 'Trace twenty-five entertainment worlds from concept to premiere — mapping how forty-five specialized crafts connect across every frontier.',
+    title: '25 Entertainment Sectors & 45 Role Archetypes',
+    subtitle:
+      'Start with your sector and workflow problem, inspect shared taxonomy hypotheses honestly, and export any role context into a working handoff deal sheet.',
   },
   {
     id: 'tools',
     num: '04',
     label: 'Producer Desk',
     shortLabel: 'Desk',
-    title: 'Case Studies, Budget Protection & Deal Sheets',
-    subtitle: 'Walk through live turnarounds, weigh value kept beside real gain — and lock clean handoff sheets before an ounce of craft goes down the drain.',
+    title: 'Pilot Brief, Field Notes, Budget Ledger & Deal Sheets',
+    subtitle:
+      'Prepare a stalled-handoff pilot brief, record browser-local field notes, test sensitivity models in USD or INR, and draft editable handoff agreements.',
   },
   {
     id: 'protocol',
     num: '05',
     label: 'How We Work',
     shortLabel: 'Process',
-    title: 'From First Conversation to Clean Wrap',
-    subtitle: 'Stand in the wings behind every seat from first table read to final frame — aligning soft agreements and Plans A–F without a single spark of blame.',
+    title: 'Operating Protocol & Contingency Rules',
+    subtitle:
+      'See who decides, approves, pays, and declines across an eight-step temporary Working Circle, safeguard gates, partner matching, and A–F fallbacks.',
   },
   {
     id: 'charter',
     num: '06',
     label: 'Trust & Pilots',
     shortLabel: 'Trust',
-    title: 'Trust Standards, Fair Funding & Pilot Roadmap',
-    subtitle: 'Keep sets confidential, claim only what live crews test and see — and prove in ninety days how smooth one aligned release can be.',
+    title: 'Evidence Standards, Terms & 90-Day Pilot',
+    subtitle:
+      'Compare the five evidence tiers against currently published proof, inspect conflict and privacy rules, and scope a time-limited handoff pilot.',
   },
 ];

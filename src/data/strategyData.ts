@@ -1,61 +1,293 @@
-import type { HandoffSpec, LeakageEntry } from '../types';
+import type { EvidenceStatus, HandoffSpec, LeakageEntry } from '../types.ts';
 
-export const UNIFIED_CONCEPT_TITLE = 'Entertainment Ecosystem Stewardship';
+export const UNIFIED_CONCEPT_TITLE = 'Neutral Production & Release Coordination';
 
 export const CATEGORY_DEFINITION =
-  'Great film, music, theatre, games, and live entertainment are built across dozens of independent companies and freelancers. Yet budgets, creative intent, rights, and schedules frequently break down at the handoffs between them. DIGISYNCO brings neutral stewardship to those handoffs—listening to working crews, aligning agreements, protecting value, and leaving stronger habits behind.';
+  'Film, music, theatre, games, and live entertainment are built across dozens of independent companies and freelancers. Budgets, creative intent, rights, and schedules frequently break down at the handoffs between them. DIGISYNQ works across those handoffs to map where approvals, deliverables, or payouts stall and help teams agree on clear written ownership without taking creative or commercial control.';
 
 export const CORE_HYPOTHESIS =
-  'Preventable creative and financial losses happen right where teams hand work off to one another—between writer and commissioner, set and post house, artist and label, or venue and tour. When the people making, funding, and releasing the work can see their shared timeline, agree who signs off by when, and build practical habits together, projects keep more of their budget, trust, and creative quality without giving up independence.';
+  'Preventable creative and financial loss concentrates at inter-party handoffs—between set and post house, writer and commissioner, artist and label, or venue and tour. When participating teams align deliverable standards, single-voice approvals, turnaround clocks, and contingency rules early, projects retain value and schedule predictability while producers, partners, and crew keep independent authority.';
+
+export const EVIDENCE_LABELS: readonly {
+  label: EvidenceStatus;
+  tone: 'amber' | 'violet' | 'cyan';
+  note: string;
+}[] = [
+  {
+    label: 'Illustrative scenario',
+    tone: 'amber',
+    note: 'Worked walkthrough or sensitivity model showing how a handoff breakdown and intervention behave; not empirical proof.',
+  },
+  {
+    label: 'Working hypothesis',
+    tone: 'amber',
+    note: 'Baseline taxonomy assumption across the 25-sector matrix awaiting field interviews in regional markets.',
+  },
+  {
+    label: 'Practitioner-reported account',
+    tone: 'violet',
+    note: 'First-hand account shared by a working crew member, artist, vendor, or producer; treated as a lead to check across sets.',
+  },
+  {
+    label: 'Pilot target',
+    tone: 'violet',
+    note: 'Specific turnaround, credit, or payment improvement agreed upfront as a target inside a scoped Working Circle.',
+  },
+  {
+    label: 'Measured outcome',
+    tone: 'cyan',
+    note: 'Before-and-after measurement from a time-limited pilot with burden-shift checks. Currently: 0 published findings.',
+  },
+];
+
+export const EVIDENCE_LADDER = [
+  {
+    level: 'Tier 1',
+    statusTag: 'Practitioner-reported account' as EvidenceStatus,
+    name: 'One Practitioner Account',
+    requires: 'Original report logged with role context, date, storage scope, and editable local or private Case Ref.',
+    permits: 'Framing a testable question to check whether peers in comparable projects see the same breakdown.',
+    forbids: 'Claiming an entire sector operates this way or attributing fault to an unverified company.',
+    publishedFindingsCount: 0,
+    publishedNote: '0 published public findings at Tier 1 on this static site; visitor notes stay local to the visitor’s device.',
+  },
+  {
+    level: 'Tier 2',
+    statusTag: 'Practitioner-reported account' as EvidenceStatus,
+    name: 'Repeated Across Comparable Sets',
+    requires: 'Independent practitioner accounts from multiple shoots, releases, or venues within matching budget band and territory.',
+    permits: 'Documenting a recurring handoff friction candidate for structured interviews in that production tier.',
+    forbids: 'Applying a feature-film finding to indie podcasts, live touring, or regional animation without checking.',
+    publishedFindingsCount: 0,
+    publishedNote: '0 published public findings at Tier 2 yet.',
+  },
+  {
+    level: 'Tier 3',
+    statusTag: 'Working hypothesis' as EvidenceStatus,
+    name: 'Sector-Checked Pattern',
+    requires: 'Structured interviews across crew, post/vendors, producers, and financiers accounting for counter-examples.',
+    permits: 'Stating clearly where a bottleneck concentrates inside a defined sector, budget tier, and date window.',
+    forbids: 'Confusing frequency with root cause or prescribing one global template across union and non-union territories.',
+    publishedFindingsCount: 0,
+    publishedNote: '0 published public findings at Tier 3 yet (current 1,125 sector–role pairs remain Tier 0–1 working hypotheses).',
+  },
+  {
+    level: 'Tier 4',
+    statusTag: 'Working hypothesis' as EvidenceStatus,
+    name: 'Verified Root Cause',
+    requires: 'Tracing how missing POs, absent approvers, spec omissions, or tranche timing cause the stall—ruling out plain underfunding.',
+    permits: 'Designing a targeted written handoff spec, turnaround clock, and escalation rule around the verified choke point.',
+    forbids: 'Promising budget savings before testing the handoff spec under live schedule pressure.',
+    publishedFindingsCount: 0,
+    publishedNote: '0 published public findings at Tier 4 yet.',
+  },
+  {
+    level: 'Tier 5',
+    statusTag: 'Measured outcome' as EvidenceStatus,
+    name: 'Pilot Measured Outcome',
+    requires: 'Comparison of a scoped 90-day pilot against pre-pilot baseline—auditing rework days, payout lag, unpaid crew overtime, and durability after wrap.',
+    permits: 'Publishing dated, scoped outcomes citing exact baseline, calculation method, denominator, and limitations.',
+    forbids: 'Omitting failed experiments, hiding displaced supplier burden, or generalizing beyond pilot scope.',
+    publishedFindingsCount: 0,
+    publishedNote: '0 completed pilots published yet — site is pre-pilot tooling ready for scoping.',
+  },
+];
+
+export const WORKED_WRAP_EXAMPLE = {
+  title: 'Worked Production Failure: Shoot Wraps with Missing Camera Logs',
+  status: 'Illustrative scenario' as EvidenceStatus,
+  sceneSetting:
+    'Unit photography wraps Tuesday night. The editing bay and assistant editor are booked and waiting Wednesday morning—but camera logs are missing and nobody agreed who approves the turnover package.',
+  missingItem: 'Co-signed camera/sound wrap sheet, checksum manifest, and script trim log.',
+  downstreamConsequence:
+    'Assistant editorial burns days hunting unmatched timecodes; VFX pull plates slip; vendor milestone invoices stall without clean receipt proof.',
+  accountableOwner:
+    'DIT & Script Supervisor assemble package; Line Producer approves budget/schedule deltas; Post Supervisor confirms technical readiness.',
+  deadline: 'Within 48 hours of unit wrap (12-hour flag window if logs are incomplete).',
+  recoveryPath:
+    'Hold a 24-hour set-to-post exception sync before conform starts; notify backup conform window under pre-agreed terms rather than absorbing chaos through silent weekend crunch.',
+  whatEachPartyReceives: [
+    {
+      party: 'Editor & Post House',
+      receives: 'Verified camera reports, timecode sync manifest, and one consolidated revision contact.',
+      retainsAuthority: 'Controls editorial workflow, conform schedule, and technical rejection criteria.',
+    },
+    {
+      party: 'Producer & Financier',
+      receives: 'Predictable 48h block-wrap clearance tied cleanly to scheduled milestone disbursements.',
+      retainsAuthority: 'Retains full hiring, budget approval, rate setting, and commercial distribution authority.',
+    },
+    {
+      party: 'Crew & Script / DIT Leads',
+      receives: 'Clear wrap sign-off definition, paid overtime rules, and right to decline unnotified standby.',
+      retainsAuthority: 'Retains craft autonomy, safety stop authority, and contractual union protections.',
+    },
+  ],
+  whatDigisynqDoes:
+    'DIGISYNQ maps the handoff dependencies, drafts plain-language acceptance rules and turnaround clocks, convenes the cross-team fix call if logs slip, and steps out when the project wraps.',
+  withoutHandoffSpec: {
+    status: 'Illustrative scenario' as EvidenceStatus,
+    summary:
+      'Notes and camera trims arrive in informal group messages; conform rework stretches across multiple unbudgeted weeks and invoice release freezes.',
+    riskSignals: [
+      'Unlogged lens/slate changes delay editorial prep',
+      'Disputed rework triggers hidden weekend assistant hours',
+      'Vendor payment held pending retroactive sign-off',
+    ],
+  },
+  withHandoffSpec: {
+    status: 'Pilot target' as EvidenceStatus,
+    summary:
+      '48-hour turnover pack checked against signed acceptance list; undisputed vendor block fees release on schedule while missing plates route to a 24-hour resolution call.',
+    targetChecks: [
+      'No hidden weekend or unpaid overtime used to meet post lock',
+      'No rework charges pushed onto smaller subcontracted vendors',
+      'Line Producer and Post Supervisor keep using the wrap sheet on their next project solo',
+    ],
+  },
+};
+
+export const WRAP_GUARDRAIL_CHECKS = [
+  {
+    id: 'overtime',
+    title: 'Zero Hidden Overtime Check',
+    rule: 'Any schedule compression achieved through unlogged weekend or off-clock crew hours counts as a failed outcome.',
+  },
+  {
+    id: 'displacement',
+    title: 'Zero Cost-Shifting Check',
+    rule: 'Savings must not come from squeezing day rates, pushing redelivery cost onto small post shops, or delaying crew cash flow.',
+  },
+  {
+    id: 'survival',
+    title: 'Post-Wrap Durability Check',
+    rule: 'Does the cleaner turnover sheet remain in routine crew use on the next production after DIGISYNQ exits at wrap?',
+  },
+];
+
+export const STAKEHOLDER_DIE_FACES = [
+  {
+    id: 'filmmakers',
+    stakeholder: 'Filmmakers & Writers',
+    decisionScenario: 'A distributor proposes cutting a trailer that reveals the film’s final-act twist.',
+    concern:
+      'Revealing the ending hollows out dramatic tension on first viewing and undermines the director’s pacing across festival and theatrical audiences.',
+    decisionOwned:
+      'Director & Producers hold contractual creative consultation/approval rights on key campaign framing under the distribution agreement.',
+    consequence:
+      'If overruled without prior alignment, word-of-mouth splits between viewers expecting a straightforward thriller and the actual film.',
+    tone: '#55E6D0',
+  },
+  {
+    id: 'producers',
+    stakeholder: 'Producers & Financiers',
+    decisionScenario: 'A distributor proposes cutting a trailer that reveals the film’s final-act twist.',
+    concern:
+      'Must recoup P&A commitments across opening weekend while protecting library tail value and festival prestige for downstream buyers.',
+    decisionOwned:
+      'Producers & Sales Lead negotiate release marketing milestones, holdback windows, and recut cost ceilings.',
+    consequence:
+      'Ordering emergency trailer recuts 10 days before premiere wastes scarce finishing liquidity unless signed off before vendor lock.',
+    tone: '#9B8CFF',
+  },
+  {
+    id: 'agencies',
+    stakeholder: 'Trailer, PR & Marketing Partners',
+    decisionScenario: 'A distributor proposes cutting a trailer that reveals the film’s final-act twist.',
+    concern:
+      'Briefed to hit click-through targets without clear negative constraints on spoiler scenes or alternative tension hooks from editorial.',
+    decisionOwned:
+      'Marketing & PR agencies control campaign creative craft inside the written brief and asset embargo rules.',
+    consequence:
+      'Late direction reversals force uncompensated agency recut weekends or reputational backlash from film critics calling out spoilers.',
+    tone: '#F4BD67',
+  },
+  {
+    id: 'exhibitors',
+    stakeholder: 'Festivals & Exhibitors',
+    decisionScenario: 'A distributor proposes cutting a trailer that reveals the film’s final-act twist.',
+    concern:
+      'Audience Q&As and local theatrical programming collapse when the house trailer already spoiled the emotional turn audiences paid to discover.',
+    decisionOwned:
+      'Exhibitors & Festival Directors decide programming slot selection, moderator framing, and regional trailer placement timing.',
+    consequence:
+      'Local repeat attendance drops sharply after opening Friday if audience expectations mismatch the experience in the room.',
+    tone: '#55E6D0',
+  },
+  {
+    id: 'crew',
+    stakeholder: 'Composers, Editors & Craft Crew',
+    decisionScenario: 'A distributor proposes cutting a trailer that reveals the film’s final-act twist.',
+    concern:
+      'Trailer houses cut rough picture stems and temp music without consulting the picture editor or composer on spoiler structure or credit spelling.',
+    decisionOwned:
+      'Editors, Sound Mixers & Composers execute contracted cut/stem deliveries and hold statutory credit accuracy rights.',
+    consequence:
+      'Unverified trailer pulls leak unfinished VFX shots or drop below-the-line & music attribution in public campaign launches.',
+    tone: '#9B8CFF',
+  },
+  {
+    id: 'audiences',
+    stakeholder: 'Audiences & Ticket Buyers',
+    decisionScenario: 'A distributor proposes cutting a trailer that reveals the film’s final-act twist.',
+    concern:
+      'Pay ticket prices expecting surprise and emotional discovery—or avoid theatrical tickets altogether after seeing the whole plot in a 90-second clip.',
+    decisionOwned:
+      'Audiences decide whether to buy opening tickets, attend venue events, or wait for streaming based on trailer trust.',
+    consequence:
+      'Eroded audience trust lowers opening attendance and damages word-of-mouth across subsequent independent releases.',
+    tone: '#F4BD67',
+  },
+];
 
 export const CONTENT_LIFECYCLE_JOURNEY = [
   {
     stage: 'Pitch & Story Origins',
-    example: 'A screenwriter or songwriter brings an original idea to a development room.',
-    withoutSteward: 'Notes arrive from four executives with no clear voice, while early ownership and option terms stay vague.',
-    withSteward: 'One accountable notes owner, clear paid revision rounds, and a signed origin log before extra drafts begin.',
+    example: 'Writer develops treatment in an episodic room.',
+    withoutSteward: 'Conflicting notes arrive from multiple executives with undefined option/revision pay.',
+    withSteward: 'One accountable notes voice, paid revision bounds, and timestamped origin log.',
   },
   {
     stage: 'Financing & Greenlight',
-    example: 'Independent producers assemble equity, tax credits, pre-sales, and brand or public funds.',
-    withoutSteward: 'Legal, finance, and editorial approvals move on separate clocks, leaving cast and department heads on unpaid hold.',
-    withSteward: 'Published greenlight gates and synchronized deal memos so department heads commit dates with confidence.',
+    example: 'Co-producers stitch equity, tax rebates, and presales.',
+    withoutSteward: 'Legal close delays keep department heads on unconfirmed, unpaid soft holds.',
+    withSteward: 'Published greenlight gates and notified hold expiry dates.',
   },
   {
-    stage: 'Principal Photography & Production',
-    example: 'Crew, talent, locations, and vendors execute tight shooting or rehearsal days.',
-    withoutSteward: 'Script trims or schedule shifts travel via casual chats without updating post supervisors or vendor schedules.',
-    withSteward: 'A shared daily change sheet tied directly to cost, call-sheet hours, and downstream post impact.',
+    stage: 'Principal Shoot',
+    example: 'Unit crew and cast execute tight multi-location days.',
+    withoutSteward: 'Scene trims move in private messages without updating post supervision.',
+    withSteward: 'Co-signed 48-hour block change sheet tied to post schedule deltas.',
   },
   {
-    stage: 'Post-Production, Sound & VFX',
-    example: 'Editors, sound mixers, colorists, and VFX artists shape the finished cut.',
-    withoutSteward: 'Missing camera logs, unmatched timecodes, and late notes force weeks of overtime conform rework.',
-    withSteward: '48-hour verified camera-to-post turnover packages and consolidated cut notes with agreed turnaround windows.',
+    stage: 'Post, Sound & VFX',
+    example: 'Editors, colorists, and VFX finish reels on locked delivery dates.',
+    withoutSteward: 'Missing camera logs force weeks of overtime conform rescue.',
+    withSteward: 'Verified turnover pack checklist before conform opens plus zero-unpaid-overtime audit.',
   },
   {
-    stage: 'Rights, Credits & Release',
-    example: 'Music cues, master splits, festival premieres, streaming windows, and live tours launch to audiences.',
-    withoutSteward: 'Unfinished split sheets freeze composer payouts, and late box-office reconciliations delay crew settlement.',
-    withSteward: 'Splits and credits locked ahead of release; undisputed artist and crew shares paid on time while variances settle.',
+    stage: 'Splits, Release & Settlement',
+    example: 'Songs license to trailers and venues reconcile show settlement.',
+    withoutSteward: 'Unsigned split sheets freeze royalties and venue deductions stall vendor checks.',
+    withSteward: 'Escrow only disputed %, releasing undisputed creator/crew shares on Net-15/5-day clock.',
   },
 ];
 
 export const INDUSTRY_TRENDS = [
   {
     trend: 'Multi-Partner Co-Productions',
-    shift: 'Fewer single-studio projects; more co-productions stitching together streamers, public funds, brands, and regional crews.',
-    stewardshipRole: 'Shared handoff checklists keep four or five funding partners aligned without creating slow committees.',
+    shift: 'Multiple broadcasters, equity funds, and regional tax rebates run separate legal closing clocks on the same project.',
+    stewardshipRole: 'Tied directly to late freelance payment causes: distinguishes absent approver sign-offs from stalled co-financier cash tranches.',
   },
   {
     trend: 'Compressed Post & VFX Windows',
-    shift: 'Release dates stay locked even when shoots run long, squeezing editorial, music, localization, and VFX teams.',
-    stewardshipRole: 'Early turnover agreements catch missing slates and scope drift before burnout and costly redelivery hit.',
+    shift: 'Lock-step release dates rarely extend when shooting slips, erasing editorial buffer for conform and finishing.',
+    stewardshipRole: 'Tied directly to missing turnover files: catches undocumented camera/trim omissions within 48h instead of during last-week post crunch.',
   },
   {
     trend: 'Fragmented Audience Discovery',
-    shift: 'Audiences move fluidly across cinemas, short-form clips, gaming worlds, podcasts, and live touring stages.',
-    stewardshipRole: 'Clean rights, credit metadata, and window coordination help stories travel cleanly across formats and borders.',
+    shift: 'Trailer shops, global streamers, festival publicists, and creator channels publish out of sync without shared spoiler/tone guardrails.',
+    stewardshipRole: 'Tied directly to conflicting approval notes: enforces one artistic brief and paid change-order threshold across campaign cuts.',
   },
 ];
 
@@ -63,244 +295,215 @@ export const FRAGMENTED_ACTORS = [
   {
     num: '01',
     role: 'Creators, Cast & Working Crew',
-    who: 'Writers, directors, musicians, editors, grips, and touring techs',
+    who: 'Writers, directors, musicians, editors, DITs, grips, touring techs',
+    whoFeelsLoss:
+      'Absorbs unpaid weekend rework, stalled wrap invoices, unclear split sheets, and unnotified schedule shifts directly in livelihood and rest.',
+    whoAuthorizesChange:
+      'Holds authority over creative craft execution, timecard submissions, safety stoppages, and right to decline uncontracted scope.',
+    whoCanEscalate:
+      'May raise confidential invoice/safety issues through Guild reps, Business Affairs, or an agreed neutral Working Circle exception log.',
     detail:
-      'They feel broken schedules, unclear briefs, and late payments first on set or on tour—yet rarely have a safe, practical way to surface recurring problems without risking future bookings.',
+      'Practitioners experience broken schedules, missing POs, and unclear briefs first on set or tour—and need safe escalation routes that protect future bookings.',
   },
   {
     num: '02',
-    role: 'Guilds, Researchers & Advisors',
-    who: 'Trade associations, unions, production researchers, and veterans',
+    role: 'Guilds, Unions & Industry Advisors',
+    who: 'Craft guilds, musicians unions, legal counsel, seasoned production researchers',
+    whoFeelsLoss:
+      'Discovers systemic late-pay or uncredited overtime complaints months after wrap when evidence is scattered across defunct LLCs.',
+    whoAuthorizesChange:
+      'Sets minimum scale rates, turnaround rules, jurisdiction boundaries, and formal grievance remedies.',
+    whoCanEscalate:
+      'Can convene pattern reviews across employers and enforce signatory contract compliance where anonymized project patterns emerge.',
     detail:
-      'They understand why problems repeat across projects, yet often learn about trouble months after wrap—and their insights rarely reach working crews in real time.',
+      'Advisors recognize repeating structural bottlenecks across tiers, yet lack real-time unit visibility until wrap disputes escalate into formal claims.',
   },
   {
     num: '03',
-    role: 'Studios, Post Houses & Specialist Partners',
-    who: 'VFX studios, equipment rental houses, business affairs, and booking agencies',
+    role: 'Post Houses, Studios & Specialist Vendors',
+    who: 'VFX studios, sound stages, rental houses, PR/event agencies',
+    whoFeelsLoss:
+      'Eats blown bay bookings, uncompensated speculative pitches, and redelivery overtime when shoot turnovers arrive incomplete.',
+    whoAuthorizesChange:
+      'Controls technical acceptance checklists, bay hold terms, overage rate triggers, and internal studio staffing.',
+    whoCanEscalate:
+      'Triggers written overage/change-order flags to Line Producer or Accountable Approver within 12–24 hours of broken spec receipt.',
     detail:
-      'They already have workflows and checklists that prevent costly mistakes, yet cannot intervene early because each production keeps its bottlenecks behind closed doors.',
+      'Specialist facilities already use proven intake checklists that prevent rework—but cannot enforce them alone against fragmented production schedules.',
   },
   {
     num: '04',
     role: 'Producers, Commissioners & Financiers',
-    who: 'Showrunners, studio execs, distributors, festival directors, and public funds',
+    who: 'Independent producers, line producers, studio buyers, public funds, distributors',
+    whoFeelsLoss:
+      'Faces surprise contingency burn, missed festival/release delivery penalties, and stalled recoupment audits across partners.',
+    whoAuthorizesChange:
+      'Holds hiring, budget authority, approved PO issuance, milestone sign-off delegation, and cash disbursement schedules.',
+    whoCanEscalate:
+      'Directs co-financier tranche escalations, designates single-voice approvers, and authorizes time-limited handoff pilots.',
     detail:
-      'They allocate budgets and set release dates, often forced to react to last-minute emergencies rather than seeing clear patterns across the ecosystem.',
+      'Commissioners and producers manage real cash constraints across co-productions and often only see trouble once emergency contingency reserves are breached.',
+  },
+];
+
+export interface DiagnosticSubMode {
+  label: string;
+  howToDistinguish: string;
+  whoCanAct: string;
+}
+
+export interface DiagnosticScenario {
+  id: string;
+  title: string;
+  subtitle: string;
+  evidenceStatus: EvidenceStatus;
+  trendTag: string;
+  trendDetail: string;
+  event: string;
+  consequence: string;
+  suspectedCause: string;
+  plausibleAlternatives: string;
+  evidenceNeeded: string;
+  intervention: string;
+  observableRule: string;
+  successMeasure: string;
+  countermeasure: string;
+  subModes?: DiagnosticSubMode[];
+}
+
+export const DIAGNOSTIC_SCENARIOS: DiagnosticScenario[] = [
+  {
+    id: 'late-payment',
+    title: 'Late freelance payment',
+    subtitle: 'Sound designer or technician waits 90 days after wrap—three distinct causes look identical from the freelancer inbox.',
+    evidenceStatus: 'Practitioner-reported account',
+    trendTag: 'Trend link: Multi-partner co-productions',
+    trendDetail:
+      'Co-productions split equity, public tax rebates, and pre-sales across separate closing dates—creating hidden cash gaps behind routine crew invoices.',
+    event: 'A sound designer, session player, or editor delivers final stems on schedule and waits 60–90 days for payout with no status clarity.',
+    consequence: 'Freelancers self-finance production cash flow, lose trust in indie producers, and demand 100% upfront deposits on the next project.',
+    suspectedCause: 'Production accounting forgot or stalled the vendor wire after unit wrap.',
+    plausibleAlternatives:
+      'Actually separates into three distinct operational failures: (1) missing PO or unsigned deal memo before wrap; (2) deliverable delivered to an absent or changing approver; or (3) fully approved invoice awaiting delayed co-financier cash tranche release.',
+    evidenceNeeded:
+      'PO issuance timestamp, signed delivery receipt date, named approver sign-off log, and co-financier bank tranche release date.',
+    intervention:
+      'Require signed PO/rate confirmation before day 1, one named technical approver with a 5-day review clock, and separated bank status visibility isolating financing lag from deliverable acceptance.',
+    observableRule:
+      'Undisputed fee portions are confirmed for scheduled payment upon written deliverable receipt; any scope dispute is isolated in writing within 5 business days.',
+    successMeasure: 'Calendar days from deliverable submission to invoice approval and final settlement.',
+    countermeasure:
+      'Faster payment achieved by pressuring freelancers into prompt-pay rate discounts counts as a failed outcome.',
+    subModes: [
+      {
+        label: 'Case A: Missing Purchase Order (PO)',
+        howToDistinguish:
+          'Accounts payable rejects or never enters the invoice because work started verbally before an approved PO / rate memo entered the ledger.',
+        whoCanAct:
+          'Line Producer / Production Manager must issue retrospective scope authorization and lock pre-work PO rules for remaining shoot days.',
+      },
+      {
+        label: 'Case B: Absent or Unclear Approver',
+        howToDistinguish:
+          'PO exists and files were delivered, but technical sign-off sits in an inbox shared across two busy post or executive contacts who both assume the other approved.',
+        whoCanAct:
+          'Designated Accountable Approver (Post Supervisor or Commissioning Lead) must record binary acceptance or exact missing fixes within the 5-day clock.',
+      },
+      {
+        label: 'Case C: Approved Invoice Awaiting Cash',
+        howToDistinguish:
+          'PO and sign-off are both cleared in accounting, yet payment waits because a co-financier tax credit advance or equity tranche missed closing.',
+        whoCanAct:
+          'Producer & Financier Comptroller must disclose honest wire window, draw reserve liquidity, or issue priority small-vendor payroll batching.',
+      },
+    ],
+  },
+  {
+    id: 'missing-turnover',
+    title: 'Missing turnover files',
+    subtitle: 'Set wraps cleanly on paper while camera logs, slate notes, and timecodes fail to match editorial intake specs.',
+    evidenceStatus: 'Working hypothesis',
+    trendTag: 'Trend link: Compressed post & VFX windows',
+    trendDetail:
+      'Fixed festival and streamer delivery dates leave zero buffer when principal shooting cuts days late and skips standardized post turnovers.',
+    event: 'Picture editorial and VFX shops receive hard drives without complete camera reports, LUT metadata, or script supervisor trim notes.',
+    consequence: 'Editorial assistants lose days manually relinking clips; VFX shots stall waiting for verified lens distortion grids and pull lists.',
+    suspectedCause: 'Set crew neglected wrap paperwork under shooting pressure.',
+    plausibleAlternatives:
+      'No shared turnover spec signed during prep; script supervisor and DIT wrapped different hours without overlap; under-budgeted assistant editorial prep days before shoot started.',
+    evidenceNeeded:
+      'Prep turnover checklist (if any), daily camera/sound checksum logs, and actual timecards of assistant editors handling conform rescue.',
+    intervention:
+      'Adopt one shared 48-hour block-wrap spec co-signed by DIT/Script Supervisor and Post Supervisor after every shoot block rather than only at final wrap.',
+    observableRule:
+      'A shoot block is not marked turned over until checksums, script notes, and timecode logs pass post-house intake check or trigger a 24h fix call.',
+    successMeasure: 'Rework conform hours per shoot day and percentage of blocks cleared inside 48 hours.',
+    countermeasure:
+      'On-time conform achieved via unlogged weekend or off-clock assistant overtime is recorded as a failed outcome.',
+  },
+  {
+    id: 'conflicting-notes',
+    title: 'Conflicting approval notes',
+    subtitle: 'Separate studio executives, co-producers, and trailer shops issue contradictory cut requests past agreed deadlines.',
+    evidenceStatus: 'Working hypothesis',
+    trendTag: 'Trend link: Fragmented audience discovery',
+    trendDetail:
+      'Streaming buyers, festival PR, and social trailer agencies chase competing audience hooks simultaneously when no single creative spine governs approvals.',
+    event: 'Editors, animators, or PR teams execute note Round 2 only for another partner to revert changes back toward Round 1 days before final lock.',
+    consequence: 'Post studios and freelance artists burn unbudgeted hours; campaigns launch trailers contradicting the director’s cut.',
+    suspectedCause: 'Indecisive creative leadership on the buyer side.',
+    plausibleAlternatives:
+      'Co-financing contract never designated one consolidated notes sender; marketing team lacked picture access until too late; unbudgeted executive review rounds slipped past signed milestone structure.',
+    evidenceNeeded:
+      'Written notes timestamps, sender roster, original milestone revision count in contract, and hours logged per revision round.',
+    intervention:
+      'Consolidate executive/co-producer notes through one named Commissioning Approver with an artistic spine brief shared early with trailer and PR leads.',
+    observableRule:
+      'Extra revisions beyond agreed milestone rounds require an accountable approver, a revised delivery deadline, and written agreement on additional payment.',
+    successMeasure: 'Number of revision rounds per milestone and percentage of notes reconciled before sender submission.',
+    countermeasure:
+      'Unpaid overtime crunch absorbed by small animation/post shops or dropped day rates fail the fairness audit.',
   },
 ];
 
 export const HYPOTHESIS_TESTS = [
   {
     id: 'loss',
-    label: 'Fewer Preventable Losses',
-    question: 'Did aligning the handoff actually save measurable shoot days, rework hours, or settlement time compared to past projects?',
+    label: 'Preventable Loss Check',
+    question: 'Compared with a baseline project in the same budget tier, did written handoff rules reduce lost days or conform rework without raising fees above value kept?',
   },
   {
     id: 'fairness',
-    label: 'No Hidden Burden Shifting',
-    question: 'Did savings happen legitimately—or were costs quietly pushed onto freelance crew overtime, smaller vendors, or ticket buyers?',
+    label: 'Zero Burden-Shift Check',
+    question: 'Did savings protect crew rest, timely freelancer cash flow, and small vendor margins rather than pushing overtime onto weaker parties?',
   },
   {
     id: 'durability',
-    label: 'Habits That Stick After Wrap',
-    question: 'Do producers, crews, and partners keep using the smoother handoff habit on their next project without DIGISYNCO in the room?',
-  },
-];
-
-export const EVIDENCE_LABELS = [
-  { label: 'HEARD ON SET', tone: 'amber', note: 'Single first-hand story shared by a practitioner' },
-  { label: 'SEEN ACROSS SHOOTS', tone: 'violet', note: 'Independently echoed across multiple productions' },
-  { label: 'LIKELY MECHANISM', tone: 'violet', note: 'Reasoned link requiring direct confirmation with crews' },
-  { label: 'WORKING ASSUMPTION', tone: 'amber', note: 'Starting map hypothesis pending interviews in your market' },
-  { label: 'CONFIRMED PATTERN', tone: 'cyan', note: 'Verified across a defined sector and region' },
-  { label: 'PILOT PROVEN', tone: 'cyan', note: 'Measured in a real project before and after intervention' },
-] as const;
-
-export const EVIDENCE_LADDER = [
-  {
-    level: 'Tier 1',
-    name: 'One Practitioner’s Account',
-    requires: 'Original story preserved accurately with date, role context, consent, and a private reference number.',
-    permits: 'Listening carefully and checking whether others in similar roles face the same snag.',
-    forbids: 'Claiming an entire sector works this way or blaming an individual company.',
-  },
-  {
-    level: 'Tier 2',
-    name: 'Heard Across Comparable Sets',
-    requires: 'Independent stories from multiple crews, studios, or tours working at a similar budget scale and region.',
-    permits: 'Describing a recurring friction point shared within that specific production tier.',
-    forbids: 'Assuming a feature-film bottleneck automatically applies to indie podcasts or live comedy.',
-  },
-  {
-    level: 'Tier 3',
-    name: 'Sector-Confirmed Pattern',
-    requires: 'Structured interviews across producers, crew, vendors, and financiers—accounting for counter-examples.',
-    permits: 'Stating clearly where the handoff bottleneck occurs in that sector and time period.',
-    forbids: 'Confusing correlation with root cause or claiming one fix fits every region.',
-  },
-  {
-    level: 'Tier 4',
-    name: 'Verified Root Cause',
-    requires: 'Tracing exactly how approvals, deal memos, or deliverables break down—and ruling out funding or staffing shortages.',
-    permits: 'Designing a targeted handoff agreement or workshop directly around the true choke point.',
-    forbids: 'Claiming certainty without testing the fix on live work.',
-  },
-  {
-    level: 'Tier 5',
-    name: 'Proven on Live Productions',
-    requires: 'Comparing a live pilot project against its prior baseline—measuring what improved, what stayed unchanged, and whether crews stayed independent.',
-    permits: 'Sharing verified time, budget, credit, or payment improvements within that pilot’s scope.',
-    forbids: 'Overpromising universal savings or hiding lessons from experiments that failed.',
-  },
-];
-
-export const DIAGNOSTIC_SCENARIOS = [
-  {
-    id: 'delayed-payment',
-    title: 'Case Study: The 90-Day Freelancer Invoice',
-    steps: [
-      { label: 'What crews experienced', tone: 'chalk', text: 'A sound designer or session musician waits 90 days for payment with no status update and no clear person to call.' },
-      { label: 'What must be checked first', tone: 'amber', text: 'Was it one isolated accounting delay or a pattern across vendors? Did the production have complete deal memos and tax forms?' },
-      { label: 'Where the handoff actually broke', tone: 'violet', text: 'Deliverable sign-off, producer approval, accounting entry, and bank run sit under four separate people with no shared due date.' },
-      { label: 'Possible root causes', tone: 'violet', text: 'Unclear milestone acceptance vs. inbox-bound approvals vs. delayed cash tranches from a co-financier.' },
-      { label: 'A practical pilot fix', tone: 'cyan', text: 'A shared milestone sign-off sheet with one named approver, plain-language deal memo upfront, and a 5-day status check.' },
-      { label: 'How success is judged', tone: 'cyan', text: 'Fewer days from wrap to wire, fewer disputed vendor invoices, and predictable cash flow without squeezing crew day rates.' },
-    ],
-  },
-  {
-    id: 'post-conform',
-    title: 'Case Study: The 3-Week Post Conform Rescue',
-    steps: [
-      { label: 'What crews experienced', tone: 'chalk', text: 'Editorial and VFX teams burn three unbudgeted weeks rebuilding mismatched camera rolls and missing slate logs after wrap.' },
-      { label: 'What must be checked first', tone: 'amber', text: 'Did the shoot and post house agree on turnover specs during prep, and who absorbed the weekend overtime hours?' },
-      { label: 'Where the handoff actually broke', tone: 'violet', text: 'On-set script trims and lens changes traveled over group chats without updating the post supervisor’s conform checklist.' },
-      { label: 'Possible root causes', tone: 'violet', text: 'No single owner for shoot-to-post handoffs vs. compressed post prep vs. under-budgeted DIT/assistant editorial time.' },
-      { label: 'A practical pilot fix', tone: 'cyan', text: 'A 48-hour turnover check after each shoot block co-signed by Line Producer and Post Supervisor before reels move forward.' },
-      { label: 'How success is judged', tone: 'cyan', text: 'Drop in conform rework hours, fewer emergency redeliveries, and protected rest for assistant editors.' },
-    ],
-  },
-  {
-    id: 'missing-splits',
-    title: 'Case Study: The Track Frozen Out of Sync',
-    steps: [
-      { label: 'What crews experienced', tone: 'chalk', text: 'A film trailer or streaming series wants to license an independent track—but the deal collapses over unsigned splits and missing studio credits.' },
-      { label: 'What must be checked first', tone: 'amber', text: 'Were splits discussed at the studio demo, did sample clearances finish, and is one unresolved writer blocking everyone else?' },
-      { label: 'Where the handoff actually broke', tone: 'violet', text: 'Studio excitement moved songs straight to mastering while publishing splits, cue sheets, and performer credits stayed deferred.' },
-      { label: 'Possible root causes', tone: 'violet', text: 'Informal studio etiquette vs. missing split-sheet templates vs. fear of slowing creative momentum.' },
-      { label: 'A practical pilot fix', tone: 'cyan', text: 'A 5-minute split & credit lock before master delivery; any disputed percentage sits safely aside while undisputed shares pay out.' },
-      { label: 'How success is judged', tone: 'cyan', text: 'Higher cue-sheet completeness at picture/master lock and faster sync clearances for creators.' },
-    ],
-  },
-];
-
-export const CASCADE_SCENARIOS = [
-  {
-    id: 'post-cascade',
-    title: 'Indie Feature: Camera-to-Post Turnover Breakdown',
-    sector: 'Feature film & scripted series',
-    presetIndex: 0,
-    statusQuoCost: '19 Lost Post Days · $42,000 Rework',
-    syncedSavings: '48h Turnover Check · $30,500 Kept in Budget',
-    layers: [
-      { layer: 'Writers & Principal Shoot', detail: 'Last-minute scene trims and pickup shots happen on set without updating the post supervisor’s turnover list.' },
-      { layer: 'Editorial & VFX House', detail: 'Assistant editors spend nights hunting unmatched timecodes, delaying VFX plates and blowing post vendor windows.' },
-      { layer: 'Crew Welfare & Morale', detail: 'Below-the-line post crew absorb unpaid crunch hours to rescue a locked festival or streamer delivery date.' },
-      { layer: 'Finance & Release Window', detail: 'Vendor milestone checks freeze over who pays for redelivery while international distribution misses its slot.' },
-    ],
-  },
-  {
-    id: 'rights-cascade',
-    title: 'Recorded Music: Late Splits & Missing Credits',
-    sector: 'Recorded music & film sync',
-    presetIndex: 1,
-    statusQuoCost: '90-Day Royalty Freeze · Missed Sync Deal',
-    syncedSavings: 'Pre-Master Split Lock · $21,000 Royalties Unblocked',
-    layers: [
-      { layer: 'Recording Studio Session', detail: 'Songwriters, beatmakers, and vocalists wrap magic in the room without jotting down agreed splits or PRO IDs.' },
-      { layer: 'Label & Business Affairs', detail: 'Legal teams halt album or sync clearance days before release because contributor paperwork is incomplete.' },
-      { layer: 'Platforms & Music Supervisors', detail: 'Streaming metadata goes live missing featured producers or session players, erasing discovery and credit equity.' },
-      { layer: 'Artist & Crew Livelihood', detail: 'Every collaborator’s royalties sit frozen in suspense accounts over a single missing signature.' },
-    ],
-  },
-  {
-    id: 'live-cascade',
-    title: 'Live Touring & Festivals: Post-Show Settlement Lag',
-    sector: 'Live music, touring & festivals',
-    presetIndex: 2,
-    statusQuoCost: '45-Day Payout Delay · Vendor Friction',
-    syncedSavings: '5-Day Audited Settlement · $15,300 Saved',
-    layers: [
-      { layer: 'Box Office & Ticketing', detail: 'Venue taxes, ticketing surcharges, and merch splits arrive in incompatible spreadsheets across promoter and artist.' },
-      { layer: 'Show Settlement Office', detail: 'Unapproved stage-hand or hospitality extras appear on settlement night without prior line-item sign-off.' },
-      { layer: 'Touring Crew & Suppliers', detail: 'Sound, lighting, and bus invoices sit unpaid for weeks while management and promoters argue over deductions.' },
-      { layer: 'Future Audience & Touring Trust', detail: 'Local technical vendors start demanding 100% upfront cash deposits, pricing independent tours out of regional venues.' },
-    ],
-  },
-  {
-    id: 'release-cascade',
-    title: 'Film Release: Disconnected PR, Trailer & Event Launch',
-    sector: 'Feature film · Distribution & publicity',
-    presetIndex: 4,
-    statusQuoCost: 'Fragmented P&A Spend · Missed Opening Trust',
-    syncedSavings: 'Unified Artistic Spine · Coordinated Launch',
-    layers: [
-      { layer: 'Post Lock & Artistic Spine', detail: 'Marketing shops cut trailers from incomplete scenes because directors and brand/PR teams were never briefed together.' },
-      { layer: 'Brand, PR & Event Agencies', detail: 'PR firms, social agencies, and premiere organizers chase conflicting launch angles and miss festival embargo timing.' },
-      { layer: 'Exhibitors & Festival Rooms', detail: 'Cinemas and live Q&A programmers get press kits, stills, and talent schedules too late to mobilize core audiences.' },
-      { layer: 'Audience Discovery & Box Office', detail: 'Viewers feel misled by noisy hype that betrays the film’s tone, sinking week-two word-of-mouth.' },
-    ],
+    label: 'Post-Wrap Habit Check',
+    question: 'Do producers, editors, and department leads keep using the handoff checklist on subsequent slates once DIGISYNQ closes the temporary circle?',
   },
 ];
 
 export const GUARDRAIL_PRINCIPLES = [
   {
-    principle: 'Nothing is wasted',
-    literalRisk:
-      'Treating creative exploration, rehearsal, rest, or happy accidents as “inefficiency” squeezes the life out of art.',
-    strongerPrinciple:
-      'Cut preventable administrative rework while fiercely protecting the creative time, rest, and experimentation that make great work possible.',
-    aspirationNote: 'Protect creative slack; eliminate avoidable interface friction.',
+    principle: 'Protect creative slack, cut clerical rework',
+    literalRisk: 'Treating rehearsal, creative exploration, or rest as administrative waste crushes film and music quality.',
+    strongerPrinciple: 'Eliminate missing logs, ambiguous approvals, and late invoices while safeguarding creative rehearsal and rest hours.',
   },
   {
-    principle: 'Every stakeholder is elevated',
-    literalRisk:
-      'Industry deals involve real disagreements and uneven leverage; naive cheerleading ignores when one party acts unfairly.',
-    strongerPrinciple:
-      'Expand practical access and shared capability fairly, backed by clear accountability and everyone’s right to walk away.',
-    aspirationNote: 'Consent and fair treatment always come before participation.',
+    principle: 'Clear accountability without public blame',
+    literalRisk: 'Anonymous back-channel grading or public vendor scores turn coordination into silent gatekeeping.',
+    strongerPrinciple: 'Publish methods, fee basis, and conflict disclosures openly while keeping creative cuts private and giving every party a correction route.',
   },
   {
-    principle: 'Maximum synchronization',
-    literalRisk:
-      'Too much “alignment” turns into endless status meetings, slow notes committees, and watered-down creative choices.',
-    strongerPrinciple:
-      'Align only at the exact handoffs where one team’s work feeds another—keeping creative and commercial decisions close to the makers.',
-    aspirationNote: 'The right amount of coordination—never bureaucracy on set.',
+    principle: 'Coordinate interfaces only, keep creative autonomy',
+    literalRisk: 'Over-aligned approval committees slow decisions and water down bold artistic vision.',
+    strongerPrinciple: 'Standardize ONLY where one party hands work, money, or rights to the next—never run status meetings for art direction.',
   },
   {
-    principle: 'Protect money',
-    literalRisk:
-      'Cutting line-item budgets often just shifts costs onto unpaid crew overtime, squeezed small vendors, or higher ticket prices.',
-    strongerPrinciple:
-      'Always ask who saves money and who carries the burden; count only improvements that do not hide harm on weaker shoulders.',
-    aspirationNote: 'Fairness across cast, crew, vendors, and audiences is non-negotiable.',
-  },
-  {
-    principle: 'Work behind the scenes',
-    literalRisk:
-      'Quiet back-channel brokering can easily become invisible power, favoritism, or gatekeeping built on personal favors.',
-    strongerPrinciple:
-      'Keep private cuts, scripts, and budgets strictly confidential while keeping our methods, funding sources, and outcomes open to scrutiny.',
-    aspirationNote: 'Privacy for projects; transparency for methods and funding.',
-  },
-  {
-    principle: 'Asset-light',
-    literalRisk:
-      'Staying too lean can leave a stewardship group without trusted veterans, domain fluency, or enough time to listen well.',
-    strongerPrinciple:
-      'Never own films, music catalogs, venues, or IP—invest instead in seasoned producers, neutral convenors, and trusted local relationships.',
-    aspirationNote: 'Zero IP ownership; deep investment in human stewardship.',
+    principle: 'No asset or IP ownership',
+    literalRisk: 'An organization holding equity, masters, or slate distribution picks favorites to protect its portfolio.',
+    strongerPrinciple: 'DIGISYNQ stays asset-light: never owns scripts, masters, IP, or talent exclusivity; producers retain 100% commercial control.',
   },
 ];
 
@@ -308,195 +511,652 @@ export const MANDATE_PILLARS = [
   {
     step: '01',
     verb: 'Observe',
-    summary: 'Listen to creators, crew, producers, and partners to map how work, money, rights, and approvals actually flow.',
-    boundary: 'Never monitor individuals or intrude on creative spaces; gather only what participants choose to share.',
+    summary: 'Listen to creators, crew, post teams, and producers on where deliverables, approvals, or invoices actually stall.',
+    boundary: 'Collect only workflow facts needed for agreed problem scoping; keep private cuts and deal terms confidential.',
   },
   {
     step: '02',
     verb: 'Diagnose',
-    summary: 'Pinpoint one real handoff bottleneck and check whether it stems from coordination gaps or underfunding.',
-    boundary: 'Never pretend a missing handoff sheet can fix an underfunded shoot or missing decision authority.',
+    summary: 'Distinguish a broken inter-team handoff (missing PO, absent approver, unclear specs) from plain underfunding or staffing shortages.',
+    boundary: 'Never pretend a checklist solves an underfunded schedule or unpaid minimum day rates.',
   },
   {
     step: '03',
-    verb: 'Protect',
-    summary: 'Stop avoidable loss of shoot days, budget, royalties, credits, crew rest, and audience trust.',
-    boundary: 'Never take ownership of IP, masters, scripts, customer lists, or commercial deals.',
+    verb: 'Structure Agreements',
+    summary: 'Help teams put deliverables, acceptance evidence, one named approver, turnaround clocks, and paid-overage rules in writing.',
+    boundary: 'Filmmakers keep final cut; producers keep hiring & budget authority; freelancers keep the right to decline.',
   },
   {
     step: '04',
-    verb: 'Synchronize',
-    summary: 'Help teams agree upfront on who delivers what, who signs off by when, and what happens if something slips.',
-    boundary: 'Directors keep final cut, writers keep voice, producers keep budgets, and artists keep their rights.',
+    verb: 'Protect Safeguards',
+    summary: 'Verify upfront that participant consent, privacy rules, funding independence, zero unpaid burden-shift, and exit date are documented.',
+    boundary: 'Pause or walk away if any core safeguard lacks an accountable owner and supporting evidence.',
   },
   {
     step: '05',
-    verb: 'Develop',
-    summary: 'Build practical producer, crew, and rights literacy inside live work so better habits stay after wrap.',
-    boundary: 'Never grade talent, blacklist crew, or publish individual report cards.',
+    verb: 'Coordinate Contingencies',
+    summary: 'Prepare explicit Plan A–F escalation rules with notification triggers, paid hold/standby terms, and expiration clocks.',
+    boundary: 'Never hold crew or vendors on unnotified, unpaid standby.',
   },
   {
     step: '06',
-    verb: 'Verify & Wrap',
-    summary: 'Check real project outcomes, verify fairness for smaller partners, share lessons consented by all, and exit cleanly.',
-    boundary: 'Dissolve the working circle at wrap—never turn into another permanent layer of industry overhead.',
+    verb: 'Audit & Exit',
+    summary: 'Compare outcome against baseline using fixed arithmetic, check crew overtime/welfare fairness, and dissolve the temporary circle at wrap.',
+    boundary: 'DIGISYNQ closes cleanly at the agreed wrap date rather than becoming permanent production overhead.',
   },
 ];
 
-export const UNIFIED_LOOP_STAGES = [
+export interface ProtocolStage {
+  id: string;
+  number: string;
+  shortTitle: string;
+  title: string;
+  owner: string;
+  action: string;
+  output: string;
+  boundary: string;
+}
+
+export const UNIFIED_LOOP_STAGES: ProtocolStage[] = [
   {
     id: 'listen',
     number: '1',
-    title: 'Listen on Set, in Studios & on Tour',
-    shortTitle: 'Listen',
-    inputs: 'First-hand stories from crews, creators, post teams, venues, and audiences.',
-    activities: 'Hear what actually slowed down a shoot, release, or tour in the contributor’s own words.',
-    outputs: 'Private, de-identified field notes paired with a confidential Case Reference so contributors can revise or withdraw.',
-    involved: 'Freelancers, writers, musicians, crew heads, and independent producers.',
-    boundary: 'One vivid story is a lead to investigate—never proof that an entire industry works that way.',
+    shortTitle: 'Intake & Listen',
+    title: 'Intake a Stalled Handoff & Context',
+    owner: 'Blocked Practitioner / Producer + DIGISYNQ Convenor',
+    action: 'Document which party owes what deliverable, who is waiting, what deadline is exposed, and what budget tier applies.',
+    output: 'Written intake brief distinguishing whether the request is Tier 1 local context or a multi-party pilot lead.',
+    boundary: 'One report starts an investigation—never counts as sector-wide evidence.',
   },
   {
-    id: 'structure',
+    id: 'validate',
     number: '2',
-    title: 'Cross-Check Patterns Across Productions',
-    shortTitle: 'Validate',
-    inputs: 'Field stories, sector context, and starting hypotheses from our 25-sector industry map.',
-    activities: 'Compare notes across multiple independent sets or tours in the same budget tier and region.',
-    outputs: 'Honest picture distinguishing confirmed cross-project patterns from unverified assumptions.',
-    involved: 'Seasoned line producers, guild reps, legal counsel, and sector advisors.',
-    boundary: 'Never turn unverified rumors into public findings or smooth over genuine disagreements.',
+    shortTitle: 'Separate Cause',
+    title: 'Separate Handoff Friction from Underfunding',
+    owner: 'Line Producer / Dept Leads + Financial Comptroller',
+    action: 'Check whether breakdown stems from missing specs, absent approver, missing PO, or unavailable cash tranches.',
+    output: 'Written root-cause distinction (spec gap vs approver gap vs financing delay).',
+    boundary: 'State plainly when a fix requires additional project cash rather than coordination rules.',
   },
   {
-    id: 'mandate',
+    id: 'circle',
     number: '3',
-    title: 'Seat the Project Working Circle',
-    shortTitle: 'Agree Scope',
-    inputs: 'One specific friction point, willing participants, and transparent funding.',
-    activities: 'Bring affected crew, decision owners, and a neutral convenor together under a clear 6-part Charter.',
-    outputs: 'Agreed scope, privacy rules, retained creative/commercial rights, cost-sharing terms, and a fixed wrap date.',
-    involved: 'Affected practitioners, key vendors, decision owners, and DIGISYNCO convenor.',
-    boundary: 'Walk away if privacy, worker fairness, or independence from a single big payer cannot be protected.',
+    shortTitle: 'Form Circle',
+    title: 'Seat Time-Limited Working Circle',
+    owner: 'Sponsoring Buyer + Affected Crew Rep + DIGISYNQ Convenor',
+    action: 'Seat decision owners alongside whoever bears rework/wait cost under explicit dispute, veto, and sunset rules.',
+    output: 'Signed 6-clause Working Circle Charter with named crew advocate, fairness challenger, stop-pilot authority, and fixed closing date.',
+    boundary: 'Circle stops automatically if sponsor attempts to steer findings or shift costs onto freelancers.',
   },
   {
     id: 'baseline',
     number: '4',
-    title: 'Trace the Schedule & Budget Baseline',
-    shortTitle: 'Baseline',
-    inputs: 'Current call sheets, turnover logs, invoice turnaround times, and credit lists.',
-    activities: 'Establish what typical rework, holding delays, or late payments currently cost—alongside crew welfare.',
-    outputs: 'A realistic before-picture tracking budget impact separately from safety, rest, and creative quality.',
-    involved: 'Line producers, post supervisors, tour managers, and accounting leads.',
-    boundary: 'Be honest when an issue is actually under-budgeting rather than poor coordination.',
+    shortTitle: 'Set Baseline',
+    title: 'Capture Pre-Pilot Baseline & Guardrails',
+    owner: 'Accounting Lead + Department Heads',
+    action: 'Measure prior project rework days, invoice lag, split gaps, and current overtime/rest baseline before edits roll out.',
+    output: 'Locked baseline ledger row showing currency denomination, denominator, and zero-overtime safeguard check.',
+    boundary: 'Do not substitute illustrative sensitivity models for real pre-pilot measurements.',
   },
   {
-    id: 'synchronize',
+    id: 'handoff',
     number: '5',
-    title: 'Lock Plain-Language Handoff Agreements',
-    shortTitle: 'Align Handoffs',
-    inputs: 'Diagnosed friction points between upstream senders and downstream receivers.',
-    activities: 'Write crystal-clear handoff sheets: exact deliverables, acceptance standards, approvers, turnaround SLAs, and fallback steps.',
-    outputs: 'Signed working agreements connecting creative milestones cleanly to credits and timely payment.',
-    involved: 'Department heads, post houses, music supervisors, business affairs, and commissioners.',
-    boundary: 'DIGISYNCO coordinates the handoff rule—it never makes creative or deal-making decisions for anyone.',
+    shortTitle: 'Lock Spec',
+    title: 'Execute Plain-Language Handoff & Contingency Sheet',
+    owner: 'Sending Dept Lead & Receiving Dept Lead',
+    action: 'Confirm sender, receiver, acceptance proof, one named approver, clock window, payment trigger, and paid fallback holder.',
+    output: 'Completed Deal Sheet with all unresolved names resolved before block wrap.',
+    boundary: 'DIGISYNQ coordinates clarity; department leads and buyers sign contractual terms directly.',
   },
   {
-    id: 'develop',
+    id: 'coach',
     number: '6',
-    title: 'Coach Teams Inside Live Work',
-    shortTitle: 'Build Habits',
-    inputs: 'Real workflow gaps spotted during prep, shoot, or release.',
-    activities: 'Equip crews and indie producers with simple deal memos, split sheets, and peer workshops applied on live work.',
-    outputs: 'Teams confident in running the smoother handoff without needing a facilitator beside them.',
-    involved: 'Assistant directors, coordinators, indie producers, composers, and crew leads.',
-    boundary: 'Follow real bottlenecks rather than generic lectures—and never score or rank participants.',
+    shortTitle: 'Test Live',
+    title: 'Apply Rule in Live Production Flow',
+    owner: 'Working Unit (ADs, DIT, Post Sup, Business Affairs)',
+    action: 'Run the new check during real turnovers or settlement nights with 12–24h calm exception routing when misses happen.',
+    output: 'Live log of clean handoffs, triggered fallbacks, and hold expiry notices.',
+    boundary: 'No public grading, crew blacklists, or agency league tables.',
   },
   {
     id: 'verify',
     number: '7',
-    title: 'Audit Real Results & Fairness',
-    shortTitle: 'Verify Value',
-    inputs: 'Post-pilot shoot/post logs, invoice timelines, credit accuracy, and crew feedback.',
-    activities: 'Compare actual loss saved minus coordination cost, and verify no hidden strain hit smaller players.',
-    outputs: 'Transparent pilot review separating hard budget protection from non-financial creative and welfare wins.',
-    involved: 'Everyone in the Project Working Circle plus an independent fairness reviewer.',
-    boundary: 'Never double-count a single saved day under multiple categories or claim savings won through unpaid crew overtime.',
+    shortTitle: 'Audit Outcome',
+    title: 'Verify Value Kept & Crew Fairness',
+    owner: 'Working Circle + Crew/Vendor Advocate + Independent Reviewer',
+    action: 'Reconcile Before − After − Fees alongside overtime records, vendor rates, and payout timing.',
+    output: 'Dated audit showing net modeled/measured project reduction separately from attribution share and crew burden audit.',
+    boundary: 'Hidden overtime or squeezed vendor fees automatically fail the outcome check.',
   },
   {
-    id: 'handover',
+    id: 'wrap',
     number: '8',
-    title: 'Wrap Cleanly & Share What Worked',
-    shortTitle: 'Wrap & Share',
-    inputs: 'Verified pilot outcomes, repeatability check, and written consent to share lessons.',
-    activities: 'Dissolve the temporary working circle, leave behind reusable checklists, and share anonymized lessons if approved.',
-    outputs: 'Stronger industry relationships and practical playbooks that travel across future productions.',
-    involved: 'Production partners, guilds, festivals, and regional cohorts.',
-    boundary: 'Exit cleanly when the job is done so teams never depend on DIGISYNCO permanently.',
+    shortTitle: 'Wrap & Exit',
+    title: 'Dissolve Circle & Release Consented Playbook',
+    owner: 'DIGISYNQ Convenor + Participating Leads',
+    action: 'Close temporary Working Circle on schedule, confirm teams run checklist unassisted, and anonymize playbook only with unanimous consent.',
+    output: 'Closed circle sign-off record + reusable plain template kept by unit teams.',
+    boundary: 'No permanent retainer capture or unauthorized publishing of private project metrics.',
   },
 ];
 
-export const OPERATING_CYCLE_STAGES = UNIFIED_LOOP_STAGES.slice(0, 6).map((s) => ({
-  id: s.id,
-  number: s.number,
-  title: s.title,
-  shortTitle: s.shortTitle,
-  description: s.activities,
-  cellFocus: s.boundary,
-  outputs: [s.outputs],
-}));
+export const DECISION_RIGHTS_ROWS = [
+  {
+    action: 'Recommends candidates or handoff rules',
+    owner: 'DIGISYNQ Coordinator',
+    note: 'Provides 3 conflict-checked options or draft handoff template under disclosed criteria.',
+  },
+  {
+    action: 'Chooses creative direction & team hires',
+    owner: 'Director, Showrunner & Producer',
+    note: 'Retains 100% authority over artistic voice, cast/crew selection, and final cut.',
+  },
+  {
+    action: 'Contracts scopes, rates & IP splits',
+    owner: 'Producers, Business Affairs, Agencies & Crew Reps',
+    note: 'Executes agreements directly between contracting parties; DIGISYNQ is not a principal buyer/licensor.',
+  },
+  {
+    action: 'Executes shoots, edits, score, PR & events',
+    owner: 'Contracted Crew, Post Houses & Specialist Firms',
+    note: 'Owns technical quality, internal staffing, and contracted delivery warranties.',
+  },
+  {
+    action: 'Approves delivered milestones',
+    owner: 'One Named Accountable Approver',
+    note: 'Single consolidated decision owner listed explicitly on the Handoff Sheet.',
+  },
+  {
+    action: 'Pays vendor & freelance invoices',
+    owner: 'Production Accountant / Financier / Promoter',
+    note: 'Releases scheduled funds per signed acceptance confirmation and disclosed cash tranche timing.',
+  },
+  {
+    action: 'Declines unpaid standby or expanded scope',
+    owner: 'Any Freelancer, Crew Lead or Vendor',
+    note: 'Explicit protected right to decline holds without fee or reject extra rounds without paid change order.',
+  },
+];
 
-export const MANDATE_AGREEMENT_CLAUSES = [
-  'The exact production problem and partners included in the circle',
-  'Which schedules, specs, or deal terms may be shared—and what stays strictly private',
-  'Confirmation that creative cut, hiring, rates, and rights stay with their owners',
-  'How project savings, crew welfare, and potential harms will be measured',
-  'Who funds the stewardship work and how shared benefits are split fairly',
-  'How disagreements are settled, how anyone can step back, and when the circle closes',
+export const WORKING_CIRCLE_GOVERNANCE = {
+  costBearerRepresentative:
+    'A rotating practitioner seat (working editor, below-the-line department lead, session musician, or boutique supplier rep) sits inside the circle with equal sign-off voice whenever crew time or margins are exposed.',
+  stopPilotAuthority:
+    'Any participating freelancer rep, crew lead, or the Convenor may halt or step back from the pilot if confidentiality breaks, scope expands unpaid, or an independent payer attempts to steer findings.',
+  savingsChallengeRoute:
+    'Any contributor or vendor can challenge a claimed savings metric within 14 days of draft close; unresolved challenges force disclosure of the objection or withdrawal of the claim from publication.',
+  dissolutionTrigger:
+    'Dissolves automatically at the earliest of: (a) 90 calendar days from kickoff, (b) completion of target slate wrap + Day-21 post-wrap check, or (c) mutual exit notice.',
+};
+
+export interface FictionalCandidate {
+  id: string;
+  codename: string;
+  fictionalTag: string;
+  entryCriteriaPassed: string[];
+  roleCraftTags: string[];
+  budgetFit: string;
+  availabilityStatus: string;
+  availabilityFreshness: string;
+  relevantEvidence: string;
+  recommendationReason: string;
+}
+
+export const FICTIONAL_MATCH_DEMO = {
+  disclaimer:
+    'CLEARLY LABELED FICTIONAL WORKED EXAMPLE — synthetic brief and synthetic firms built strictly to illustrate DIGISYNQ’s non-leaderboard matching mechanics. Represents zero real clients or live availability.',
+  briefTitle: 'Fictional Brief: “Glass Harbor” (Indie Dramatic Feature, 14-City Arthouse & Festival Rollout)',
+  briefBudgetBand: '$18,000–$25,000 PR + Festival Engagement Fee Band (fixed brief scope)',
+  briefOwnerDecision: 'Producer & Director review the 3 profiles below and choose who to invite into paid kickoff.',
+  candidates: [
+    {
+      id: 'cand-a',
+      codename: 'Harborline Film Publicity (Fictional Example A)',
+      fictionalTag: 'FICTIONAL DEMONSTRATION',
+      entryCriteriaPassed: ['2 verifiable arthouse campaign credits (synthetic)', 'Zero invoice disputes reported in example check'],
+      roleCraftTags: ['Festival Awards PR', 'Indie Drama', 'East Coast Regional Cinemas', '$15k–$30k band'],
+      budgetFit: 'Inside $18k–$25k brief ceiling',
+      availabilityStatus: 'Indicative Open Window (Q4 mock calendar)',
+      availabilityFreshness: 'Synthetic snapshot dated Oct 2026 — real engagement requires direct date confirmation',
+      relevantEvidence: 'Example match for multi-city festival Q&A launches coordinating local critic embargoes cleanly.',
+      recommendationReason: 'Strong festival embargo discipline fitting Glass Harbor’s quiet dramatic pacing without pushing sensationalist hooks.',
+    },
+    {
+      id: 'cand-b',
+      codename: 'Soundstage & Vinyl Collective (Fictional Example B)',
+      fictionalTag: 'FICTIONAL DEMONSTRATION',
+      entryCriteriaPassed: ['3 composer-led cinema tour examples (synthetic)', 'Transparent split/credit sign-off habit noted'],
+      roleCraftTags: ['Score-Led Launch', 'Independent Film', 'Campus & Film Club Circuits', '$15k–$25k band'],
+      budgetFit: 'Inside $18k–$25k brief ceiling',
+      availabilityStatus: 'Tight Window — Conflicting Tour Lock Week 2',
+      availabilityFreshness: 'Synthetic snapshot dated Oct 2026 — conflict flagged before shortlist release',
+      relevantEvidence: 'Illustrates an experiential partner pairing composer Q&As with independent cinema screens.',
+      recommendationReason: 'Included for authentic live-music tie-in craft; conflict in Week 2 disclosed upfront so producer decides whether timing fits.',
+    },
+    {
+      id: 'cand-c',
+      codename: 'Kestrel Regional Press (Fictional Example C)',
+      fictionalTag: 'FICTIONAL DEMONSTRATION (EMERGING VOICE)',
+      entryCriteriaPassed: ['1 acclaimed regional doc campaign + veteran mentor check (synthetic)'],
+      roleCraftTags: ['Emerging Publicist Seat', 'Micro-Budget & Debut Features', 'Community Screenings', '$10k–$20k band'],
+      budgetFit: 'Below midpoint of $18k–$25k band',
+      availabilityStatus: 'Available (Synthetic Demo Slot)',
+      availabilityFreshness: 'Synthetic snapshot dated Oct 2026 — not live roster capacity',
+      relevantEvidence: 'Demonstrates 2 established fits + 1 vetted emerging seat shortlist structure.',
+      recommendationReason: 'Offers deep hyper-local word-of-mouth screening experience at lower overhead cost.',
+    },
+  ] as FictionalCandidate[],
+  bilateralDebriefRule:
+    'At Day 21 post-launch, both producer and contracted agency log confidential feedback covering agency delivery AND client brief clarity/payment speed. Zero numerical leaderboard scores are published.',
+  appealRoute:
+    'Any candidate can inspect, contest, or append a factual right-of-reply note on any entry criteria flag or availability note prior to shortlist circulation.',
+};
+
+export interface AbcdefLayerDetail {
+  code: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+  label: string;
+  role: string;
+  detail: string;
+  trigger: string;
+  decisionOwner: string;
+  notification: string;
+  consentRequired: string;
+  compensationTerms: string;
+  holdExpiry: string;
+  releaseOwner: string;
+  postEventReview: string;
+}
+
+export interface AbcdefScenario {
+  id: string;
+  title: string;
+  threat: string;
+  statusTag: EvidenceStatus;
+  layers: AbcdefLayerDetail[];
+}
+
+export const ABCDEF_CONTINGENCY_SCENARIOS: AbcdefScenario[] = [
+  {
+    id: 'dp-conflict',
+    title: 'Key Crew Clash: Lead DP Held on Overrunning Series',
+    statusTag: 'Illustrative scenario',
+    threat: 'Principal photography stalls 5 days out with stage bookings and travel holds at risk.',
+    layers: [
+      {
+        code: 'A',
+        label: 'Plan A · Primary Handoff Spec',
+        role: 'Matched Crew & Prep Dates',
+        detail: 'Matched cinematographer holds signed deal memo with buffer days separating prior series wrap.',
+        trigger: 'Normal prep execution with confirmed series wrap release date.',
+        decisionOwner: 'Producer & Line Producer',
+        notification: 'Prep call confirms series wrap status 10 days before camera tests.',
+        consentRequired: 'Signed DP deal memo explicitly stating overlap boundaries.',
+        compensationTerms: 'Standard agreed prep and shoot rate.',
+        holdExpiry: '10 days prior to camera tests.',
+        releaseOwner: 'Line Producer',
+        postEventReview: 'Log prep-to-shoot handoff timing in wrap summary.',
+      },
+      {
+        code: 'B',
+        label: 'Plan B · Paid Standby Alternate',
+        role: 'Pre-Briefed Alternate Lead',
+        detail: 'Only activates if an alternate specialist agreed explicitly in advance under paid first-refusal hold terms.',
+        trigger: 'Prior series formally requests >48h hold extension past DP release cutoff.',
+        decisionOwner: 'Director & Producer jointly',
+        notification: 'Written notice issued to both DP reps and Plan B alternate within 4 hours of hold breach.',
+        consentRequired: 'Plan B alternate’s written agreement + rep acceptance; never assumed silent standby.',
+        compensationTerms: 'Agreed holding/first-refusal fee during option window; transitions to full rate if activated.',
+        holdExpiry: '72 hours prior to Day 1 setup; expires automatically without penalty if unreleased.',
+        releaseOwner: 'Producer',
+        postEventReview: 'Review whether hold fee properly compensated the standby alternate.',
+      },
+      {
+        code: 'C',
+        label: 'Plan C · Cross-Unit Scene Re-Allocation',
+        role: 'Block Order & Camera Package Shift',
+        detail: 'Pull interior/unit scenes forward with existing gaffer/B-cam unit while preserving crew safety rest hours.',
+        trigger: 'Lead DP delayed 2–3 days while alternate onboarding is pending or director retains primary DP.',
+        decisionOwner: 'First AD & Line Producer',
+        notification: 'Call sheet revision circulated 36h ahead minimum to cast and department heads.',
+        consentRequired: 'Written crew union/department turnaround rest compliance check.',
+        compensationTerms: 'Standard schedule shift; turnaround violation fees triggered if rest narrows.',
+        holdExpiry: '48 hours rolling per revised block.',
+        releaseOwner: 'Line Producer',
+        postEventReview: 'Verify whether unit shift protected rest hours without forcing hidden crunch.',
+      },
+      {
+        code: 'D',
+        label: 'Plan D · Soft Schedule & Window Split',
+        role: 'Financier & Cast Hold Amendment',
+        detail: 'Shift shoot block by 1 week with stage/financier awareness without triggering default penalty.',
+        trigger: 'Conflict exceeds 4 shoot days and neither primary nor Plan B clears cleanly.',
+        decisionOwner: 'Producer & Completion Guarantor / Financier',
+        notification: 'Joint written notice to cast reps, stage vendor, and bond company.',
+        consentRequired: 'Signed addendum across cast holds, stage booking, and insurer.',
+        compensationTerms: 'Stage shift and crew holding retainers paid transparently per addendum.',
+        holdExpiry: '14 days from addendum trigger.',
+        releaseOwner: 'Producer',
+        postEventReview: 'Audit stage shift fee allocation to verify no uncompensated cost hit crew.',
+      },
+      {
+        code: 'E',
+        label: 'Plan E · Neutral Multi-Party Damage Control',
+        role: 'De-Escalation Sync',
+        detail: 'Convene producer, series bond rep, rental house, and union rep to re-sequence equipment deposits cleanly.',
+        trigger: 'Dispute over who pays cancellation/stage-shift deposits stalls camera truck release.',
+        decisionOwner: 'Contracted Vendors & Producer (DIGISYNQ facilitates meeting only)',
+        notification: 'Emergency 24h stabilization agenda sent to named leads.',
+        consentRequired: 'Voluntary attendance by involved signatories.',
+        compensationTerms: 'Undisputed base crew prep fees paid immediately; deposit split settled separately.',
+        holdExpiry: 'Single 48h containment window.',
+        releaseOwner: 'Producer',
+        postEventReview: 'Check whether deposit dispute froze any third-party crew wages.',
+      },
+      {
+        code: 'F',
+        label: 'Plan F · Containment & Blame-Free Postmortem',
+        role: 'Wrap Learning & Future Clause',
+        detail: 'Record the series-overrun clause lesson at project wrap so future contracts build explicit buffer gates.',
+        trigger: 'Immediate operational crisis contained or wrap completed.',
+        decisionOwner: 'Working Circle + Affected Reps',
+        notification: '14-day post-event written wrap summary circulated to participants.',
+        consentRequired: 'Unanimous participant consent before any anonymized lesson leaves the circle.',
+        compensationTerms: 'N/A — closeout audit.',
+        holdExpiry: 'Circle dissolves per wrap clause.',
+        releaseOwner: 'DIGISYNQ Convenor',
+        postEventReview: 'Publish anonymized template adjustment only if all parties confirm zero attribution blame.',
+      },
+    ],
+  },
+  {
+    id: 'post-slip',
+    title: 'Post-Production Crunch: VFX & Sound Delivery Delay',
+    statusTag: 'Illustrative scenario',
+    threat: 'Fixed festival premiere deadline jeopardizes world sales rollout and finishing quality.',
+    layers: [
+      {
+        code: 'A',
+        label: 'Plan A · Verified Block Turnover',
+        role: '48h Set-to-Post Spec',
+        detail: 'Camera and edit logs clear within 48h per block under co-signed specs.',
+        trigger: 'Ongoing shooting block wrap.',
+        decisionOwner: 'Line Producer & Post Supervisor',
+        notification: 'Auto-logged checksum confirmation on wrap block delivery.',
+        consentRequired: 'Pre-agreed finishing spec sheet.',
+        compensationTerms: 'Included in contracted post milestone rate.',
+        holdExpiry: 'Per shoot block + 48h.',
+        releaseOwner: 'Post Supervisor',
+        postEventReview: 'Track conform hours per block against baseline.',
+      },
+      {
+        code: 'B',
+        label: 'Plan B · Partner Overflow Suite',
+        role: 'Notified Overflow Capacity',
+        detail: 'Secondary conform or VFX prep shop takes overflow shots under pre-cleared pipeline templates and funded purchase order.',
+        trigger: 'Shot turnover backlog exceeds primary suite capacity >20%.',
+        decisionOwner: 'Post Supervisor & Producer',
+        notification: '24h alert from primary suite lead to Producer before backlog stalls mix.',
+        consentRequired: 'Approved PO for overflow shop + NDA security sign-off.',
+        compensationTerms: 'Disclosed overflow bay day rate funded directly from producer contingency.',
+        holdExpiry: 'Fixed 10-day surge allocation.',
+        releaseOwner: 'Producer',
+        postEventReview: 'Audit primary suite invoice protection (no clawback of base retainer).',
+      },
+      {
+        code: 'C',
+        label: 'Plan C · Parallel Reel Finishing Split',
+        role: 'Isolate Heavy VFX Reels',
+        detail: 'Lock sound mix and grade early on non-VFX reels while complex shots isolate safely.',
+        trigger: 'Single VFX sequence misses final plate date inside 14 days of premiere.',
+        decisionOwner: 'Director, Lead Editor & Post Supervisor',
+        notification: 'Post tracking call isolates complex reels cleanly.',
+        consentRequired: 'Director approval of reel-split finishing plan.',
+        compensationTerms: 'Resequenced bay hours within contracted post budget.',
+        holdExpiry: 'Up to festival preview DCP deadline.',
+        releaseOwner: 'Post Supervisor',
+        postEventReview: 'Check assistant editor hours to confirm zero forced weekend crunch.',
+      },
+      {
+        code: 'D',
+        label: 'Plan D · Tiered Screening vs Theatrical Master',
+        role: 'Calibrated Preview DCP Agreement',
+        detail: 'Deliver festival preview screening copy cleanly while completing final commercial IMF two weeks later.',
+        trigger: 'VFX final render misses IMF window by 5–10 days.',
+        decisionOwner: 'Producer, Sales Agent & Festival Programmer',
+        notification: 'Written status alert to festival technical team 10+ days before screening.',
+        consentRequired: 'Festival programmer acceptance of temporary title-safe DCP + fixed master date.',
+        compensationTerms: 'Contracted commercial delivery tranche adjusts cleanly without bogus breach penalty.',
+        holdExpiry: '14 days post festival premiere.',
+        releaseOwner: 'Sales Agent & Distributor',
+        postEventReview: 'Document real finish time so downstream distributors size realistic windows.',
+      },
+      {
+        code: 'E',
+        label: 'Plan E · Stabilize Vendor Payment & PR Clock',
+        role: 'Undisputed Invoice Isolation',
+        detail: 'Prevent late delivery tension from freezing invoices on completed post reels or leaking anxious rumors.',
+        trigger: 'Vendor hold dispute or embargo anxiety threatens finishing shutdown.',
+        decisionOwner: 'Producer & Post Vendor Lead',
+        notification: 'Same-day clarification call before billing disputes pause bay work.',
+        consentRequired: 'Written acknowledgment isolating undisputed delivered reels.',
+        compensationTerms: 'Completed reels settled per contract while delayed sequence renegotiates milestone.',
+        holdExpiry: '48-hour settlement resolution check.',
+        releaseOwner: 'Production Accountant',
+        postEventReview: 'Verify zero assistant/artist unpaid overtime during crunch.',
+      },
+      {
+        code: 'F',
+        label: 'Plan F · Credit Verification & Wrap Postmortem',
+        role: 'Postmortem Without Blame',
+        detail: 'Check all finishing vendor credits ahead of DCP lock and review prep scheduling gap post-wrap.',
+        trigger: 'Final IMF delivery accepted.',
+        decisionOwner: 'Working Circle',
+        notification: 'Credit sign-off form sent 72h prior to title lock.',
+        consentRequired: 'Vendor sign-off on credit spelling and billing tier.',
+        compensationTerms: 'Final retention release upon confirmed delivery receipt.',
+        holdExpiry: 'Closes with IMF delivery acceptance.',
+        releaseOwner: 'Producer',
+        postEventReview: 'Log compressed post schedule risks for next co-production slate.',
+      },
+    ],
+  },
+];
+
+export const PILOT_ENTRY_OFFER = {
+  title: '90-Day Time-Limited Handoff Pilot',
+  statusLabel: 'Proposed commercial entry offer (open for initial production test)',
+  buyer: 'Independent Producer, Co-Production Partners, Film Fund, Festival Coalition, or Studio Production Unit',
+  participants: 'Up to 6 core handoff stakeholders on one active production or release block (e.g., Producer, DIT/Post Sup, Editorial, Business Affairs, Accounting)',
+  scope: 'Diagnose 1–2 concrete handoff bottlenecks, seat a temporary Working Circle, implement written Deal Sheets & A–F triggers, and audit baseline vs wrap fairness.',
+  outputs: [
+    'Verified Baseline & Zero-Burden Fairness Snapshot',
+    'Signed Plain-Language Handoff Specifications (Sender, Approver, Clock, Payment Trigger)',
+    'Day-21 Wrap Postmortem & Anonymized Consented Playbook (optional)',
+  ],
+  feeBasis: 'Disclosed fixed project scoping & coordination fee funded by commissioning buyer or coalition — $0 cost to freelance crew.',
+  duration: 'Bounded 90-day clock tied to one prep-through-wrap or campaign cycle.',
+  successMeasures: 'Reduced rework hours, faster invoice turnaround, verified zero hidden overtime/rate squeeze, and crew reuse of template solo.',
+  exitConditions: 'Dissolves cleanly on fixed Day-90 wrap date or immediately upon safeguard veto by crew or Convenor.',
+};
+
+export const SHORTLIST_FEE_DISCLOSURE = {
+  statusLabel: 'Proposed commercial terms — requires written client approval before billing',
+  whoPays: 'Only the Commissioning Producer or Campaign Buyer budget pays matching fees—never deducted from agency campaign budgets or freelance crew pay.',
+  whenEarned: 'Split disclosed fee: modest fixed brief-scoping tranche upon producer sign-off of candidate criteria, remainder upon delivery of 3 conflict-checked fits meeting stated scope.',
+  conflictDisclosure:
+    'DIGISYNQ discloses in writing if any candidate pays network membership fees, has past collaboration history with coordinator staff, or declines pitch participation.',
+  candidateUnavailableRule:
+    'If fewer than 3 conflict-free, available candidates match the approved brief window and budget ceiling, DIGISYNQ refunds or waives the scoping match remainder and notifies the producer immediately rather than padding the list.',
+};
+
+export const MONETIZATION_PACKAGES = [
+  {
+    packageName: 'Ecosystem Baseline Scan',
+    statusTag: 'Secondary / Proposed',
+    deliverable: 'Sector relationship and handoff-friction scoping across regional guilds or funded productions',
+    feeBasis: 'Fixed-scope grant or guild coalition fee',
+  },
+  {
+    packageName: 'Production Coordination Retainer',
+    statusTag: 'Secondary / Proposed',
+    deliverable: 'Ongoing handoff synchronization and escalation facilitation across multi-partner slates or festivals',
+    feeBasis: 'Time-limited milestone retainer paid by commissioning producer/distributor',
+  },
+  {
+    packageName: 'Crew & Producer Practical Cohort',
+    statusTag: 'Secondary / Proposed',
+    deliverable: 'Targeted workshops on turnover checklists, PO/invoice gates, split sheets, and deal clarity',
+    feeBasis: 'Institutional grant or guild sponsorship ($0 fee on freelance attendees)',
+  },
+  {
+    packageName: 'Consented Sector Briefings',
+    statusTag: 'Future Offer — Depends on Published Tier 3+ Data',
+    deliverable: 'Anonymized industry friction briefs issued only once consenting verified patterns reach Tier 3+',
+    feeBasis: 'Pooled funder / guild subscription (cannot run until real verified findings exist)',
+  },
+];
+
+export const COMMERCIAL_REVENUE_STREAMS = [
+  {
+    stream: 'Time-Limited Pilot & Coordination Fee',
+    statusLabel: 'Proposed offer',
+    whoPays: 'Commissioning producer, distributor, festival, or fund',
+    model: 'Disclosed fixed or milestone fee covering Working Circle facilitation without touching IP, backend equity, or hidden kickbacks.',
+    fairnessRule: 'Paid transparently by project buyers/funders; freelancers never pay fees to get fairly credited or paid.',
+  },
+  {
+    stream: 'Disclosed Shortlist Scoping Fee',
+    statusLabel: 'Proposed terms',
+    whoPays: 'Producer or campaign buyer',
+    model: 'Flat fee for defining brief constraints and assembling up to 3 conflict-checked specialist options with availability confirmation dates.',
+    fairnessRule: 'Candidates cannot pay to jump into a shortlist; fee refunds/adjusts if 3 qualified matches are unavailable.',
+  },
+  {
+    stream: 'Pooled Sector Sponsorship',
+    statusLabel: 'Proposed long-term path',
+    whoPays: 'Coalitions of unions, film funds, and distributors',
+    model: 'Shared coalition underwriting so no single large studio controls agenda or blocks small-vendor fairness findings.',
+    fairnessRule: 'Sponsor funding grants zero veto rights over methodology or contributor protections.',
+  },
+];
+
+export const CAMPAIGN_BOUNDARY_MATRIX = [
+  {
+    role: 'DIGISYNQ (Neutral Coordinator)',
+    owns: 'Shared campaign brief structure, dependency map, asset handover dates, approval turnaround clocks, escalation route.',
+    doesNotOwn: 'Never runs ad buys, writes creative taglines, overrides director notes, or takes media commissions.',
+  },
+  {
+    role: 'Brand, PR, Marketing & Event Partners',
+    owns: 'Creative pitch ideas, contracted campaign execution, media buying, publicity pitching, live screening production.',
+    doesNotOwn: 'Cannot unilaterally alter final film cut, violate festival embargoes, or skip verified below-the-line credits.',
+  },
+  {
+    role: 'Filmmaker & Producer',
+    owns: 'Hires, rate/fee sign-off, final trailer/stills creative approval, embargo release decisions, commercial waterfall.',
+    doesNotOwn: 'Commits to single-voice approvals within agreed clocks or paid change-order rules when strategy pivots late.',
+  },
+];
+
+export const DISPUTE_AND_CONFLICT_RULES = [
+  {
+    title: 'How a Contributor Raises a Dispute',
+    detail: 'Contributors using browser-local Case Refs can edit or delete locally anytime. Inside an active Working Circle pilot, any party submits a factual dispute to the Working Circle record; pilot-level claims pause publication until resolved.',
+  },
+  {
+    title: 'Who Handles Disputes & Correction',
+    detail: 'Operational workflow disputes go to the designated neutral convenor and affected party reps within 48 hours; contractual payment/union grievances route directly to Business Affairs, Guild/Union reps, or small claims—DIGISYNQ is not a tribunal.',
+  },
+  {
+    title: 'What Sponsors & Funders Can and Cannot See',
+    detail: 'Sponsors receive aggregated, consented pilot metrics (before/after turnaround days, zero-burden check status) only. Raw crew notes, rough cuts, unredacted budgets, and individual ratings stay inaccessible to funders.',
+  },
+  {
+    title: 'Conflict of Interest & Operational Limits Today',
+    detail: 'This static web platform currently has no remote intake server, staff oversight board, or third-party audit body installed. Published commitments are bounded honestly to static open templates, transparent formulas, and local-device drafting until pilot buyers contract formal terms.',
+  },
+];
+
+export const CINEMA_CREATIVE_CONCEPTS = [
+  {
+    name: 'Behind-the-Scenes Craft Interview Vault (Idea)',
+    statusLabel: 'Concept / Idea — Not an active program',
+    hook: 'Capture candid 3-minute notes from DP, costume, sound, and composer before unit wrap scatters the crew.',
+    detail: 'Gives marketing teams real craft voice during release without pulling busy leads into chaotic junkets months later.',
+  },
+  {
+    name: 'Festival-to-Regional Room Tour Template (Idea)',
+    statusLabel: 'Concept / Idea — Not an active program',
+    hook: 'Pair festival premiere momentum with pre-cleared Q&A and score-event briefs for independent cinema rooms.',
+    detail: 'Requires exhibitor, distributor, and filmmaker opt-in upfront—tested only inside consenting pilot partners.',
+  },
+  {
+    name: 'Artistic Firewall Patronage Spec (Concept)',
+    statusLabel: 'Proposed Pilot Offer Structure',
+    hook: 'Standardized written clause keeping brand sponsors clear of cut, casting, and thematic revisions.',
+    detail: 'Drafted as a modular addendum for independent productions testing brand-funded restoration or live scoring events.',
+  },
+  {
+    name: 'Soundtrack & Picture Sync Pre-Clearance Pack (Concept)',
+    statusLabel: 'Proposed Pilot Offer Structure',
+    hook: 'Pair demo split sheets and cue sheets with picture lock prep so indie films do not lose trailer/sync rights late.',
+    detail: 'Combines split-lock worksheets and credit spell-checks ready before mastering rather than after picture freeze.',
+  },
+];
+
+export const PILOT_ROADMAP_STEPS = [
+  { step: '01', title: 'Identify 1 stalled handoff flow', detail: 'Pick a concrete breakdown (set-to-post turnover, PO/invoice approval, or demo split lock) with a clear buyer.' },
+  { step: '02', title: 'Confirm affected crew consent', detail: 'Verify below-the-line and vendor participants enter voluntarily with $0 fee burden.' },
+  { step: '03', title: 'Lock Circle Charter & stop veto', detail: 'Seat cost-bearer advocate, disclose funding, and agree fixed 90-day closing date.' },
+  { step: '04', title: 'Record pre-pilot baseline', detail: 'Capture baseline rework hours, payout lag, and overtime/rest status cleanly.' },
+  { step: '05', title: 'Run agreed Deal Sheets live', detail: 'Apply single-voice approver rules, 48h checks, and paid contingency triggers on real blocks.' },
+  { step: '06', title: 'Run zero-burden fairness check', detail: 'Verify improvements did not rely on unpaid weekend hours or squeezed small-supplier rates.' },
+  { step: '07', title: 'Publish only with written sign-off', detail: 'Keep unconsented material private; publish dated outcomes with limitations.' },
+  { step: '08', title: 'Dissolve Circle & check habit durability', detail: 'Step back cleanly on Day 90 and confirm unit leads run the handoff checklist unassisted.' },
 ];
 
 export const LEAKAGE_CATEGORIES = [
-  'Reshoots, conform rework & redelivery from unclear specs',
-  'Schedule delays & holding costs from slow approvals',
-  'Unused studio days, idle gear & missed booking windows',
-  'Late, stalled, or disputed crew & vendor invoices',
-  'Missing split sheets, cue sheets, credits & rights gaps',
-  'Duplicate spend across parallel teams or vendors',
-  'Lessons & templates lost when a project wraps',
-  'Strain on crew safety, trust, access & creative quality',
+  'Conform, VFX & post redelivery rework from unclear specs',
+  'Stalled or disputed freelance & vendor invoices',
+  'Missing music splits, cue sheets & credit clearances',
+  'Schedule holding costs from delayed executive approvals',
+  'Idle stage, gear, or booking window slippage',
+  'Duplicate agency P&A spend from split briefs',
 ];
 
 export const DEFAULT_LEAKAGE_ENTRIES: LeakageEntry[] = [
   {
     id: 'leak-1',
-    category: 'Reshoots, conform rework & redelivery from unclear specs',
+    category: 'Conform, VFX & post redelivery rework from unclear specs',
     description: 'Post-production conform & VFX turnover redelivery from unstandardized camera/edit specs',
     baselineLoss: 42000,
     observedLoss: 11500,
     interventionCost: 6500,
     attributionPct: 80,
-    indicator: 'Rework hours & failed turnover handoffs',
-    nonFinancialOutcome: 'Protected weekend rest; stronger trust between editorial and VFX teams',
+    indicator: 'Rework conform hours & missed turnover packs',
+    nonFinancialOutcome: 'Protected weekend rest; zero uncompensated assistant overtime',
   },
   {
     id: 'leak-2',
-    category: 'Late, stalled, or disputed crew & vendor invoices',
-    description: 'Freelance vendor & session musician invoice delays from missing split/deal memo fields',
+    category: 'Stalled or disputed freelance & vendor invoices',
+    description: 'Freelance vendor & session musician invoice delays from missing POs / split fields',
     baselineLoss: 18500,
     observedLoss: 3200,
     interventionCost: 2500,
     attributionPct: 85,
-    indicator: 'Days from wrap to bank payout & invoice disputes',
-    nonFinancialOutcome: 'Healthier cash predictability and retention for independent crew',
+    indicator: 'Calendar days from delivery receipt to bank settlement',
+    nonFinancialOutcome: 'Predictable vendor cash flow without rate discounts',
   },
   {
     id: 'leak-3',
-    category: 'Missing split sheets, cue sheets, credits & rights gaps',
-    description: 'Unattributed music cue sheets & archival metadata gaps blocking downstream licensing',
+    category: 'Missing music splits, cue sheets & credit clearances',
+    description: 'Unattributed music cue sheets & metadata gaps delaying sync & archival delivery',
     baselineLoss: 26000,
     observedLoss: 5000,
     interventionCost: 3000,
     attributionPct: 75,
-    indicator: 'Credit & rights-sheet completeness at picture lock',
-    nonFinancialOutcome: 'Fair screen credit and royalty routing for composers and craft artists',
+    indicator: 'Split & credit completeness ahead of picture/master lock',
+    nonFinancialOutcome: 'Accurate below-the-line and composer screen credits',
   },
 ];
 
@@ -505,760 +1165,245 @@ export const HANDOFF_PRESETS: HandoffSpec[] = [
     id: 'preset-post',
     title: 'Set-to-Post Camera & VFX Turnover',
     sector: 'Feature film & scripted series',
-    ownerStakeholder: 'Line Producer, Script Supervisor & DIT',
+    ownerStakeholder: 'DIT & Script Supervisor (Deliverable package)',
     receivingStakeholder: 'Post-Production Supervisor & Lead Editor',
-    deliverable: 'Locked camera/sound turnover package, verified slate/timecode logs, VFX pull list, and approved schedule impact memo',
-    acceptanceCriteria: '100% verified media checksums, zero unmatched timecodes, signed turnover sheet matching post house spec',
-    decisionMaker: 'Post-Production Supervisor (technical sign-off) / Producer (budget variance)',
-    responseDeadline: '48 hours after each shoot block wraps',
-    paymentRightsCredit: 'Unlocks shoot-block vendor milestone payment; verifies below-the-line crew credit spelling at wrap',
-    exceptionPath: 'If media or slate logs fail check: flag in shared wrap log within 12h; Convenor hosts 24h fix call before conform starts.',
+    deliverable: 'Locked camera/sound drives, verified slate logs, checksum manifest, and script trim sheet',
+    acceptanceCriteria: '100% checksum match, zero unlogged camera rolls, signed turnover receipt matching post spec',
+    decisionMaker: 'Named Post-Production Supervisor [TBD — enter name]',
+    responseDeadline: '48 hours after shoot block wrap',
+    paymentRightsCredit: 'Triggers block vendor invoice approval; verifies crew credit spelling prior to rough cut',
+    exceptionPath: 'Flag missing rolls in shared wrap log within 12h; host 24h fix sync before conform opens.',
+    fallbackOwner: 'Line Producer [TBD — enter name]',
+  },
+  {
+    id: 'preset-payment',
+    title: 'Consolidated Notes & Freelance Invoice Approval Gate',
+    sector: 'Animation, games & factual series',
+    ownerStakeholder: 'Independent Studio Lead / Freelancer',
+    receivingStakeholder: 'Commissioning Editor & Production Accountant',
+    deliverable: 'Delivered milestone cut/stems paired with approved PO number',
+    acceptanceCriteria: 'Single consolidated round of executive notes or binary acceptance receipt',
+    decisionMaker: 'Named Commissioning Lead [TBD — enter name]',
+    responseDeadline: '5 business days from milestone upload',
+    paymentRightsCredit: 'Signed acceptance starts Net-15 payout clock; extra rounds require paid change memo',
+    exceptionPath: 'If buyer notes conflict past Day 5, pause uncompensated revisions and convene 48h EP check.',
+    fallbackOwner: 'Head of Production [TBD — enter name]',
   },
   {
     id: 'preset-rights',
     title: 'Pre-Release Music Splits & Cue Sheet Lock',
     sector: 'Recorded music & film sync',
     ownerStakeholder: 'Producer & Music Supervisor',
-    receivingStakeholder: 'Composer, Songwriters, Publishers & Business Affairs',
-    deliverable: 'Signed split sheet, completed cue sheet draft, PRO/IPI numbers, and cleared master/sync usage window',
-    acceptanceCriteria: 'All writers and performers confirmed, percentages total 100%, territories and release windows stated clearly',
-    decisionMaker: 'Business Affairs Counsel & Lead Rights Holders jointly',
-    responseDeadline: 'Minimum 10 business days before master delivery or picture lock',
-    paymentRightsCredit: 'Gates final master sign-off while ensuring undisputed songwriter/player shares disburse on schedule',
-    exceptionPath: 'Any disputed percentage sits in neutral holding while 100% of undisputed contributor shares release on time.',
+    receivingStakeholder: 'Composer, Songwriters & Business Affairs',
+    deliverable: 'Signed split sheet totaling 100%, PRO/IPI IDs, and cleared sync term sheet',
+    acceptanceCriteria: 'Every co-writer and featured session performer verified before mastering lock',
+    decisionMaker: 'Lead Business Affairs Counsel [TBD — enter name]',
+    responseDeadline: '10 business days before master delivery or picture lock',
+    paymentRightsCredit: 'Isolates only disputed % in escrow so undisputed creator shares disburse on schedule',
+    exceptionPath: 'Convene 48h publisher-writer split call; license cleared alternate catalog cue only with artist notice.',
+    fallbackOwner: 'Music Supervisor [TBD — enter name]',
   },
   {
     id: 'preset-live',
     title: 'Show Night Settlement & Crew Payout',
     sector: 'Live music, touring & festivals',
-    ownerStakeholder: 'Venue Promoter & Festival Accounting Lead',
-    receivingStakeholder: 'Tour Manager, Artist Rep & Production Vendors',
-    deliverable: 'Box-office gross report, verified tax/facility deductions, merch split tally, and signed final settlement sheet',
-    acceptanceCriteria: 'Ticketing platform export matches settlement ledger; pre-approved production extras backed by receipts',
-    decisionMaker: 'Tour Manager & Promoter Financial Lead (joint sign-off)',
-    responseDeadline: 'Preliminary tally on show night; final reconciliation within 5 business days',
-    paymentRightsCredit: 'Balance wire releases within 72 hours of final sign-off; disputed items isolated without holding crew pay',
-    exceptionPath: 'Unreconciled ticketing variance >1.5% moves to joint 5-day audit while undisputed 90% pays out immediately.',
-  },
-  {
-    id: 'preset-payment',
-    title: 'Consolidated Notes & Milestone Payment Gate',
-    sector: 'Animation, games & factual series',
-    ownerStakeholder: 'Commissioning Editor or Studio Client Lead',
-    receivingStakeholder: 'Independent Studio Producer & Freelance Artists',
-    deliverable: 'One consolidated, single-voice round of milestone notes and formal stage sign-off',
-    acceptanceCriteria: 'Internal exec/network notes reconciled before delivery; clear binary approve or bounded-revision call',
-    decisionMaker: 'Named Accountable Commissioning Lead',
-    responseDeadline: '5 business days from milestone delivery',
-    paymentRightsCredit: 'Formal sign-off starts Net-15 invoice clock; fresh requests outside the brief trigger a paid change memo',
-    exceptionPath: 'Conflicting notes or missed 5-day turnaround pause free rework and trigger a 48h Executive Producer check-in.',
-  },
-  {
-    id: 'preset-release',
-    title: 'Campaign Launch: Brand, PR, Events & Marketing Lock',
-    sector: 'Feature film, music & live premieres',
-    ownerStakeholder: 'Director, Producer & Campaign Spine Lead',
-    receivingStakeholder: 'Brand Builders, Marketing Agency, Event Producers & PR Firm',
-    deliverable: 'Signed Artistic Spine Brief, cleared trailer/stills pack, verified crew credits, and synchronized 6-week launch calendar',
-    acceptanceCriteria: 'Tone signed off by filmmaker, cast/composer credits 100% checked, festival embargoes & event venues confirmed 21 days out',
-    decisionMaker: 'Producer (release budget & timing) / Director (creative tone & trailer sign-off)',
-    responseDeadline: 'Brief locked 6 weeks out; single-voice asset sign-off within 48 hours',
-    paymentRightsCredit: 'Scoped brief eliminates unpaid spec pitches; milestone wires release on asset lock and premiere wrap',
-    exceptionPath: 'If cuts shift or an embargo breaks, Convenor holds a same-day Brand-PR-Exhibition recalibration call before buyers book media.',
+    ownerStakeholder: 'Venue Promoter Settlement Lead',
+    receivingStakeholder: 'Tour Manager & Sound/Lighting Crew',
+    deliverable: 'Ticketing platform gross export, tax/deduction breakdown, and signed settlement sheet',
+    acceptanceCriteria: 'All production overages backed by pre-signed receipts matching promoter advance sheet',
+    decisionMaker: 'Tour Accountant / Promoter Controller [TBD — enter name]',
+    responseDeadline: 'Preliminary tally on show night; final wire within 5 business days',
+    paymentRightsCredit: 'Undisputed crew & vendor wages disburse immediately while variances under 5-day review settle separately',
+    exceptionPath: 'Variance >1.5% moves to joint audit within 5 business days with 90% base fee paid on show week.',
+    fallbackOwner: 'Booking Agent / Tour Director [TBD — enter name]',
   },
 ];
 
+export const CASCADE_SCENARIOS = [
+  {
+    id: 'post-cascade',
+    title: 'Missing Camera Turnover at Wrap',
+    sector: 'Feature film & scripted series',
+    presetIndex: 0,
+    evidenceStatus: 'Illustrative scenario' as EvidenceStatus,
+    statusQuoCost: 'Illustrative risk: 19 rework post days · $42,000 conform burn (Example Row 1 baseline)',
+    syncedSavings: 'Pilot target: 48h spec check · $30,500 modeled gross reduction ($42,000 − $11,500 before fees & 80% share)',
+    layers: [
+      { layer: 'Unit Set & DIT', detail: 'Pickups and script trims skip update on post turnover list at night wrap.' },
+      { layer: 'Editorial & VFX Shop', detail: 'Assistant editors spend days relinking unindexed rolls; VFX plate pulls slip.' },
+      { layer: 'Crew Rest & Fairness', detail: 'Below-the-line assistants absorb unbudgeted weekend rescue work unless capped upfront.' },
+      { layer: 'Accounting & Window Lock', detail: 'Vendor milestone invoices freeze while missing logs bounce between departments.' },
+    ],
+  },
+  {
+    id: 'payment-cascade',
+    title: '90-Day Freelance Invoice Stall',
+    sector: 'Production & sound finishing',
+    presetIndex: 1,
+    evidenceStatus: 'Practitioner-reported account' as EvidenceStatus,
+    statusQuoCost: 'Reported risk: 60–90 day payout delay across PO / Approver / Cash cracks',
+    syncedSavings: 'Pilot target: Upfront PO + 5-day named approval clock + separated cash status',
+    layers: [
+      { layer: 'PO / Prep Contracting', detail: 'Work starts before signed purchase order enters accounts payable ledger.' },
+      { layer: 'Approver Routing', detail: 'Final stems land in shared executive inbox with nobody designated to click approve.' },
+      { layer: 'Freelancer Cash Reserves', detail: 'Sound designer covers rent and gear leases while invoice sits in limbo.' },
+      { layer: 'Financier Cash Tranche', detail: 'Co-production rebate lags behind wrap without early vendor batch allocation.' },
+    ],
+  },
+  {
+    id: 'rights-cascade',
+    title: 'Frozen Music Sync & Trailer Rollout',
+    sector: 'Recorded music & film marketing',
+    presetIndex: 2,
+    evidenceStatus: 'Working hypothesis' as EvidenceStatus,
+    statusQuoCost: 'Illustrative risk: $26,000 baseline sync/royalty stall (Example Row 3 baseline)',
+    syncedSavings: 'Pilot target: Pre-lock split sheet + undisputed payout escrow ($21,000 modeled reduction before fee)',
+    layers: [
+      { layer: 'Studio Demo Wrap', detail: 'Co-writers wrap track without logging percentage splits or PRO identifiers.' },
+      { layer: 'Trailer & PR Agency', detail: 'Marketing agency cuts trailer around track only to learn publisher signature is missing.' },
+      { layer: 'Composers & Session Players', detail: 'Entire song royalty pool stays frozen over one unresolved percentage.' },
+      { layer: 'Distributor Opening Window', detail: 'Last-minute song swap forces costly remix days out from theatre bookings.' },
+    ],
+  },
+  {
+    id: 'live-cascade',
+    title: 'Festival & Venue Settlement Lag',
+    sector: 'Live touring & venues',
+    presetIndex: 3,
+    evidenceStatus: 'Practitioner-reported account' as EvidenceStatus,
+    statusQuoCost: 'Reported risk: Unapproved show-night deductions freezing tour crew settlements',
+    syncedSavings: 'Pilot target: 5-day reconciliation rule releasing undisputed crew shares first',
+    layers: [
+      { layer: 'Box Office & Ticketing', detail: 'Deductions and venue surcharge formats mismatch promoter settlement template.' },
+      { layer: 'Stagehands & Rigging Lead', detail: 'Unpre-approved overtime tickets spark night-of arguments in promoter office.' },
+      { layer: 'Audio & Lighting Vendors', detail: 'Independent vendors wait weeks for balance wire pending dispute close.' },
+      { layer: 'Regional Venue Access', detail: 'Vendors demand 100% upfront cash retainers, pricing small tours out of regional venues.' },
+    ],
+  },
+];
+
+export const SECTOR_STARTER_TASKS = [
+  {
+    id: 'late-pay',
+    label: 'Resolve late freelance payment & missing POs',
+    stages: ['Finance', 'Rights and finance', 'Commerce'],
+    keywords: ['Accountant', 'Producer', 'Line producer', 'Financier', 'Business affairs'],
+  },
+  {
+    id: 'post-turnover',
+    label: 'Fix missing camera logs & post turnover slips',
+    stages: ['Production', 'Post-production', 'Data and rights'],
+    keywords: ['Editor', 'Sound', 'Data', 'Line producer', 'Location manager'],
+  },
+  {
+    id: 'clear-rights',
+    label: 'Unblock music splits, credits & adaptation clearances',
+    stages: ['Creation', 'Development', 'Rights and finance', 'Rights and governance'],
+    keywords: ['Composer', 'Writer', 'Business affairs', 'Format', 'Entertainment lawyer or contract counsel'],
+  },
+  {
+    id: 'launch-sync',
+    label: 'Coordinate trailers, PR, venues & audience launch',
+    stages: ['Distribution', 'Exhibition', 'Audience and marketing', 'Localization and access'],
+    keywords: ['Marketing', 'Exhibitor', 'Distributor', 'Platform', 'Localization'],
+  },
+];
+
+// Preserved minimal aliases for component compatibility across Overview/Protocol
 export const CAPABILITY_CYCLE = [
-  { step: '1', title: 'Spot the real workflow bottleneck', detail: 'Start from what actually stalled a shoot, mix, or tour—never a generic lecture.' },
-  { step: '2', title: 'Ask crews what already works', detail: 'Listen to experienced practitioners before introducing any new template or tool.' },
-  { step: '3', title: 'Share practical working tools', detail: 'Provide plain-language deal memos, split sheets, checklists, and peer roundtables.' },
-  { step: '4', title: 'Practice on a live project', detail: 'Apply the smoother handoff inside consenting active productions.' },
-  { step: '5', title: 'Confirm teams run it solo', detail: 'Check that producers and crews sustain the habit without DIGISYNCO present.' },
-  { step: '6', title: 'Pass the playbook forward', detail: 'Distill lessons for the wider sector while keeping private project details confidential.' },
+  { step: '1', title: 'Start at the concrete bottleneck', detail: 'Open from the exact turnover, PO, or split slip blocking wrap.' },
+  { step: '2', title: 'Audit existing crew habits first', detail: 'Learn what veteran supervisors already do before introducing templates.' },
+  { step: '3', title: 'Ship plain-language sheets', detail: 'Hand teams concise acceptance specs and clock triggers—never thick binders.' },
+  { step: '4', title: 'Verify solo reuse at wrap', detail: 'Confirm line producers and post teams keep using the habit unassisted.' },
 ];
 
 export const CAPABILITY_AREAS = [
-  'Prep & scheduling',
-  'Splits, cues & credits',
-  'Production budgeting',
-  'Deal memos & negotiation',
-  'Set-to-post handoffs',
-  'Release metadata',
-  'Set safety & rest',
-  'Audience insights',
-  'Co-production teamwork',
-];
-
-export const INTELLIGENCE_SAFEGUARDS = [
-  { rule: 'Consent & Project Privacy', detail: 'Scripts, rough cuts, and private budgets stay confidential; collect only what the agreed workflow needs.' },
-  { rule: 'Private Reference & Right to Withdraw', detail: 'Anyone sharing a story gets a private Case Reference to edit, clarify, or remove their record anytime.' },
-  { rule: 'Time-Bound Retention', detail: 'Raw field records are never held indefinitely—scheduled deletion and identity safeguards protect contributors.' },
-  { rule: 'Never Blacklist or Score Talent', detail: 'Never publish individual ratings, rank studios or crews, sell industry intel, or publish unproven allegations.' },
-];
-
-export const CONTEXT_COMMITMENTS = [
-  { num: '01', title: 'Built in each local context', detail: 'Every sector—from regional indie film to touring circus—has its own deal norms and craft vocabulary.' },
-  { num: '02', title: 'Respecting local economics', detail: 'Findings stay anchored to real regional budgets, union standards, and distribution realities.' },
-  { num: '03', title: 'Checking who is in the room', detail: 'Ensure below-the-line crew, indie artists, and smaller vendors sit alongside executives and platforms.' },
-  { num: '04', title: 'Adaptable methods, not rigid rules', detail: 'Stewardship habits travel as practical tools teams adapt locally rather than top-down corporate rules.' },
-];
-
-export const PARTICIPATION_GUARDRAILS = [
-  'Sharing a production story or joining a working circle never implies endorsement, guaranteed work, or funding.',
-  'Reporting a bottleneck does not entitle a contributor to private commercial gains from a resulting fix.',
-  'A single personal account is treated respectfully as a field report—never published as industry-wide proof on its own.',
+  'Turnover specs',
+  'PO & approval clocks',
+  'Split & cue locks',
+  'Paid standby terms',
+  'Credits verification',
+  'Settlement reconciliation',
 ];
 
 export const ECONOMIC_LOGICS = [
   {
-    name: 'Lower Deal & Search Friction',
-    logic: 'Shared turnover specs and clear sign-off calendars save weeks of back-and-forth negotiating, chasing notes, and fixing mistakes.',
+    name: 'Transaction & Search Friction',
+    logic: 'Written turnaround specs remove weeks of unbilled note chasing—provided savings never come from pushing unpaid overtime onto junior crew.',
   },
   {
-    name: 'Shared Industry Standards',
-    logic: 'Every producer and post house benefits from clean credit and turnover habits that no single indie company can establish alone.',
+    name: 'Isolating True Upstream Cause',
+    logic: 'Pressuring post teams fails if the actual bottleneck is a missing prep purchase order, absent buyer approver, or delayed tax tranche.',
   },
   {
-    name: 'Bridging Missing Links',
-    logic: 'Projects stall when crucial middle links—like composer-to-music-supervisor or DIT-to-VFX-producer—lack a shared handoff.',
-  },
-  {
-    name: 'Fixing True Bottlenecks',
-    logic: 'Pushing one department harder fails if the real choke point sits two steps upstream in commissioning or legal sign-off.',
-  },
-  {
-    name: 'Compounding Craft Skills',
-    logic: 'Crew and producers who master clean handoffs carry that speed, trust, and margin into every future slate.',
-  },
-  {
-    name: 'Fair Cooperation Rules',
-    logic: 'Clear decision rights, transparent funding, and protected exit clauses make competing firms willing to collaborate.',
-  },
-  {
-    name: 'Preserving Creative Options',
-    logic: 'Spotting rights, clearance, or budget snags early gives directors and financiers flexibility before capital locks in.',
+    name: 'Preserving Creator & Buyer Control',
+    logic: 'Firms cooperate more readily when interfaces stay explicit and neutral coordination never claims IP, equity, or creative cut authority.',
   },
 ];
 
-export const MONETIZATION_PACKAGES = [
+export const MANDATE_AGREEMENT_CLAUSES = [
+  'Exact handoff bottleneck and named participant seats inside the Working Circle',
+  'Privacy firewall keeping scripts, cuts, and rates confidential from external sponsors',
+  'Explicit retention of creative cut, hiring, rates, and IP rights by owners',
+  'Cost-bearer advocacy seat, fairness rules, and zero-overtime measurement checks',
+  'Full fee disclosure, conflict rules, and candidate unavailability refund clause',
+  'Mutual exit rights, dispute handling, and fixed Day-90 dissolution date',
+];
+
+export const INTELLIGENCE_SAFEGUARDS = [
   {
-    packageName: 'Ecosystem Scan',
-    deliverable: 'Validated map of sector relationships, dependencies, and priority workflow bottlenecks',
-    feeBasis: 'Fixed-scope fee funded by a film fund, guild, or coalition',
-    bestFor: 'Regional ecosystems diagnosing recurring friction before launching pilots',
+    rule: 'Project Materials Confidential',
+    detail: 'Cuts, scripts, and private deal figures are never visible to sponsors or published in external summaries.',
   },
   {
-    packageName: 'Value Protection Pilot',
-    deliverable: 'Pre-shoot/tour baseline, time-limited working circle, and verified outcome audit',
-    feeBasis: 'Fixed project fee with clear deliverables',
-    bestFor: 'Testing measurable time, budget, or payout protection on one live production flow',
+    rule: 'No Individual Ranking or Blacklists',
+    detail: 'Never publish public #1/#2 agency leaderboards, crew ratings, or unverified practitioner allegations.',
   },
   {
-    packageName: 'Production Coordination Mandate',
-    deliverable: 'Neutral facilitation, 6-part handoff deal sheets, and fast exception resolution on active slates',
-    feeBasis: 'Retainer or milestone-based fee',
-    bestFor: 'Complex multi-party co-productions, festivals, or international touring runs',
+    rule: 'Explicit Evidence Separation',
+    detail: 'Visitor browser scratchpads and illustrative scenarios stay clearly separated from Tier 1–5 published evidence.',
   },
   {
-    packageName: 'Crew & Producer Capability Cohort',
-    deliverable: 'Hands-on peer roundtables and practical deal/handoff templates tied to a real industry gap',
-    feeBasis: 'Cohort fee, institutional grant, or pooled industry sponsorship',
-    bestFor: 'Emerging producers, line producers, composers, and below-the-line heads',
+    rule: 'No Remote Tracking by Default',
+    detail: 'Personal field stories and drafts save only in this browser’s localStorage under your control.',
+  },
+];
+
+export const CONTEXT_COMMITMENTS = [
+  {
+    num: '01',
+    title: 'Production-tier sensitivity',
+    detail: 'Workflow standards fit regional indie features, doc series, podcasts, or touring sizes instead of enforcing big-studio overhead.',
   },
   {
-    packageName: 'Long-Term Sector Stewardship',
-    deliverable: 'Annual sector health checkups, open shared templates, and cross-project industry learning',
-    feeBasis: 'Pooled annual funding from participating guilds, funds, or sponsors',
-    bestFor: 'Sustaining trust infrastructure without relying on a single studio or platform',
+    num: '02',
+    title: 'Equal seat for cost bearers',
+    detail: 'Freelancers, post shops, and small suppliers hold formal fairness voice alongside executive financiers.',
+  },
+];
+
+export const STAKEHOLDER_OPERATING_FLOWS = [
+  {
+    id: 'producer',
+    stakeholder: 'Producer & Line Producer',
+    tagline: 'Coordinating wrap turnovers, approved POs & block budgets cleanly',
+    startingProblem: 'Deliverables bounce between set and post while co-financier closes hold crew disbursements.',
+    steps: [
+      {
+        phase: 'Prep PO & Spec Lock',
+        headline: 'Lock written specs & approved purchase orders before Day 1',
+        stakeholderNeed: 'Predictable post conform costs and clean vendor billing clocks.',
+        behindNodeAction: 'Aligns wrap turnover sheet, checksum check, and named approver.',
+        resourceAndSoftValue: 'Separates approver lag from co-financier cash tranche delays.',
+        sharedBoundary: 'Producer keeps 100% hiring, budget, and deal negotiation authority.',
+      },
+    ],
   },
 ];
 
 export const GOVERNANCE_SAFEGUARDS = [
-  'Balanced representation across indies, studios, vendors, and craft sectors',
-  'Direct voices from working crew, freelancers, and independent artists',
-  'Independent oversight of methods, privacy boundaries, and conflicts of interest',
-  'Full disclosure of who pays for each mandate and how shared benefits flow',
-  'Clear path to challenge findings, correct stories, or step away from a project',
-  'Strict rule barring any single financier or studio from steering outcomes',
-  'Regular check ensuring savings never come from squeezing smaller partners',
-  'Seasoned human stewards review every finding with power to reject weak claims',
-];
-
-export const PILOT_ROADMAP_STEPS = [
-  { step: '01', title: 'Pick one real production flow', detail: 'Choose one sector, region, and friction point—like set-to-post turnovers, music split locks, or live tour settlements.' },
-  { step: '02', title: 'Talk to working crews first', detail: 'Interview writers, line producers, editors, vendors, and reps to verify whether the starting hunch matches reality.' },
-  { step: '03', title: 'Agree terms & fair funding', detail: 'Secure participant consent, transparent sponsor or pooled funding, and zero cost burden on freelancers.' },
-  { step: '04', title: 'Measure the current baseline', detail: 'Capture honest pre-pilot numbers—rework days, invoice lag, or missing credits—plus crew rest and quality.' },
-  { step: '05', title: 'Run one time-boxed pilot', detail: 'Seat a temporary Working Circle with plain-language handoff sheets and practical coaching.' },
-  { step: '06', title: 'Check both wins and side-effects', detail: 'Verify net budget/time saved and confirm no hidden overtime or fees landed on smaller suppliers.' },
-  { step: '07', title: 'Share stories only with consent', detail: 'Publish an anonymized case story only when every participating partner signs off.' },
-  { step: '08', title: 'Wrap up and decide next', detail: 'Close the Working Circle, see if teams keep the habit solo, and decide whether to refine or expand.' },
-];
-
-export const CATEGORY_DEMONSTRATIONS = [
-  'Works across company boundaries—serving shared projects rather than a single buyer’s internal politics',
-  'Strengthens both individual craft skills and the handoffs connecting partners',
-  'Measures real value protected without ever claiming ownership of creative IP or private data',
-  'Hands improved habits back to working crews rather than creating ongoing dependency',
-];
-
-export const STAKEHOLDER_DIE_FACES = [
-  {
-    id: 'filmmakers',
-    face: 'Face 01',
-    stakeholder: 'Directors, Writers & Showrunners',
-    tension: 'Fear a nuanced, deeply felt story will be sold with noisy clickbait trailers or tone-deaf publicity stunts.',
-    digisyncoValue: 'Locks an Artistic Spine Brief straight out of editorial so every marketer, PR rep, and premiere host works from the real film.',
-    cinemaEssence: 'Protects the emotional truth and distinct voice of the film all the way onto the marquee.',
-    tone: '#55E6D0',
-  },
-  {
-    id: 'producers',
-    face: 'Face 02',
-    stakeholder: 'Producers, Studios & Financiers',
-    tension: 'Watch launch budgets vanish when separate brand, PR, marketing, and event vendors duplicate work on conflicting clocks.',
-    digisyncoValue: 'Connects vetted campaign specialists under one synchronized schedule, clear single-voice approvals, and transparent brief fees.',
-    cinemaEssence: 'Keeps more hard capital in the production and theatrical rollout instead of paying for agency friction.',
-    tone: '#9B8CFF',
-  },
-  {
-    id: 'agencies',
-    face: 'Face 03',
-    stakeholder: 'Brand Builders, Marketing, Events & PR Firms',
-    tension: 'Burn margin on unpaid speculative pitches, unclear briefs, late post-house stills, and chaotic client direction.',
-    digisyncoValue: 'Delivers pre-funded, asset-ready campaign briefs, conflict-checked chemistry shortlists, and bilateral wrap debriefs.',
-    cinemaEssence: 'Frees specialist agencies to craft brave, memorable audience campaigns instead of fighting missing assets.',
-    tone: '#F4BD67',
-  },
-  {
-    id: 'exhibitors',
-    face: 'Face 04',
-    stakeholder: 'Festivals, Cinemas & Live Venues',
-    tension: 'Receive press kits, guest schedules, trailers, and local promo assets too late to build genuine community buzz.',
-    digisyncoValue: 'Pairs curated experiential event organizers with a verified Premiere Readiness Pack arriving 21+ days ahead of doors.',
-    cinemaEssence: 'Turns opening night back into an unmissable room-filling cultural ritual.',
-    tone: '#55E6D0',
-  },
-  {
-    id: 'crew',
-    face: 'Face 05',
-    stakeholder: 'Composers, Craft Crew & Artists',
-    tension: 'Often dropped from press notes, soundtrack listings, and launch spotlights right when public excitement peaks.',
-    digisyncoValue: 'Weaves verified split sheets, cue attributions, and behind-the-scenes stories into the release press kit before launch.',
-    cinemaEssence: 'Honors the collective craft—from sound design to costume—that built the screen world.',
-    tone: '#9B8CFF',
-  },
-  {
-    id: 'audiences',
-    face: 'Face 06',
-    stakeholder: 'Audiences & Movie Lovers',
-    tension: 'Exhausted by hollow hype, repetitive promotional tours, and trailers that misrepresent the movie waiting inside.',
-    digisyncoValue: 'Connects honest discovery, neighborhood screenings, live score events, and candid filmmaker dialogues to curious viewers.',
-    cinemaEssence: 'Restores the bond of trust between a film’s promise and two hours in a darkened theatre.',
-    tone: '#F4BD67',
-  },
-];
-
-export const RELEASE_PARTNER_CYCLE = [
-  {
-    step: '01',
-    id: 'onboarding',
-    title: 'Contextual Partner Vetting',
-    statement: 'Clear entry criteria assessing each brand builder, marketing agency, event organizer, and PR firm on real past work.',
-    inPractice: 'Split baseline reliability checks (verifiable credits, clean settlement history, zero ghosting) from peer-reviewed craft evaluation calibrated to budget tier—so an indie doc publicist is never judged by tentpole ad-spend rules.',
-    whatMustBeTrue: 'Rotating veteran practitioners vet portfolios on transparent criteria rather than building expensive salaried bureaucracy.',
-    guardrail: 'Joining grants network visibility, never blanket endorsement or guaranteed bookings.',
-    testMetric: 'Do boutique agencies invest time submitting reels once paid, scoped briefs are clearly waiting?',
-  },
-  {
-    step: '02',
-    id: 'tagging',
-    title: 'Living Role & Craft Tagging',
-    statement: 'Assign clear node tags reflecting each specialist’s role, craft niche, budget sweet spot, and live window.',
-    inPractice: 'Connects each partner directly to our 25 entertainment worlds—distinguishing Cannes awards PR from tour routing, local venue activation, or brand patronage—and refreshes lead team capacity quarterly.',
-    whatMustBeTrue: 'Tags capture live practitioner ownership, genre fit, territory, and budget band rather than broad empty labels like “Marketing.”',
-    guardrail: 'Tied strictly to real active team leads—never stale logos after key staff move on.',
-    testMetric: 'Do producers search by tone comparables and budget fit accurately via living craft tags?',
-  },
-  {
-    step: '03',
-    id: 'calibration',
-    title: 'Confidential Fit & Reliability Calibration',
-    statement: 'Evaluate quality of work across domains without collapsing cinema into toxic public leaderboards.',
-    inPractice: 'Honors DIGISYNCO’s non-scoring charter by keeping calibration confidential and dual-layered: objective reliability (on-time wrap, credit care, fair crew treatment) paired with context fit (tone, territory, audience fluency).',
-    whatMustBeTrue: 'Never expose vertical “#1 vs #40” league tables or confuse a weak script/distribution slot with poor PR execution.',
-    guardrail: 'Zero public blacklists, zero clickbait agency scores, zero vendor shaming.',
-    testMetric: 'Does “Confidential Reliability & Context Fit” earn A-list agency participation where public rankings fail?',
-  },
-  {
-    step: '04',
-    id: 'matching',
-    title: 'Curated Shortlist & Brief Gate',
-    statement: 'Match profile tags and calibrated fit to a sharp campaign brief while filmmakers keep final choice.',
-    inPractice: 'Replaces chaotic unpaid spec-pitch cattle calls with a conflict-checked shortlist (2 proven context fits + 1 vetted emerging voice) entering a funded brief aligned to the director’s artistic spine.',
-    whatMustBeTrue: 'Producers lock release timing, creative guardrails, and budget bands upfront before partners pitch or mobilize.',
-    guardrail: 'Creators and producers always keep final hiring, rate, and creative sign-off control.',
-    testMetric: 'Do shortlists of 3 vetted fits convert faster with higher creative satisfaction than casual referrals?',
-  },
-  {
-    step: '05',
-    id: 'feedback',
-    title: 'Bilateral Wrap Debrief & Improvement',
-    statement: 'Collect honest post-release feedback from everyone involved to sharpen future matching and craft habits.',
-    inPractice: 'Runs a confidential 360° debrief 14–21 days after launch where agencies also rate client brief clarity, note discipline, and payment speed—turning insights into private coaching and smarter future matching.',
-    whatMustBeTrue: 'Protected confidentiality defeats courtesy bias and separates controllable campaign craft from external release headwinds.',
-    guardrail: 'Private growth insights with right-of-reply and time-limited records—never weaponized gossip.',
-    testMetric: 'Do Day-21 bilateral debriefs drive measurably clearer client briefs on each returning slate?',
-  },
-];
-
-export const COMMERCIAL_REVENUE_STREAMS = [
-  {
-    stream: 'Release Synchronization Retainer',
-    whoPays: 'Producers, distributors, festivals, or studios',
-    model: 'Fixed or milestone coordination fee running Brand + PR + Marketing + Events off one shared release brief.',
-    fairnessRule: 'Replaces chaotic duplicated agency spend; struggling artists pay nothing upfront.',
-  },
-  {
-    stream: 'Transparent Brief & Match Fee',
-    whoPays: 'Commissioning producer or campaign budget pool',
-    model: 'Disclosed flat scoping & curated 3-partner shortlist fee—zero hidden finder commissions or kickbacks.',
-    fairnessRule: 'DIGISYNCO never profits secretly by pushing higher-paying agencies over artistic fit.',
-  },
-  {
-    stream: 'Tiered Partner Network Pass',
-    whoPays: 'Vetted brand, PR, marketing & event agencies',
-    model: 'Revenue-scaled annual membership covering credential verification, live capacity tracking, and qualified brief access.',
-    fairnessRule: 'Accessible sliding scale ensures boutique indie publicists sit alongside major shops.',
-  },
-  {
-    stream: 'Shared Release Desk Subscription',
-    whoPays: 'Active slates, multi-partner producers & venues',
-    model: 'Low-overhead workspace pass for Artistic Spine briefs, Press/EPK vaults, Credit Locks & Settlement ledgers.',
-    fairnessRule: 'Lightweight tool access built around working deliverables rather than bloated seat taxes.',
-  },
-  {
-    stream: 'Consented Sector & Audience Briefings',
-    whoPays: 'Film funds, streamers, guilds & exhibitor coalitions',
-    model: 'Quarterly anonymized trend & campaign-bottleneck reports built strictly from field-verified industry patterns.',
-    fairnessRule: 'Never sells private project cuts, contact directories, or unverified gossip.',
-  },
-];
-
-export const CINEMA_CREATIVE_CONCEPTS = [
-  {
-    name: 'The Living Press Kit',
-    hook: 'Capture craft voices while the set is still breathing.',
-    detail: 'Gather 3-minute candid stories from the cinematographer, production designer, costume lead, and composer during shoot and score—handing PR teams authentic artistic gold before release rush begins.',
-  },
-  {
-    name: 'Festival-to-Neighborhood Circuits',
-    hook: 'Turn one premiere night into a fifteen-city shared room.',
-    detail: 'Pair independent film festival debuts with curated local event hosts, regional film clubs, live score sets, and moderated craft talks so original cinema builds real touring heat.',
-  },
-  {
-    name: 'Patronage With an Artistic Firewall',
-    hook: 'Brand capital without commercial interference.',
-    detail: 'Match heritage audio, optics, hospitality, and publishing patrons to restore classics or back debut indie tours under a binding charter preserving 100% filmmaker control of the cut.',
-  },
-  {
-    name: 'Cross-Medium Universe Bridges',
-    hook: 'Let films, music, books, and live stages feed one audience.',
-    detail: 'Tap connections across our 25 entertainment sectors to unite soundtrack drops, graphic novel tie-ins, live concerts, and screenings into one coherent cultural moment.',
-  },
-];
-
-export interface StakeholderOperatingFlow {
-  id: string;
-  stakeholder: string;
-  tagline: string;
-  startingProblem: string;
-  steps: {
-    phase: string;
-    headline: string;
-    stakeholderNeed: string;
-    behindNodeAction: string;
-    resourceAndSoftValue: string;
-    sharedBoundary: string;
-  }[];
-}
-
-export const STAKEHOLDER_OPERATING_FLOWS: StakeholderOperatingFlow[] = [
-  {
-    id: 'producer',
-    stakeholder: 'Producer & Showrunner',
-    tagline: 'Building the right film team from prep through launch without silo panic',
-    startingProblem: 'Struggling to assemble available, aligned department leads and hold schedules steady from script to release.',
-    steps: [
-      {
-        phase: 'Team Match · Prep',
-        headline: 'Producer looks for the right film team across departments',
-        stakeholderNeed: 'Needs DP, production designer, editor, composer, and launch leads aligned to both budget tier and creative vision.',
-        behindNodeAction: 'Searches our living network across expertise, verified delivery history, live calendar availability, and creative interest.',
-        resourceAndSoftValue: 'Curates balanced Plan A fits with pre-vetted Plan B/C bench leads quietly in reserve.',
-        sharedBoundary: 'Producer keeps final hiring, rate, and creative authority—DIGISYNCO only connects and aligns.',
-      },
-      {
-        phase: 'Soft Trust Agreements',
-        headline: 'Align calendars, expectations & shared assets gently',
-        stakeholderNeed: 'Needs clear commitments without heavy legal bottlenecks delaying prep.',
-        behindNodeAction: 'Facilitates plain-language soft trust agreements linking shooting blocks, gear/studio sharing, and milestone approvals.',
-        resourceAndSoftValue: 'Pools stages, trucks, and vendor windows efficiently across departments—cutting idle waste.',
-        sharedBoundary: 'Each department remains responsible for its own execution; DIGISYNCO does not take 100% liability.',
-      },
-      {
-        phase: 'Silo & Resource Sync',
-        headline: 'Keep set, post, sound, and legal moving on one clock',
-        stakeholderNeed: 'Needs live visibility when script trims or weather days hit downstream post and marketing.',
-        behindNodeAction: 'Passes early schedule adjustments softly across post, music, and PR so departments adjust smoothly before trouble compounds.',
-        resourceAndSoftValue: 'Breaks inter-department silos and stops surprise overtime crashes.',
-        sharedBoundary: 'Line producers and heads run set ops directly; DIGISYNCO safeguards cross-team communication.',
-      },
-      {
-        phase: 'ABCDEF Fallbacks',
-        headline: 'Activate Plan B or C smoothly before glass breaks',
-        stakeholderNeed: 'Needs immediate calm alternatives if a lead technician slips or a location drops last minute.',
-        behindNodeAction: 'Triggers pre-briefed Plan B alternates, cross-unit Plan C scene shifts, or soft scope pivots cleanly.',
-        resourceAndSoftValue: 'Absorbs unexpected shocks cleanly at minimum financial and emotional cost.',
-        sharedBoundary: 'Producers choose which contingency layer fits; respective teams execute the pivot.',
-      },
-      {
-        phase: 'Damage Control & Postmortem',
-        headline: 'Support calm stabilization without blame and lock lessons',
-        stakeholderNeed: 'Needs relationships preserved and honest hindsight after release or disruption.',
-        behindNodeAction: 'Steps in as a neutral buffer to calm vendors/partners without blame, then hosts an honest wrap postmortem.',
-        resourceAndSoftValue: 'Operational insights feed future project readiness across the whole network.',
-        sharedBoundary: 'Formal remedies remain with each department; DIGISYNCO stewards shared learning.',
-      },
-    ],
-  },
-  {
-    id: 'creator',
-    stakeholder: 'Writer, Director & Composer',
-    tagline: 'Protecting artistic voice, development equity, and splits across the lifecycle',
-    startingProblem: 'Notes arrive from too many executives, edits squeeze scores late, or music splits stall sync licensing.',
-    steps: [
-      {
-        phase: 'Clear Match · Development',
-        headline: 'Connect creators with empathetic editors, producers & music reps',
-        stakeholderNeed: 'Wants collaborators who respect the project’s voice, fair dev pay, and realistic turnaround windows.',
-        behindNodeAction: 'Checks genre sensibility, past craft track record, availability, and genuine interest before matching rooms.',
-        resourceAndSoftValue: 'Avoids mismatched creative pairings and dead-end unpaid spec pitches.',
-        sharedBoundary: 'Writers keep story voice, directors keep cut, and composers keep publishing control.',
-      },
-      {
-        phase: 'Soft Brief & Notes Gate',
-        headline: 'Establish one accountable notes voice & early split sheets',
-        stakeholderNeed: 'Stop contradictory revision loops and unsigned composer/songwriter demos.',
-        behindNodeAction: 'Seats soft agreements setting consolidated single-voice notes dates and 5-minute demo split sheets upfront.',
-        resourceAndSoftValue: 'Frees hours of wasted rewrites and keeps royalties unblocked ahead of picture lock.',
-        sharedBoundary: 'Creators and commissioners negotiate fee rates directly inside clear boundaries.',
-      },
-      {
-        phase: 'Cross-Team Protection',
-        headline: 'Carry artistic spine intact into VFX, trailer & PR rooms',
-        stakeholderNeed: 'Prevent late rough-cut compromises or misleading promotional campaigns.',
-        behindNodeAction: 'Translates the director’s artistic spine directly to marketing, trailer editors, and press reps before campaigns launch.',
-        resourceAndSoftValue: 'Eliminates rework between editorial cut and promotional messaging.',
-        sharedBoundary: 'Marketing specialists stay free to craft bold outreach aligned to the core story.',
-      },
-      {
-        phase: 'Plans B & C Creative Buffer',
-        headline: 'Pivot cleanly when temp score, script, or shooting days tighten',
-        stakeholderNeed: 'Save creative quality when weather, cast holds, or late picture edits squeeze finishing time.',
-        behindNodeAction: 'Activates Plan B alternate session players, sister mix stages, or staged festival/theatrical cut deliveries.',
-        resourceAndSoftValue: 'Protects craft rest and avoids rushed compromises that scar the finished art.',
-        sharedBoundary: 'Creative owners sign off every artistic fallback option.',
-      },
-      {
-        phase: 'Blame-Free Postmortem',
-        headline: 'Protect credits, resolve cue variances & refine next slate',
-        stakeholderNeed: 'Ensure fair screen/music credit and learn cleanly when cuts ran tight.',
-        behindNodeAction: 'Coordinates blame-free credit/cue postmortems resolving undisputed shares cleanly while keeping lessons private.',
-        resourceAndSoftValue: 'Stronger credit hygiene and calmer collaborations on the next film.',
-        sharedBoundary: 'Publishing/union disputes settle via designated legal or union channels.',
-      },
-    ],
-  },
-  {
-    id: 'crew',
-    stakeholder: 'Crew, Post & VFX Teams',
-    tagline: 'Standing behind below-the-line craftspeople, editors & post facilities',
-    startingProblem: 'Set trims go undocumented, conform rework burns weekends, and wrap invoices drag months without status clarity.',
-    steps: [
-      {
-        phase: 'Fit & Window Match',
-        headline: 'Verify crew readiness, prep depth & realistic post bays',
-        stakeholderNeed: 'Match shoots with crew and finishing facilities whose gear, software, and capacity fit actual delivery clocks.',
-        behindNodeAction: 'Cross-checks facility bays, DIT/editorial bench availability, and technical spec compatibility upfront.',
-        resourceAndSoftValue: 'Eliminates double-booked render bays and under-staffed shoot turns.',
-        sharedBoundary: 'Department heads and post houses set their own day rates and internal staffing.',
-      },
-      {
-        phase: 'Soft Turnover Pact',
-        headline: 'Lock 48h turnover specs & milestone payment clocks softly',
-        stakeholderNeed: 'Stop invisible weekend rescue work caused by unlogged on-set lens or trim changes.',
-        behindNodeAction: 'Sets plain-language turnover checklists tying clean shoot-block handoffs directly to Net-15 vendor invoices.',
-        resourceAndSoftValue: 'Better allocation of editorial hours and studio bays—cutting emergency overtime.',
-        sharedBoundary: 'Post supervisors verify technical delivery; producers approve budget variance.',
-      },
-      {
-        phase: 'Daily Set-Post Bridge',
-        headline: 'End silent silos between unit production and post suites',
-        stakeholderNeed: 'Keep VFX pulls, temp sound, and location swaps aligned in real time.',
-        behindNodeAction: 'Connects script supervisor, DIT, and post lead via concise daily handoff updates without heavy meetings.',
-        resourceAndSoftValue: 'Saves weeks of downstream conform rebuilding and lost plate frames.',
-        sharedBoundary: 'DIGISYNCO facilitates information flow without running dailies or managing crew.',
-      },
-      {
-        phase: 'Sister-Bay Plans B & C',
-        headline: 'Offload sudden conform spikes before crew burnout hits',
-        stakeholderNeed: 'Prevent missed festival delivery or exhausted assistants when reshoots run long.',
-        behindNodeAction: 'Engages pre-matched Plan B overflow editorial bays or splits reel finishing tracks cleanly across partner facilities.',
-        resourceAndSoftValue: 'Avoids irreversible glass-break deadline misses without squeezing crew rest.',
-        sharedBoundary: 'Lead editor and post house govern asset security and creative approvals.',
-      },
-      {
-        phase: 'Fair Recovery & Postmortem',
-        headline: 'Resolve late invoices calmly & fix recurring wrap bottlenecks',
-        stakeholderNeed: 'Fix invoice freezes and protect crew relationships without retaliation risk.',
-        behindNodeAction: 'Convenes neutral damage-control check-ins separating undisputed crew pay while auditing root causes cleanly.',
-        resourceAndSoftValue: 'Faster cash turnaround and practical wrap checklists carried forward.',
-        sharedBoundary: 'Contract enforcement stays with payroll, unions, or legal counsel if escalated.',
-      },
-    ],
-  },
-  {
-    id: 'launch-partners',
-    stakeholder: 'Brand, Marketing, Events & PR',
-    tagline: 'Serving specialist agencies with clean briefs, cleared assets & calm contingencies',
-    startingProblem: 'Spec pitch fatigue, vague client expectations, late stills/trailers, and conflicting premiere schedules.',
-    steps: [
-      {
-        phase: 'Targeted Brief Match',
-        headline: 'Receive qualified, tone-matched briefs instead of blind cattle calls',
-        stakeholderNeed: 'Join funded campaigns tailored to the agency’s true craft, territory, and release scale.',
-        behindNodeAction: 'Matches brand, PR, marketing, and experiential event nodes by past domain fit, live bandwidth, and project interest.',
-        resourceAndSoftValue: 'Ends wasted unpaid speculative pitching while lifting campaign-to-film chemistry.',
-        sharedBoundary: 'Agencies pitch their own creative concepts and hold client fee contracts.',
-      },
-      {
-        phase: 'Soft Brief & Embargo Lock',
-        headline: 'Sync trailers, press dates, brand activations & venues cleanly',
-        stakeholderNeed: 'Stop distributor, PR rep, social team, and event venue colliding over different dates.',
-        behindNodeAction: 'Seats soft trust agreements aligning asset readiness dates, embargoes, credit lists, and single-voice approvals.',
-        resourceAndSoftValue: 'Stops duplicated agency spend and protects launch timing 21+ days out.',
-        sharedBoundary: 'Each partner retains creative freedom over publicity, brand tie-ins, and room design.',
-      },
-      {
-        phase: 'Cross-Partner Alignment',
-        headline: 'Link on-set Living Press Kits straight to launch teams',
-        stakeholderNeed: 'Rich behind-the-scenes craft stories rather than hollow generic social noise.',
-        behindNodeAction: 'Carries on-set filmmaker/composer interviews and cleared stills smoothly into publicity & experiential plans.',
-        resourceAndSoftValue: 'More cultural heat per dollar spent across press, cinemas, and communities.',
-        sharedBoundary: 'Filmmakers approve tone boundaries; agencies deliver campaign craft.',
-      },
-      {
-        phase: 'Launch Plans B & C Pivot',
-        headline: 'Flip press angles or premiere venues calmly if schedules shift',
-        stakeholderNeed: 'Prevent release embarrassment if talent availability drops or a theatrical slot moves.',
-        behindNodeAction: 'Activates pre-approved Plan B storytelling angles (craft/soundtrack tour) and standby regional host rooms.',
-        resourceAndSoftValue: 'Prevents toxic press leaks and sunk event deposits without panic.',
-        sharedBoundary: 'Promoters and publicists execute updated announcements on their channels.',
-      },
-      {
-        phase: 'Bilateral 360° Postmortem',
-        headline: 'Review campaign craft alongside client brief clarity',
-        stakeholderNeed: 'Honest growth insights that do not unfairly blame agencies for distribution shocks.',
-        behindNodeAction: 'Collects confidential two-way feedback after release—auditing both execution craft and brief discipline.',
-        resourceAndSoftValue: 'Smarter matching weights and cleaner client briefs on upcoming releases.',
-        sharedBoundary: 'Zero public agency leaderboards; lessons stay focused on workflow betterment.',
-      },
-    ],
-  },
-  {
-    id: 'financier-distrib',
-    stakeholder: 'Financier, Distributor & Exhibitor',
-    tagline: 'Protecting release windows, box-office flow, and capital predictability',
-    startingProblem: 'Fragmented P&A waste, delayed completion bonds/delivery packs, and opening nights unprepared for local crowds.',
-    steps: [
-      {
-        phase: 'Slate & Readiness Vetting',
-        headline: 'Connect funds, sales agents & venues to verified teams early',
-        stakeholderNeed: 'Confidence that commissioned films have cohesive crew, post, and release capability before capital locks.',
-        behindNodeAction: 'Surfaces availability, cross-department alignment, and potential early choke points across the slate.',
-        resourceAndSoftValue: 'Better capital allocation across co-financiers without bloating oversight.',
-        sharedBoundary: 'Financiers keep greenlight terms, recoupment waterfalls, and territory deals.',
-      },
-      {
-        phase: 'Window & Delivery Agreements',
-        headline: 'Synchronize picture lock, E&O clearances & theatre bookings',
-        stakeholderNeed: 'Avoid costly penalty clauses or missed Cannes/Venice/theatrical playdates.',
-        behindNodeAction: 'Facilitates soft milestone gates linking wrap turnovers, music cue clearances, and exhibitor DCP prep.',
-        resourceAndSoftValue: 'Reduces holding costs, penalties, and redundant sales-agent chasing.',
-        sharedBoundary: 'Legal counsel and bond companies govern formal enforcement.',
-      },
-      {
-        phase: 'Exhibitor-to-Marketing Bridge',
-        headline: 'Deliver Premiere Readiness Packs weeks before doors open',
-        stakeholderNeed: 'Fill cinema seats meaningfully with vetted local organizers, Q&As, and timely promo assets.',
-        behindNodeAction: 'Bridges marketing agencies, festivals, and venue programmers smoothly around local audience campaigns.',
-        resourceAndSoftValue: 'Turns theatrical windows into profitable community events.',
-        sharedBoundary: 'Exhibitors own booking terms, screen splits, and box-office operations.',
-      },
-      {
-        phase: 'Portfolio Plans B & C Staging',
-        headline: 'Re-sequence territories or hybrid releases if windows collide',
-        stakeholderNeed: 'Preserve asset value when a crowded tentpole or late cut threatens opening weekend.',
-        behindNodeAction: 'Models Plan B staggered regional rollouts, curated event circuits, or targeted VOD sequences cleanly.',
-        resourceAndSoftValue: 'Prevents panic dumping and salvages release equity calmly.',
-        sharedBoundary: 'Distributors keep ultimate pricing and window strategy.',
-      },
-      {
-        phase: 'Clean Settlement & Postmortem',
-        headline: 'Audit box-office, P&A ROI & release lessons cleanly',
-        stakeholderNeed: 'Transparent reconciliation across exhibitors, distributors, and producers without endless disputes.',
-        behindNodeAction: 'Supports rapid 5-day settlement audits separating disputed line items while releasing undisputed shares and running slate postmortems.',
-        resourceAndSoftValue: 'Faster trust across future co-productions and distribution runs.',
-        sharedBoundary: 'Accounting ledgers remain with rights holders and financial controllers.',
-      },
-    ],
-  },
-  {
-    id: 'talent-guilds',
-    stakeholder: 'Talent, Agents & Guilds',
-    tagline: 'Safeguarding performer scheduling, safety, credit accuracy, and fair representation',
-    startingProblem: 'Unpaid hold limbo, rushed shoot safety shortcuts, and erased below-the-line/supporting cast credits.',
-    steps: [
-      {
-        phase: 'Transparent Hold & Fit Match',
-        headline: 'Check genuine availability & artistic appetite upfront',
-        stakeholderNeed: 'Stop endless unpaid soft holds that block performers and reps from booking other real work.',
-        behindNodeAction: 'Verifies live project readiness, realistic shoot dates, and mutual role interest before formal offers lock.',
-        resourceAndSoftValue: 'Higher cast availability reliability across both indies and tentpoles.',
-        sharedBoundary: 'Agents and managers negotiate all compensation, billing, and perks.',
-      },
-      {
-        phase: 'Plain-Language Deal & Safety Gate',
-        headline: 'Align rehearsal, stunt/intimacy prep & credit spelling early',
-        stakeholderNeed: 'Protect welfare, rest, and accurate credit positioning before cameras roll.',
-        behindNodeAction: 'Embeds clear soft safety, rehearsal, and credit confirmation steps directly into prep turnover checklists.',
-        resourceAndSoftValue: 'Avoids costly set stoppages, grievances, and wrap reshoots.',
-        sharedBoundary: 'Unions and guilds enforce binding collective bargaining minimums.',
-      },
-      {
-        phase: 'Press, Junket & Appearance Sync',
-        headline: 'Stop chaotic last-minute publicity clashes across projects',
-        stakeholderNeed: 'Coordinate festival carpets, wardrobe, press embargoes, and filming conflicts.',
-        behindNodeAction: 'Synchronizes talent calendars quietly across producer, agent, and PR publicist months before launch.',
-        resourceAndSoftValue: 'Happier talent participation yielding stronger, authentic press coverage.',
-        sharedBoundary: 'Reps retain schedule approval and image clearance rights.',
-      },
-      {
-        phase: 'Recalibration Plans B & C',
-        headline: 'Shift unit order or press formats softly if illness/overrun hits',
-        stakeholderNeed: 'Cover sudden unavailability without blaming performers or stalling shoot days.',
-        behindNodeAction: 'Triggers Plan B block order swaps, pre-recorded virtual press rooms, or Plan C double/stunt prep buffers.',
-        resourceAndSoftValue: 'Keeps cameras rolling smoothly while protecting performer health.',
-        sharedBoundary: 'Medical and union protocols govern all on-set fitness decisions.',
-      },
-      {
-        phase: 'Equitable Credits & Postmortem',
-        headline: 'Feed anonymized welfare & payment truths into sector policy',
-        stakeholderNeed: 'Ensure pattern-level harms (late residuals, hidden crunch) reach guilds backed by evidence.',
-        behindNodeAction: 'Conducts blame-free wrap check-ins preserving contributor privacy while updating sector readiness insights.',
-        resourceAndSoftValue: 'Raises industry trust without naming or blacklisting individuals.',
-        sharedBoundary: 'DIGISYNCO never rates performers or bypasses union grievance routes.',
-      },
-    ],
-  },
-];
-
-export const SOFT_TRUST_CHARTER = {
-  stance: 'DIGISYNCO stands quietly behind every stakeholder—reducing friction, pooling resources, and absorbing early shocks through trust-based soft solutions without assuming 100% legal liability or overstepping any department’s craft.',
-  pillars: [
-    {
-      title: 'Soft, Trust-Based Agreements',
-      detail: 'Lightweight, plain-language commitments between connected nodes clarify deliverables, timing, and Plan B triggers before friction starts.',
-    },
-    {
-      title: 'Blame-Free Damage Control',
-      detail: 'If an issue arises, DIGISYNCO steps in calmly to contain operational impact and align fixes—never fueling blame games across departments.',
-    },
-    {
-      title: 'Structured Postmortem Learning',
-      detail: 'After crisis containment or project wrap, affected roles hold a private postmortem so operational insight strengthens future readiness.',
-    },
-    {
-      title: 'Department Ownership Intact',
-      detail: 'Each department remains accountable for its own craft execution; DIGISYNCO facilitates stronger synchronization rather than absorbing total liability.',
-    },
-  ],
-};
-
-export interface AbcdefScenario {
-  id: string;
-  title: string;
-  threat: string;
-  layers: {
-    code: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-    label: string;
-    role: string;
-    detail: string;
-  }[];
-}
-
-export const ABCDEF_CONTINGENCY_SCENARIOS: AbcdefScenario[] = [
-  {
-    id: 'dp-conflict',
-    title: 'Key Crew Clash: Lead DP Held on Overrunning Series',
-    threat: 'Glass-break risk: Principal photography stalls 5 days out with crew hotels and stage holds burning budget.',
-    layers: [
-      { code: 'A', label: 'Plan A · Primary Node Sync', role: 'Locked Team & Window', detail: 'Vetted DP matched early by visual reel, rate band, and mutual work interest with prep dates checked against series wrap.' },
-      { code: 'B', label: 'Plan B · Warm Bench Standby', role: 'Shadowed Second Choice', detail: 'Pre-cleared alternate cinematographer already vetted on tone & lighting plot steps in smoothly with zero re-scouting lag.' },
-      { code: 'C', label: 'Plan C · Cross-Unit Re-Allocation', role: 'Schedule & Camera Re-Pool', detail: 'Line producer pulls interior dialogue scenes or second-unit plates forward while sharing gaffer/camera package continuity.' },
-      { code: 'D', label: 'Plan D · Soft Window Split', role: 'Block Re-Sequencing', detail: 'Co-financier and casting adjust shoot block order softly without forfeiting stage bookings or crew retainer protections.' },
-      { code: 'E', label: 'Plan E · Blame-Free Damage Control', role: 'Neutral Convenor Stabilization', detail: 'Calm multi-party sync realigns studio vendor deposits and call-sheet budgets quietly with zero blame toward departments.' },
-      { code: 'F', label: 'Plan F · Containment & Postmortem', role: 'Zero Glass-Break Wrap', detail: 'Minimum impact absorbed across slate reserves; postmortem logs series-overrun warning buffer for future crew contracts.' },
-    ],
-  },
-  {
-    id: 'post-slip',
-    title: 'Post-Production Crunch: VFX & Sound Facility Slippage',
-    threat: 'Glass-break risk: Missed festival premiere master lock damages world sales momentum and marketing rollout.',
-    layers: [
-      { code: 'A', label: 'Plan A · Verified Turnover Flow', role: 'Locked Post Window', detail: 'Camera/edit turnovers align cleanly 48h after each block so VFX/sound facilities track picture cuts seamlessly.' },
-      { code: 'B', label: 'Plan B · Sister Bay Overflow', role: 'Aligned Partner Bench', detail: 'Pre-matched specialist finishing boutique absorbs overflow conform shots or stem mixes using shared spec templates.' },
-      { code: 'C', label: 'Plan C · Resource & Asset Re-Slice', role: 'Parallel Temp & Final Mix', detail: 'Split non-VFX reels onto separate finishing tracks so festival preview DCP finishes while complex reels refine.' },
-      { code: 'D', label: 'Plan D · Tiered Delivery Agreement', role: 'Festival vs. Theatrical Lock', detail: 'Festival programmers accept calibrated screening copy while full global delivery master completes two weeks later cleanly.' },
-      { code: 'E', label: 'Plan E · Soft Damage Control', role: 'PR & Exhibitor Recalibration', detail: 'Neutral call unites sales agent, post lead, and festival director behind unified messaging without finger-pointing.' },
-      { code: 'F', label: 'Plan F · Credit Protection & Postmortem', role: 'Preserved Relationships', detail: 'Undisputed vendor fees settle on time; confidential postmortem calibrates buffer formulas for future finishing schedules.' },
-    ],
-  },
-  {
-    id: 'release-shock',
-    title: 'Launch Disruption: PR & Brand Campaign Misalignment',
-    threat: 'Glass-break risk: Competing release shifts or misaligned agency messaging undermines opening audience trust.',
-    layers: [
-      { code: 'A', label: 'Plan A · Unified Story Spine', role: 'Matched Launch Partners', detail: 'Brand, marketing, event, and PR firms work off one filmmaker-approved artistic spine and synchronized embargo sheet.' },
-      { code: 'B', label: 'Plan B · Alternate Angle & Venue', role: 'Pre-Approved Secondary Hook', detail: 'Pre-cleared second press narrative (craft/score focus) and backup screening rooms pivot smoothly within 24 hours.' },
-      { code: 'C', label: 'Plan C · Cross-Channel Resource Shift', role: 'Community & Guild Pooling', detail: 'Shift spend out of crowded broad ads toward targeted festival Q&As, podcast circuits, and filmmaker collectives.' },
-      { code: 'D', label: 'Plan D · Soft Window Slide', role: 'Platform & Theatrical Sequencing', detail: 'Adjust regional city tour stops or staggered streaming exclusivity cleanly with exhibitors without wasting print/digital media.' },
-      { code: 'E', label: 'Plan E · Calm Crisis Buffer', role: 'Joint Stakeholder Stabilization', detail: 'DIGISYNCO steps in softly between distributor, PR firm, and producer to resolve conflicting briefs without public fallout.' },
-      { code: 'F', label: 'Plan F · Graceful Pivot & Postmortem', role: 'Protected Brand Equity', detail: 'Reclaim audience goodwill through honest craft screenings and run a bilateral debrief capturing lessons across partners.' },
-    ],
-  },
-  {
-    id: 'talent-cue-shock',
-    title: 'Creator & Talent Shock: Unresolved Cue Splits or Cast Hold Clash',
-    threat: 'Glass-break risk: Broadcast sync deadline freezes all royalties or forces emergency recasting days before wrap.',
-    layers: [
-      { code: 'A', label: 'Plan A · Early Split & Hold Lock', role: 'Signed Prep Terms', detail: 'Lock music split sheets at demo wrap and verify cast/performer shooting holds upfront across productions.' },
-      { code: 'B', label: 'Plan B · Standby Talent & Neutral Holding', role: 'Provisional Escrow & Bench', detail: 'Isolate any single disputed writer share cleanly in holding while 100% of undisputed collaborators receive timely payment.' },
-      { code: 'C', label: 'Plan C · Cross-Block Schedule Swap', role: 'Scene & Scoring Re-Order', detail: 'Shift studio scoring rooms or pull alternate scenes/cast units forward without forcing expensive idle days.' },
-      { code: 'D', label: 'Plan D · Cleared Catalog Substitution', role: 'Soft Creative Pivot', detail: 'Activate pre-vetted indie music supervisor catalog tracks cleanly while primary song clearances resolve.' },
-      { code: 'E', label: 'Plan E · Neutral Blame-Free Mediation', role: 'Calmed Deal Room', detail: 'Neutral convenor bridges agents, composers, and publishers softly without litigation threats or press leaks.' },
-      { code: 'F', label: 'Plan F · Preserved Goodwill & Postmortem', role: 'Sector Readiness Gain', detail: 'Final splits lock cleanly post-release and an honest postmortem strengthens prep templates for every artist on the next slate.' },
-    ],
-  },
+  'Balanced voice between commissioning buyers and independent crew/vendors',
+  'Cost-bearer veto power if burden shifts onto freelancers or unpaid weekend hours',
+  'Disclosed fee structure prohibiting kickbacks or sponsor veto over findings',
+  'Published limitations stating clearly when 0 live empirical outcomes exist yet',
 ];

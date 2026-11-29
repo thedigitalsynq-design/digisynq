@@ -1,3 +1,18 @@
+export type EvidenceStatus =
+  | 'Illustrative scenario'
+  | 'Working hypothesis'
+  | 'Practitioner-reported account'
+  | 'Pilot target'
+  | 'Measured outcome';
+
+export type LedgerCurrency = 'USD' | 'INR';
+
+export type ApplicabilityState =
+  | 'applicable'
+  | 'conditional'
+  | 'unknown'
+  | 'inapplicable';
+
 export interface StakeholderRow {
   Stakeholder_ID: string;
   Sector: string;
@@ -60,6 +75,7 @@ export interface HandoffSpec {
   responseDeadline: string;
   paymentRightsCredit: string;
   exceptionPath: string;
+  fallbackOwner?: string;
 }
 
 export type PageId =
@@ -70,5 +86,5 @@ export type PageId =
   | 'protocol'
   | 'charter';
 
-export type ToolsTab = 'telemetry' | 'leakage' | 'handoff';
-export type AtlasTab = 'grid' | 'stream' | 'heatmap';
+export type ToolsTab = 'pilot' | 'stories' | 'ledger' | 'handoff';
+export type AtlasTab = 'starter' | 'grid' | 'stream' | 'heatmap';
