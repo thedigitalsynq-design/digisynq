@@ -138,6 +138,78 @@ export function computeSliderMax(baselineLoss: number, observedLoss = 0): number
   return Math.max(100000, sanitizeMoneyValue(baselineLoss), sanitizeMoneyValue(observedLoss));
 }
 
+export const INDIAN_INR_ILLUSTRATIVE_ENTRIES: LeakageEntry[] = [
+  {
+    id: 'inr-post-caption',
+    category: 'Caption & Version Rework',
+    description:
+      'Late Cut v4.2 swap ahead of Friday Kaveri Talkies opening causing overnight caption/QC re-conform waste (Illustrative)',
+    baselineLoss: 65000,
+    observedLoss: 15000,
+    interventionCost: 6000,
+    attributionPct: 55,
+    indicator: 'Cut v4.2 vs v3.8 mismatch incidents & paid rush hours',
+    nonFinancialOutcome: 'Subtitler protected by paid rush PO + right to decline unpaid overnight shift',
+  },
+  {
+    id: 'inr-crew-payout',
+    category: 'Junior Artist & Unit Delay',
+    description:
+      'Unlogged crowd-unit attendance vouchers & disputed conveyance delaying post-wrap payout (Illustrative)',
+    baselineLoss: 45000,
+    observedLoss: 10000,
+    interventionCost: 6000,
+    attributionPct: 60,
+    indicator: 'Days from wrap to undisputed base shift wire + missing slip count',
+    nonFinancialOutcome: 'Junior artists paid base shift on schedule via private discrepancy check',
+  },
+  {
+    id: 'inr-venue-settlement',
+    category: 'Venue Settlement & Refunds',
+    description:
+      'Double-counted comps, missing pre-show booth check, and refund fallout across opening weekend halls (Illustrative)',
+    baselineLoss: 40000,
+    observedLoss: 10000,
+    interventionCost: 6000,
+    attributionPct: 50,
+    indicator: 'Reconciled counter CSV variance & accessible ticket refunds',
+    nonFinancialOutcome: 'Deaf patron #KT-409 alerted cleanly in text & undisputed balance paid promptly',
+  },
+];
+
+export const LEDGER_ACCOUNTABILITY_QUESTIONS = [
+  {
+    q: '1. What was the baseline before intervention?',
+    answer:
+      'Recorded explicitly per row in the "Before alignment" column prior to opening a Working Circle.',
+  },
+  {
+    q: '2. Who verified it?',
+    answer:
+      'Requires dual verification by Production Accounts/Controller plus the cost-bearing craft or venue lead—never DIGISYNQ alone.',
+  },
+  {
+    q: '3. Was rework cost moved to someone else (unpaid overtime, free revisions, delayed payment)?',
+    answer:
+      'Any savings achieved by shifting unpaid rework onto subtitlers, ADs, writers, or junior artists MUST be logged as a red failure, never a project saving.',
+  },
+  {
+    q: '4. Were multiple items double-counted?',
+    answer:
+      'Admissions refunds, courier drives, and overtime POs are tracked on non-overlapping line items and separated from gross admissions.',
+  },
+  {
+    q: '5. Who pays DIGISYNQ’s fee?',
+    answer:
+      'Shown transparently as "Stewardship fee" and subtracted directly from gross reduction to calculate Net After Fees.',
+  },
+  {
+    q: '6. Did the improvement hold once the circle ended?',
+    answer:
+      'Must be re-audited on the next release cycle without DIGISYNQ present; currently 0 pilots have reached this published check.',
+  },
+] as const;
+
 export function formatLedgerExportText(
   entries: LeakageEntry[],
   summary: LedgerSummary,
@@ -159,6 +231,10 @@ export function formatLedgerExportText(
     })
     .join('\n\n');
 
+  const accountabilityLines = LEDGER_ACCOUNTABILITY_QUESTIONS.map(
+    (item) => `- ${item.q} ${item.answer}`
+  ).join('\n');
+
   return [
     'DIGISYNQ — PRODUCTION VALUE LEDGER SUMMARY',
     `Evidence Status: ${evidenceStatus}`,
@@ -173,6 +249,9 @@ export function formatLedgerExportText(
     `- Stewardship fees: ${formatLedgerMoney(summary.totalFees, currency)}`,
     `- Net modeled project reduction after fees (for budget holders & financiers): ${formatLedgerMoney(summary.netAfterFees, currency)}`,
     `- Modeled amount attributable under row-level shares (for coordination review): ${formatLedgerMoney(summary.totalAttributable, currency)}`,
+    '',
+    'SIX SAVINGS ACCOUNTABILITY CHECKS',
+    accountabilityLines,
     '',
     'LINE ITEMS',
     rowBlocks || 'No budget lines currently entered.',

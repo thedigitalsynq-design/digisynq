@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Calculator,
-  GitCompare,
   MessageSquare,
   Download,
   Plus,
@@ -12,6 +11,10 @@ import {
   Send,
   AlertTriangle,
   Edit3,
+  Printer,
+  Shield,
+  FileText,
+  Lightbulb,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageShell.tsx';
 import { FlowchartDiagram } from '../components/FlowchartDiagram.tsx';
@@ -22,14 +25,37 @@ import {
   LEAKAGE_CATEGORIES,
 } from '../data/strategyData.ts';
 import {
+  INDIAN_LANGUAGES,
+  INDIAN_REGIONS,
+  PRODUCTION_SCALES,
+  RELEASE_CHANNELS,
+} from '../data/indiaContext.ts';
+import {
   calculateLedgerSummary,
   computeSliderMax,
   CURRENCY_CONFIG,
   formatLedgerExportText,
   formatLedgerMoney,
+  INDIAN_INR_ILLUSTRATIVE_ENTRIES,
+  LEDGER_ACCOUNTABILITY_QUESTIONS,
   sanitizeAttributionPct,
   sanitizeMoneyValue,
 } from '../utils/ledgerMath.ts';
+import {
+  WORKING_DOC_OPTIONS,
+  DEFAULT_LOCALIZER_FIELDS,
+  DEFAULT_WORKER_PAY_FIELDS,
+  DEFAULT_SETTLEMENT_FIELDS,
+  DEFAULT_ACCESS_FIELDS,
+  DEFAULT_PROMO_RIGHTS_FIELDS,
+  formatLocalizerQueryText,
+  formatWorkerPayText,
+  formatSettlementReconText,
+  formatAccessMismatchText,
+  formatPromoRightsText,
+  type WorkingDocKind,
+  type RedactionOptions,
+} from '../utils/workingDocuments.ts';
 import { detectUnresolvedDealFields, formatDealSheetText } from '../utils/dealSheet.ts';
 import {
   createFieldStory,
@@ -57,10 +83,12 @@ interface ToolsPageProps {
   pinnedRows: StakeholderRow[];
   sectors: string[];
   initialTab?: ToolsTab;
+  initialDocKind?: string;
   initialSector?: string;
   initialBlocker?: string;
+  initialLanguage?: string;
   importedRoleId?: string;
-  onSyncRoute?: (patch: { toolsTab?: ToolsTab; sector?: string; roleId?: string }) => void;
+  onSyncRoute?: (patch: { toolsTab?: ToolsTab; sector?: string; roleId?: string; docKind?: string }) => void;
 }
 
 const STORY_CASES = [
@@ -134,8 +162,10 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
   pinnedRows,
   sectors,
   initialTab = 'pilot',
+  initialDocKind,
   initialSector,
   initialBlocker,
+  initialLanguage,
   importedRoleId,
   onSyncRoute,
 }) => {
@@ -154,6 +184,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     onSyncRoute?.({
       toolsTab: tab,
       roleId: tab === 'handoff' ? importedRoleId : undefined,
+      docKind: tab === 'handoff' ? activeDocKind : undefined,
     });
   };
 
@@ -303,12 +334,19 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     }
   };
 
-  // TAB 2: PRODUCTION VALUE LEDGER (Unified LedgerMath Source of Truth)
-  const [currency, setCurrency] = useState<LedgerCurrency>('USD');
-  const [entries, setEntries] = useState<LeakageEntry[]>(DEFAULT_LEAKAGE_ENTRIES);
+  // TAB 2: PRODUCTION VALUE LEDGER (Unified LedgerMath Source of Truth — INR default + USD Audited Fixture)
+  const [currency, setCurrency] = useState<LedgerCurrency>('INR');
+  const [entries, setEntries] = useState<LeakageEntry[]>(INDIAN_INR_ILLUSTRATIVE_ENTRIES);
   const [rowDrafts, setRowDrafts] = useState<RowDraftMap>(() =>
-    buildRowDrafts(DEFAULT_LEAKAGE_ENTRIES)
+    buildRowDrafts(INDIAN_INR_ILLUSTRATIVE_ENTRIES)
   );
+  const loadLedgerPreset = (preset: 'inr' | 'usd') => {
+    const nextRows =
+      preset === 'inr' ? INDIAN_INR_ILLUSTRATIVE_ENTRIES : DEFAULT_LEAKAGE_ENTRIES;
+    setCurrency(preset === 'inr' ? 'INR' : 'USD');
+    setEntries(nextRows);
+    setRowDrafts(buildRowDrafts(nextRows));
+  };
   const [newCategory, setNewCategory] = useState(LEAKAGE_CATEGORIES[0]);
   const [newDesc, setNewDesc] = useState('');
   const [newBaseline, setNewBaseline] = useState('15000');
@@ -427,7 +465,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     }, 20);
   };
 
-  // TAB 3: CASCADE & DEAL SHEET
+  // TAB 3: CASCADE, PERSPECTIVE DOCS & DEAL SHEET
   const [simMode, setSimMode] = useState<'ripple' | 'aligned'>('aligned');
   const [simStage, setSimStage] = useState(2);
   const [cascadeIdx, setCascadeIdx] = useState(0);
@@ -435,9 +473,48 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
   const [planBCFallback, setPlanBCFallback] = useState<string>(DEFAULT_PLAN_BC[0]);
   const [copiedDeal, setCopiedDeal] = useState(false);
 
+  const normalizeDocKind = (raw?: string): WorkingDocKind => {
+    const valid = new Set<WorkingDocKind>([
+      'deal-sheet',
+      'localizer',
+      'worker-pay',
+      'settlement',
+      'access',
+      'promo-rights',
+    ]);
+    return valid.has(raw as WorkingDocKind) ? (raw as WorkingDocKind) : 'deal-sheet';
+  };
+
+  const [activeDocKind, setActiveDocKind] = useState<WorkingDocKind>(() =>
+    externalHandoff ? 'deal-sheet' : normalizeDocKind(initialDocKind)
+  );
+  const [redaction, setRedaction] = useState<RedactionOptions>({
+    hideReporter: false,
+    hideEmployer: false,
+    hideFees: false,
+  });
+  const [localizerFields, setLocalizerFields] = useState(() => ({
+    ...DEFAULT_LOCALIZER_FIELDS,
+    sourceLanguage:
+      initialLanguage && INDIAN_LANGUAGES.some((l) => l.id === initialLanguage)
+        ? INDIAN_LANGUAGES.find((l) => l.id === initialLanguage)?.label ?? DEFAULT_LOCALIZER_FIELDS.sourceLanguage
+        : DEFAULT_LOCALIZER_FIELDS.sourceLanguage,
+  }));
+  const [workerPayFields, setWorkerPayFields] = useState(DEFAULT_WORKER_PAY_FIELDS);
+  const [settlementFields, setSettlementFields] = useState(DEFAULT_SETTLEMENT_FIELDS);
+  const [accessFields, setAccessFields] = useState(DEFAULT_ACCESS_FIELDS);
+  const [promoFields, setPromoFields] = useState(DEFAULT_PROMO_RIGHTS_FIELDS);
+
+  useEffect(() => {
+    if (initialDocKind && !externalHandoff) {
+      setActiveDocKind(normalizeDocKind(initialDocKind));
+    }
+  }, [initialDocKind, externalHandoff]);
+
   useEffect(() => {
     if (externalHandoff) {
       setHandoff(externalHandoff);
+      setActiveDocKind('deal-sheet');
       setPlanBCFallback(
         'Plan B: Notified backup coordinator or facility agreed upfront; Plan C: Escalate unresolved block to named Fallback Owner within 24h.'
       );
@@ -452,16 +529,52 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     () => detectUnresolvedDealFields(handoff, planBCFallback),
     [handoff, planBCFallback]
   );
-  const dealSheetText = useMemo(
-    () =>
-      formatDealSheetText(handoff, planBCFallback, {
-        importedRoleId,
-        evidenceStatus: importedRoleId
-          ? `Imported from Atlas Role ${importedRoleId} (Working hypothesis — confirm named parties before signing)`
-          : 'Working draft template (Illustrative scenario — not an executed agreement)',
-      }),
-    [handoff, planBCFallback, importedRoleId]
-  );
+  const dealSheetText = useMemo(() => {
+    const raw = formatDealSheetText(handoff, planBCFallback, {
+      importedRoleId,
+      evidenceStatus: importedRoleId
+        ? `Imported from Atlas Role ${importedRoleId} (Working hypothesis — confirm named parties before signing)`
+        : 'Working draft template (Illustrative scenario — not an executed agreement)',
+    });
+    let redacted = raw;
+    if (redaction.hideReporter && handoff.ownerStakeholder) {
+      redacted = redacted.split(handoff.ownerStakeholder).join('[REDACTED SENDER]');
+    }
+    if (redaction.hideEmployer && handoff.receivingStakeholder) {
+      redacted = redacted.split(handoff.receivingStakeholder).join('[REDACTED COUNTERPARTY]');
+    }
+    if (redaction.hideFees && handoff.paymentRightsCredit) {
+      redacted = redacted.split(handoff.paymentRightsCredit).join('[REDACTED COMMERCIAL TERMS]');
+    }
+    return redacted;
+  }, [handoff, planBCFallback, importedRoleId, redaction]);
+
+  const activeDocumentText = useMemo(() => {
+    switch (activeDocKind) {
+      case 'localizer':
+        return formatLocalizerQueryText(localizerFields, redaction);
+      case 'worker-pay':
+        return formatWorkerPayText(workerPayFields, redaction);
+      case 'settlement':
+        return formatSettlementReconText(settlementFields, redaction);
+      case 'access':
+        return formatAccessMismatchText(accessFields, redaction);
+      case 'promo-rights':
+        return formatPromoRightsText(promoFields, redaction);
+      case 'deal-sheet':
+      default:
+        return dealSheetText;
+    }
+  }, [
+    activeDocKind,
+    localizerFields,
+    workerPayFields,
+    settlementFields,
+    accessFields,
+    promoFields,
+    redaction,
+    dealSheetText,
+  ]);
 
   // Integer illustrative slippage gauge (removes unsupported decimal precision)
   const slippagePct = slippageMode === 'uncoordinated' ? 38 : 6;
@@ -531,8 +644,8 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
               }`}
             >
-              <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Cascade &amp; Deal Sheet</span>
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Working Documents &amp; Deal Sheets</span>
             </button>
           </div>
         }
@@ -813,6 +926,135 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   )}
                 </div>
 
+                {/* Separate Indian Market Context Fields */}
+                <div className="grid gap-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 sm:grid-cols-2">
+                  <div className="sm:col-span-2 font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
+                    Separate Release Dimensions &amp; Governance Seats (Optional)
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="pilot-field-languageContext"
+                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                    >
+                      Working Language Context
+                    </label>
+                    <select
+                      id="pilot-field-languageContext"
+                      value={pilotDraft.languageContext ?? 'Kannada'}
+                      onChange={(e) =>
+                        setPilotDraft({ ...pilotDraft, languageContext: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    >
+                      {INDIAN_LANGUAGES.map((l) => (
+                        <option key={l.id} value={l.label}>
+                          {l.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="pilot-field-indianRegion"
+                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                    >
+                      Indian Region / State Hub
+                    </label>
+                    <select
+                      id="pilot-field-indianRegion"
+                      value={pilotDraft.indianRegion ?? INDIAN_REGIONS[0]}
+                      onChange={(e) =>
+                        setPilotDraft({ ...pilotDraft, indianRegion: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    >
+                      {INDIAN_REGIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="pilot-field-productionScale"
+                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                    >
+                      Production Scale
+                    </label>
+                    <select
+                      id="pilot-field-productionScale"
+                      value={pilotDraft.productionScale ?? PRODUCTION_SCALES[1]}
+                      onChange={(e) =>
+                        setPilotDraft({ ...pilotDraft, productionScale: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    >
+                      {PRODUCTION_SCALES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="pilot-field-releaseChannel"
+                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                    >
+                      Release Channel
+                    </label>
+                    <select
+                      id="pilot-field-releaseChannel"
+                      value={pilotDraft.releaseChannel ?? RELEASE_CHANNELS[0]}
+                      onChange={(e) =>
+                        setPilotDraft({ ...pilotDraft, releaseChannel: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    >
+                      {RELEASE_CHANNELS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="pilot-field-feePayerRole"
+                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                    >
+                      Who Pays DIGISYNQ Fee (if engaged)
+                    </label>
+                    <input
+                      id="pilot-field-feePayerRole"
+                      type="text"
+                      value={pilotDraft.feePayerRole ?? ''}
+                      onChange={(e) =>
+                        setPilotDraft({ ...pilotDraft, feePayerRole: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="pilot-field-costBearerRole"
+                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                    >
+                      Who Carries Cost of Delay / Rework
+                    </label>
+                    <input
+                      id="pilot-field-costBearerRole"
+                      type="text"
+                      value={pilotDraft.costBearerRole ?? ''}
+                      onChange={(e) =>
+                        setPilotDraft({ ...pilotDraft, costBearerRole: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    />
+                  </div>
+                </div>
+
                 <div className="rounded-2xl border border-[#292F3C] bg-[#0C0F16] p-4 text-xs">
                   <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
                     Information Handling &amp; Coordination Terms
@@ -885,12 +1127,20 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                           <Download className="h-3 w-3" aria-hidden="true" />
                           <span>.txt</span>
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#292F3C] bg-[#171C27] px-3 py-1 text-[11px] font-bold text-[#F5F6FA]"
+                        >
+                          <Printer className="h-3 w-3" aria-hidden="true" />
+                          <span>Print</span>
+                        </button>
                       </div>
                     )}
                   </div>
 
                   {pilotBuiltDoc ? (
-                    <div className="mt-3 space-y-3" role="status">
+                    <div className="print-doc mt-3 space-y-3" role="status">
                       <div className="rounded-xl border border-[#55E6D0]/30 bg-[#0E2B28]/50 p-3 text-xs text-[#F5F6FA]">
                         <strong>Next step ready: </strong> Copy or download your formatted Pilot
                         Brief below to share directly with your producer, post supervisor, or guild
@@ -1061,12 +1311,20 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                 </button>
               </div>
 
-              {/* Required Before-Entry Storage & Privacy Disclosure */}
-              <div className="rounded-2xl border border-[#F4BD67]/30 bg-[#2A2113]/40 p-4 text-xs">
+              {/* Required Before-Entry Storage & Privacy Disclosure + Shared-Phone Warning */}
+              <div className="rounded-2xl border border-[#F4BD67]/30 bg-[#2A2113]/40 p-4 text-xs space-y-3">
                 <div className="font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
-                  Before You Enter Anything — Honest Storage &amp; Access Rules
+                  Before You Enter Anything — Honest Storage &amp; Shared-Device Rules
                 </div>
-                <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-[11px] text-[#F5F6FA]">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-[11px] text-rose-100">
+                  <strong className="font-mono text-[10px] text-rose-300 uppercase">
+                    Shared-Phone &amp; Production Unit Warning:{' '}
+                  </strong>
+                  Anyone who picks up this unlocked phone or unit laptop and opens the site in the same browser can see
+                  saved drafts and Case Refs until deleted. Never store bank secrets here—or copy your text elsewhere and
+                  withdraw/delete from <strong>Manage my story</strong> immediately.
+                </div>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-[11px] text-[#F5F6FA]">
                   <li>
                     <strong className="text-[#55E6D0]">Where stored:</strong> Saved solely in this
                     browser’s <code className="text-[#F4BD67]">localStorage</code>. No remote
@@ -1305,8 +1563,37 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className="inline-flex rounded-full border border-[#292F3C] bg-[#0C0F16] p-1 text-[11px] font-bold"
+                    role="group"
+                    aria-label="Choose illustrative ledger preset"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => loadLedgerPreset('inr')}
+                      className={`rounded-full px-3 py-1 transition-colors ${
+                        entries[0]?.id === 'inr-post-caption'
+                          ? 'bg-[#F4BD67] text-[#090B10]'
+                          : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
+                      }`}
+                    >
+                      Indian INR Example (₹1,50,000)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => loadLedgerPreset('usd')}
+                      className={`rounded-full px-3 py-1 transition-colors ${
+                        entries[0]?.id !== 'inr-post-caption'
+                          ? 'bg-[#9B8CFF] text-[#090B10]'
+                          : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
+                      }`}
+                    >
+                      Audited USD Fixture ($86,500)
+                    </button>
+                  </div>
+
                   <div className="inline-flex rounded-full border border-[#292F3C] bg-[#0C0F16] p-1 text-xs font-bold">
-                    {(['USD', 'INR'] as const).map((curr) => (
+                    {(['INR', 'USD'] as const).map((curr) => (
                       <button
                         key={curr}
                         type="button"
@@ -1489,6 +1776,27 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   { from: 'lv-net', to: 'lv-attr', fromSide: 'right', toSide: 'left', tone: 'violet' },
                 ]}
               />
+
+              {/* Six Modeled-Saving Accountability Questions */}
+              <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                    <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                    Six Accountability Checks Required With Every Saving Claim
+                  </div>
+                  <span className="font-mono text-[10px] text-[#A5ADBD]">
+                    Included automatically in .txt ledger exports
+                  </span>
+                </div>
+                <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-3 text-xs">
+                  {LEDGER_ACCOUNTABILITY_QUESTIONS.map((item) => (
+                    <div key={item.q} className="rounded-xl border border-[#212734] bg-[#121620] p-3">
+                      <div className="font-bold text-[#F5F6FA]">{item.q}</div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#A5ADBD]">{item.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-12">
@@ -1775,212 +2083,646 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
           </div>
         )}
 
-        {/* TAB 3: CASCADE & FULL 9-FIELD EDITABLE DEAL SHEET */}
+        {/* TAB 3: PERSPECTIVE WORKING DOCUMENTS, REDACTION GATE & EDITABLE DEAL SHEETS */}
         {activeTab === 'handoff' && (
           <div className="double-bezel rounded-3xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#212734] pb-5">
-              <div className="flex flex-wrap gap-1.5">
-                {CASCADE_SCENARIOS.map((cs, idx) => (
-                  <button
-                    key={cs.id}
-                    type="button"
-                    onClick={() => {
-                      setCascadeIdx(idx);
-                      setHandoff(HANDOFF_PRESETS[cs.presetIndex] ?? HANDOFF_PRESETS[0]);
-                      setPlanBCFallback(DEFAULT_PLAN_BC[idx] ?? DEFAULT_PLAN_BC[0]);
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                      cascadeIdx === idx
-                        ? 'bg-[#55E6D0] text-[#090B10]'
-                        : 'border border-[#292F3C] bg-[#0C0F16] text-[#A5ADBD] hover:text-white'
-                    }`}
-                  >
-                    {cs.title}
-                  </button>
-                ))}
+            {/* Document & Before-Share Privacy Flowchart */}
+            <FlowchartDiagram
+              title="Interactive Working Desk Flow · Perspective Document & Redaction Gate"
+              caption="Pick the form matching your seat on the production, strip sensitive names/rates locally before sharing, and copy or print clean plain text for message groups."
+              width={920}
+              height={176}
+              nodes={[
+                {
+                  id: 'wd-seat',
+                  x: 16,
+                  y: 44,
+                  w: 195,
+                  h: 72,
+                  tag: 'Step 1',
+                  title: 'Choose Perspective Doc',
+                  subtitle: '6 role-specific templates',
+                  detail: 'Pick Deal Sheet, Scope Query, Worker Pay Note, Settlement Recon, Access Mismatch, or Promo Rights Memo.',
+                  tone: 'cyan',
+                },
+                {
+                  id: 'wd-edit',
+                  x: 245,
+                  y: 44,
+                  w: 195,
+                  h: 72,
+                  tag: 'Step 2',
+                  title: 'Draft Facts on Device',
+                  subtitle: 'No upload or login needed',
+                  detail: 'Edit dates, INR/USD figures, cut versions, and ticket IDs strictly inside browser memory.',
+                  tone: 'violet',
+                },
+                {
+                  id: 'wd-redact',
+                  x: 474,
+                  y: 44,
+                  w: 205,
+                  h: 72,
+                  tag: 'Step 3 · Privacy',
+                  title: 'Toggle Redaction Mask',
+                  subtitle: 'Hide identity / client / ₹',
+                  detail: 'Scrub worker names, venue/banner titles, or rupees cleanly before posting into shared production groups.',
+                  tone: 'amber',
+                },
+                {
+                  id: 'wd-share',
+                  x: 713,
+                  y: 44,
+                  w: 190,
+                  h: 72,
+                  tag: 'Step 4',
+                  title: 'Copy, .txt, or Print',
+                  subtitle: 'Low-bandwidth readable',
+                  detail: 'Works over WhatsApp, email, SMS, or printable black-on-white paper slips.',
+                  tone: 'cyan',
+                },
+              ]}
+              edges={[
+                { from: 'wd-seat', to: 'wd-edit', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                { from: 'wd-edit', to: 'wd-redact', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                { from: 'wd-redact', to: 'wd-share', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              ]}
+              stepOrder={['wd-seat', 'wd-edit', 'wd-redact', 'wd-share']}
+            />
+
+            {/* 6 Perspective Document Switcher */}
+            <div className="space-y-3 rounded-2xl border border-[#292F3C] bg-[#0C0F16] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                    Select Working Document Template ({WORKING_DOC_OPTIONS.length})
+                  </span>
+                  <h2 className="mt-0.5 text-base font-extrabold text-[#F5F6FA]">
+                    {WORKING_DOC_OPTIONS.find((d) => d.id === activeDocKind)?.title}
+                  </h2>
+                </div>
+                <span className="text-[11px] text-[#A5ADBD]">
+                  {WORKING_DOC_OPTIONS.find((d) => d.id === activeDocKind)?.audience}
+                </span>
               </div>
 
-              <div className="inline-flex rounded-full border border-[#292F3C] bg-[#0C0F16] p-1 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setSimMode('ripple')}
-                  className={`rounded-full px-3 py-1 ${
-                    simMode === 'ripple' ? 'bg-[#2A2113] text-[#F4BD67]' : 'text-[#A5ADBD]'
-                  }`}
-                >
-                  Unaligned Ripple
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSimMode('aligned')}
-                  className={`rounded-full px-3 py-1 ${
-                    simMode === 'aligned' ? 'bg-[#0E2B28] text-[#55E6D0]' : 'text-[#A5ADBD]'
-                  }`}
-                >
-                  Written Handoff Rule
-                </button>
-              </div>
-            </div>
-
-            {/* Scenario Cascade Strip */}
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="space-y-2.5 lg:col-span-4">
-                {JOURNEY_STEPS.map((st, idx) => (
-                  <button
-                    key={st.num}
-                    type="button"
-                    onClick={() => setSimStage(idx)}
-                    className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors ${
-                      simStage === idx
-                        ? 'border-[#55E6D0]/50 bg-[#1E2432]'
-                        : 'border-[#212734] bg-[#0C0F16]'
-                    }`}
-                  >
-                    <span
-                      className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-                        simStage === idx ? 'bg-[#55E6D0]' : 'bg-[#4B5569]'
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6" role="tablist" aria-label="Working document perspective">
+                {WORKING_DOC_OPTIONS.map((opt) => {
+                  const active = activeDocKind === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setActiveDocKind(opt.id);
+                        onSyncRoute?.({ toolsTab: 'handoff', docKind: opt.id });
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-bold transition-colors ${
+                        active
+                          ? 'border-[#55E6D0] bg-[#0E2B28] text-[#55E6D0]'
+                          : 'border-[#212734] bg-[#121620] text-[#A5ADBD] hover:text-[#F5F6FA]'
                       }`}
-                    />
-                    <div>
-                      <div className="text-xs font-bold text-[#F5F6FA]">{st.title}</div>
-                      <p className="mt-0.5 text-[11px] text-[#A5ADBD]">{st.caption}</p>
-                    </div>
-                  </button>
-                ))}
+                    >
+                      {opt.shortLabel}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="space-y-4 rounded-2xl border border-[#212734] bg-[#0C0F16] p-5 lg:col-span-8">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-extrabold text-[#F5F6FA]">{activeCascade.title}</h3>
-                  <span className="rounded-full bg-[#2A2113] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F4BD67]">
-                    {activeCascade.evidenceStatus}
-                  </span>
-                </div>
-                <div className="rounded-xl border border-[#292F3C] bg-[#171C27] p-3 text-xs text-[#F5F6FA]">
-                  {simMode === 'ripple' ? activeCascade.statusQuoCost : activeCascade.syncedSavings}
-                </div>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {activeCascade.layers.map((layer) => (
-                    <div
-                      key={layer.layer}
-                      className="rounded-xl border border-[#212734] bg-[#171C27] p-3 text-xs"
-                    >
-                      <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                        {layer.layer}
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#A5ADBD]">{layer.detail}</p>
-                    </div>
-                  ))}
-                </div>
+              {/* Before-Share Redaction Controls */}
+              <div className="flex flex-wrap items-center gap-4 border-t border-[#212734] pt-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                  <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                  Before-Share Redaction:
+                </span>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#D8DCE7]">
+                  <input
+                    type="checkbox"
+                    checked={redaction.hideReporter}
+                    onChange={(e) =>
+                      setRedaction((r) => ({ ...r, hideReporter: e.target.checked }))
+                    }
+                    className="h-3.5 w-3.5 accent-[#F4BD67]"
+                  />
+                  <span>Hide sender / worker / ticket identity</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#D8DCE7]">
+                  <input
+                    type="checkbox"
+                    checked={redaction.hideEmployer}
+                    onChange={(e) =>
+                      setRedaction((r) => ({ ...r, hideEmployer: e.target.checked }))
+                    }
+                    className="h-3.5 w-3.5 accent-[#F4BD67]"
+                  />
+                  <span>Hide production / venue / employer name</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#D8DCE7]">
+                  <input
+                    type="checkbox"
+                    checked={redaction.hideFees}
+                    onChange={(e) =>
+                      setRedaction((r) => ({ ...r, hideFees: e.target.checked }))
+                    }
+                    className="h-3.5 w-3.5 accent-[#F4BD67]"
+                  />
+                  <span>Hide ₹ / fee figures</span>
+                </label>
               </div>
             </div>
 
-            {/* Unresolved Decisions Warning Banner */}
-            {unresolvedIssues.length > 0 && (
-              <div
-                role="status"
-                className="rounded-2xl border border-[#F4BD67]/45 bg-[#2A2113]/65 p-4 text-xs text-[#F5F6FA]"
-              >
-                <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#F4BD67] uppercase">
-                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    Unresolved Decisions Flagged ({unresolvedIssues.length}) — Do Not Circulate as
-                    Final Until Completed
-                  </span>
+            {activeDocKind === 'deal-sheet' ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#212734] pb-5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {CASCADE_SCENARIOS.map((cs, idx) => (
+                      <button
+                        key={cs.id}
+                        type="button"
+                        onClick={() => {
+                          setCascadeIdx(idx);
+                          setHandoff(HANDOFF_PRESETS[cs.presetIndex] ?? HANDOFF_PRESETS[0]);
+                          setPlanBCFallback(DEFAULT_PLAN_BC[idx] ?? DEFAULT_PLAN_BC[0]);
+                        }}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                          cascadeIdx === idx
+                            ? 'bg-[#55E6D0] text-[#090B10]'
+                            : 'border border-[#292F3C] bg-[#0C0F16] text-[#A5ADBD] hover:text-white'
+                        }`}
+                      >
+                        {cs.title}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="inline-flex rounded-full border border-[#292F3C] bg-[#0C0F16] p-1 text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setSimMode('ripple')}
+                      className={`rounded-full px-3 py-1 ${
+                        simMode === 'ripple' ? 'bg-[#2A2113] text-[#F4BD67]' : 'text-[#A5ADBD]'
+                      }`}
+                    >
+                      Unaligned Ripple
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSimMode('aligned')}
+                      className={`rounded-full px-3 py-1 ${
+                        simMode === 'aligned' ? 'bg-[#0E2B28] text-[#55E6D0]' : 'text-[#A5ADBD]'
+                      }`}
+                    >
+                      Written Handoff Rule
+                    </button>
+                  </div>
                 </div>
-                <ul className="mt-2 list-disc space-y-0.5 pl-5 text-[11px] text-[#F4BD67]">
-                  {unresolvedIssues.map((u) => (
-                    <li key={String(u.field)}>
-                      <strong>{u.label}:</strong> {u.reason}
-                    </li>
-                  ))}
-                </ul>
+
+                {/* Scenario Cascade Strip */}
+                <div className="grid gap-6 lg:grid-cols-12">
+                  <div className="space-y-2.5 lg:col-span-4">
+                    {JOURNEY_STEPS.map((st, idx) => (
+                      <button
+                        key={st.num}
+                        type="button"
+                        onClick={() => setSimStage(idx)}
+                        className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors ${
+                          simStage === idx
+                            ? 'border-[#55E6D0]/50 bg-[#1E2432]'
+                            : 'border-[#212734] bg-[#0C0F16]'
+                        }`}
+                      >
+                        <span
+                          className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+                            simStage === idx ? 'bg-[#55E6D0]' : 'bg-[#4B5569]'
+                          }`}
+                        />
+                        <div>
+                          <div className="text-xs font-bold text-[#F5F6FA]">{st.title}</div>
+                          <p className="mt-0.5 text-[11px] text-[#A5ADBD]">{st.caption}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-4 rounded-2xl border border-[#212734] bg-[#0C0F16] p-5 lg:col-span-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-extrabold text-[#F5F6FA]">{activeCascade.title}</h3>
+                      <span className="rounded-full bg-[#2A2113] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F4BD67]">
+                        {activeCascade.evidenceStatus}
+                      </span>
+                    </div>
+                    <div className="rounded-xl border border-[#292F3C] bg-[#171C27] p-3 text-xs text-[#F5F6FA]">
+                      {simMode === 'ripple' ? activeCascade.statusQuoCost : activeCascade.syncedSavings}
+                    </div>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {activeCascade.layers.map((layer) => (
+                        <div
+                          key={layer.layer}
+                          className="rounded-xl border border-[#212734] bg-[#171C27] p-3 text-xs"
+                        >
+                          <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                            {layer.layer}
+                          </div>
+                          <p className="mt-1 text-[11px] text-[#A5ADBD]">{layer.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Unresolved Decisions Warning Banner */}
+                {unresolvedIssues.length > 0 && (
+                  <div
+                    role="status"
+                    className="rounded-2xl border border-[#F4BD67]/45 bg-[#2A2113]/65 p-4 text-xs text-[#F5F6FA]"
+                  >
+                    <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#F4BD67] uppercase">
+                      <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                      <span>
+                        Unresolved Decisions Flagged ({unresolvedIssues.length}) — Do Not Circulate as
+                        Final Until Completed
+                      </span>
+                    </div>
+                    <ul className="mt-2 list-disc space-y-0.5 pl-5 text-[11px] text-[#F4BD67]">
+                      {unresolvedIssues.map((u) => (
+                        <li key={String(u.field)}>
+                          <strong>{u.label}:</strong> {u.reason}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* ALL 9 EDITABLE DEAL SHEET FIELDS + EMAIL-READY COPY */}
+                <div className="grid gap-5 lg:grid-cols-12">
+                  <div className="space-y-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-6">
+                    <div className="flex items-center justify-between border-b border-[#212734] pb-2">
+                      <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                        Editable Interface Fields {importedRoleId ? `(${importedRoleId})` : ''}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#A5ADBD]">{handoff.sector}</span>
+                    </div>
+
+                    {(
+                      [
+                        ['ownerStakeholder', '1. Sending owner'],
+                        ['receivingStakeholder', '2. Receiving owner'],
+                        ['deliverable', '3. Required deliverable'],
+                        ['acceptanceCriteria', '4. Acceptance criteria & delivery proof'],
+                        ['decisionMaker', '5. One accountable approver (single named person)'],
+                        ['responseDeadline', '6. Turnaround window'],
+                        ['paymentRightsCredit', '7. Payment, rights & credit trigger'],
+                        ['exceptionPath', '8. Exception escalation route'],
+                        ['fallbackOwner', '9. Fallback owner'],
+                      ] as const
+                    ).map(([fieldKey, labelText]) => (
+                      <div key={fieldKey}>
+                        <label
+                          htmlFor={`deal-${fieldKey}`}
+                          className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                        >
+                          {labelText}
+                        </label>
+                        <input
+                          id={`deal-${fieldKey}`}
+                          type="text"
+                          value={handoff[fieldKey] ?? ''}
+                          onChange={(e) =>
+                            setHandoff({ ...handoff, [fieldKey]: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                        />
+                      </div>
+                    ))}
+
+                    <div>
+                      <label
+                        htmlFor="deal-planBC"
+                        className="block font-mono text-[10px] font-bold text-[#C7BEFF] uppercase"
+                      >
+                        10. Plan B / C Layered Contingency Terms
+                      </label>
+                      <textarea
+                        id="deal-planBC"
+                        rows={2}
+                        value={planBCFallback}
+                        onChange={(e) => setPlanBCFallback(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[#9B8CFF]/35 bg-[#171C27] p-2.5 text-xs text-[#F5F6FA]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="print-doc space-y-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#212734] pb-2">
+                      <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                        Plain Text Preview (Email / Group / Print Ready)
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(activeDocumentText);
+                            setCopiedDeal(true);
+                            setTimeout(() => setCopiedDeal(false), 1600);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#1E2432] px-3 py-1 text-[11px] font-bold text-[#55E6D0] hover:bg-[#55E6D0] hover:text-[#090B10]"
+                        >
+                          {copiedDeal ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                          <span>{copiedDeal ? 'Copied Text' : 'Copy Deal Sheet'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadTextFile(`digisynq-${activeDocKind}.txt`, activeDocumentText)
+                          }
+                          className="inline-flex items-center gap-1 rounded-full border border-[#292F3C] bg-[#171C27] px-3 py-1 text-[11px] font-bold text-[#F5F6FA]"
+                        >
+                          <Download className="h-3 w-3" aria-hidden="true" />
+                          <span>.txt</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#292F3C] bg-[#171C27] px-3 py-1 text-[11px] font-bold text-[#F5F6FA]"
+                        >
+                          <Printer className="h-3 w-3" aria-hidden="true" />
+                          <span>Print</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <pre className="max-h-[540px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#212734] bg-[#171C27] p-3.5 font-mono text-[11px] leading-relaxed text-[#F5F6FA]">
+                      {activeDocumentText}
+                    </pre>
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* PERSPECTIVE DOCUMENT BUILDERS (Localizer, Worker Pay, Settlement, Access, Promo Rights) */
+              <div className="grid gap-5 lg:grid-cols-12">
+                <div className="space-y-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-6">
+                  {activeDocKind === 'localizer' && (
+                    <>
+                      <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                        Craft Seat / Role Variant
+                        <select
+                          value={localizerFields.roleVariant}
+                          onChange={(e) =>
+                            setLocalizerFields({
+                              ...localizerFields,
+                              roleVariant: e.target.value as typeof localizerFields.roleVariant,
+                            })
+                          }
+                          className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                        >
+                          <option value="Subtitler / Captioner">Subtitler / Captioner</option>
+                          <option value="Writer / Dialogue Revision">Writer / Dialogue Revision</option>
+                          <option value="Dubbing Adaptor / Voice">Dubbing Adaptor / Voice</option>
+                          <option value="Game / Animation Localizer">Game / Animation Localizer</option>
+                        </select>
+                      </label>
+                      {(
+                        [
+                          ['reporterName', 'Submitted By (hidden if Redact Reporter active)'],
+                          ['projectTitle', 'Film / Show / Game Title'],
+                          ['productionHouse', 'Producer / Studio / Banner (hidden if Redact Employer active)'],
+                          ['sourceLanguage', 'Source Language'],
+                          ['targetLanguage', 'Target Language / Caption Format'],
+                          ['authoritativeCutOrBuild', 'Conflicting Picture Cut / Game Build'],
+                          ['changedScopeNote', 'Changed Lines / Scene Scope Delta'],
+                          ['namedApprover', 'Single Named Approver'],
+                          ['poStatusAndFee', 'PO & Rush Fee Status (hidden if Redact Fees active)'],
+                          ['turnaroundWindow', 'Turnaround Deadline / Hold Rule'],
+                        ] as const
+                      ).map(([k, lbl]) => (
+                        <div key={k}>
+                          <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                            {lbl}
+                          </label>
+                          <input
+                            type="text"
+                            value={localizerFields[k]}
+                            onChange={(e) =>
+                              setLocalizerFields({ ...localizerFields, [k]: e.target.value })
+                            }
+                            className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                          />
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {activeDocKind === 'worker-pay' && (
+                    <>
+                      <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                        Suspected Bottleneck Cause
+                        <select
+                          value={workerPayFields.missingRecordCheck}
+                          onChange={(e) =>
+                            setWorkerPayFields({
+                              ...workerPayFields,
+                              missingRecordCheck: e.target.value as typeof workerPayFields.missingRecordCheck,
+                            })
+                          }
+                          className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                        >
+                          <option value="Attendance slip missing">Attendance slip missing</option>
+                          <option value="Allowance / overtime contested">Allowance / overtime contested</option>
+                          <option value="Approved voucher awaiting batch payout">
+                            Approved voucher awaiting batch payout
+                          </option>
+                          <option value="Not yet known">Not yet known</option>
+                        </select>
+                      </label>
+                      {(
+                        [
+                          ['workerRole', 'Crew / Junior Artist Role'],
+                          ['reporterName', 'Your Name / Identifier (masked if Redact checked)'],
+                          ['unitOrProduction', 'Unit / Production Name (masked if Redact checked)'],
+                          ['shiftDates', 'Worked Dates & Shifts'],
+                          ['undisputedBaseInr', 'Undisputed Base Pay Due (masked if Redact checked)'],
+                          ['disputedAllowanceInr', 'Disputed Overtime / Conveyance (isolated)'],
+                          ['requestedPayoutDate', 'Requested Payout Action'],
+                          ['escalationContact', 'Internal / Union Contact'],
+                        ] as const
+                      ).map(([k, lbl]) => (
+                        <div key={k}>
+                          <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                            {lbl}
+                          </label>
+                          <input
+                            type="text"
+                            value={workerPayFields[k]}
+                            onChange={(e) =>
+                              setWorkerPayFields({ ...workerPayFields, [k]: e.target.value })
+                            }
+                            className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                          />
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {activeDocKind === 'settlement' &&
+                    (
+                      [
+                        ['venueAndCity', 'Cinema / Auditorium Venue (masked if Redact checked)'],
+                        ['promoterOrDistributor', 'Promoter / Distributor'],
+                        ['showDateAndTitle', 'Show Date & Performance'],
+                        ['grossTicketReceiptsInr', 'Verified Gross Admissions (INR)'],
+                        ['compsAndRefundsNote', 'Platform Cancellations & Agreed Comps'],
+                        ['agreedHallOrTaxesInr', 'Fixed Rental & GST per Rider'],
+                        ['disputedSurchargeInr', 'Isolated Disputed Surcharge'],
+                        ['undisputedPayoutDueInr', 'Undisputed Net Balance Due Now'],
+                        ['csvEvidenceAttached', 'Primary CSV / Invoice Evidence'],
+                      ] as const
+                    ).map(([k, lbl]) => (
+                      <div key={k}>
+                        <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                          {lbl}
+                        </label>
+                        <input
+                          type="text"
+                          value={settlementFields[k]}
+                          onChange={(e) =>
+                            setSettlementFields({ ...settlementFields, [k]: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                        />
+                      </div>
+                    ))}
+
+                  {activeDocKind === 'access' && (
+                    <>
+                      <div className="rounded-xl border border-[#55E6D0]/30 bg-[#0E2B28]/40 p-3 text-xs text-[#D8DCE7]">
+                        Zero DCP, subtitle UUID, or engineering terms required—describe only what was promised and
+                        what happened at the hall.
+                      </div>
+                      {(
+                        [
+                          ['patronNameOrInitials', 'Patron Name or Initials (masked if Redact checked)'],
+                          ['ticketReference', 'Ticket / Booking Reference (e.g. #KT-409)'],
+                          ['cinemaAndCity', 'Theatre & City'],
+                          ['filmAndShowtime', 'Film & Advertised Showtime'],
+                          ['advertisedPromise', 'What App / Lobby Listed Before Booking'],
+                          ['whatHappened', 'What Actually Happened Inside the Hall'],
+                        ] as const
+                      ).map(([k, lbl]) => (
+                        <div key={k}>
+                          <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                            {lbl}
+                          </label>
+                          <input
+                            type="text"
+                            value={accessFields[k]}
+                            onChange={(e) =>
+                              setAccessFields({ ...accessFields, [k]: e.target.value })
+                            }
+                            className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                          />
+                        </div>
+                      ))}
+                      <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                        Requested Reply Mode
+                        <select
+                          value={accessFields.accessibilityPreference}
+                          onChange={(e) =>
+                            setAccessFields({
+                              ...accessFields,
+                              accessibilityPreference: e.target.value as typeof accessFields.accessibilityPreference,
+                            })
+                          }
+                          className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                        >
+                          <option value="Written SMS / email / WhatsApp text ONLY (no voice call)">
+                            Written SMS / email / WhatsApp text ONLY (no voice call)
+                          </option>
+                          <option value="Accessible email + ticket portal update">
+                            Accessible email + ticket portal update
+                          </option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+
+                  {activeDocKind === 'promo-rights' &&
+                    (
+                      [
+                        ['requesterName', 'Coordinator Name'],
+                        ['trackAndFilmTitle', 'Song Excerpt & Production Title'],
+                        ['bannerOrLabel', 'Music Label & Production Banner'],
+                        ['contributorsList', 'Named Composer, Lyricist & Vocalists'],
+                        ['excerptWindow', 'Exact Excerpt Duration'],
+                        ['permittedPlatforms', 'Permitted Promo Channels vs Paid Boosts'],
+                        ['creditBlockText', 'Visible Credit Block Text'],
+                        ['disputedSplitNote', 'Isolated Split Escrow Handling'],
+                        ['counselReviewStatus', 'Copyright Counsel & Statutory Status'],
+                      ] as const
+                    ).map(([k, lbl]) => (
+                      <div key={k}>
+                        <label className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                          {lbl}
+                        </label>
+                        <input
+                          type="text"
+                          value={promoFields[k]}
+                          onChange={(e) =>
+                            setPromoFields({ ...promoFields, [k]: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                        />
+                      </div>
+                    ))}
+                </div>
+
+                {/* Live Plain-Text Document Preview + Copy / Download / Print */}
+                <div className="print-doc space-y-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#212734] pb-2">
+                    <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                      Plain-Text Working Output (WhatsApp / Email / Print)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(activeDocumentText);
+                          setCopiedDeal(true);
+                          setTimeout(() => setCopiedDeal(false), 1600);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#1E2432] px-3 py-1 text-[11px] font-bold text-[#55E6D0] hover:bg-[#55E6D0] hover:text-[#090B10]"
+                      >
+                        {copiedDeal ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        <span>{copiedDeal ? 'Copied Text' : 'Copy Text'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadTextFile(`digisynq-${activeDocKind}.txt`, activeDocumentText)
+                        }
+                        className="inline-flex items-center gap-1 rounded-full border border-[#292F3C] bg-[#171C27] px-3 py-1 text-[11px] font-bold text-[#F5F6FA]"
+                      >
+                        <Download className="h-3 w-3" aria-hidden="true" />
+                        <span>.txt</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#292F3C] bg-[#171C27] px-3 py-1 text-[11px] font-bold text-[#F5F6FA]"
+                      >
+                        <Printer className="h-3 w-3" aria-hidden="true" />
+                        <span>Print</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <pre className="max-h-[540px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#212734] bg-[#171C27] p-3.5 font-mono text-[11px] leading-relaxed text-[#F5F6FA]">
+                    {activeDocumentText}
+                  </pre>
+                </div>
               </div>
             )}
-
-            {/* ALL 9 EDITABLE DEAL SHEET FIELDS + EMAIL-READY COPY */}
-            <div className="grid gap-5 lg:grid-cols-12">
-              <div className="space-y-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-6">
-                <div className="flex items-center justify-between border-b border-[#212734] pb-2">
-                  <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                    Editable Interface Fields {importedRoleId ? `(${importedRoleId})` : ''}
-                  </span>
-                  <span className="font-mono text-[10px] text-[#A5ADBD]">{handoff.sector}</span>
-                </div>
-
-                {(
-                  [
-                    ['ownerStakeholder', '1. Sending owner'],
-                    ['receivingStakeholder', '2. Receiving owner'],
-                    ['deliverable', '3. Required deliverable'],
-                    ['acceptanceCriteria', '4. Acceptance criteria & delivery proof'],
-                    ['decisionMaker', '5. One accountable approver (single named person)'],
-                    ['responseDeadline', '6. Turnaround window'],
-                    ['paymentRightsCredit', '7. Payment, rights & credit trigger'],
-                    ['exceptionPath', '8. Exception escalation route'],
-                    ['fallbackOwner', '9. Fallback owner'],
-                  ] as const
-                ).map(([fieldKey, labelText]) => (
-                  <div key={fieldKey}>
-                    <label
-                      htmlFor={`deal-${fieldKey}`}
-                      className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
-                    >
-                      {labelText}
-                    </label>
-                    <input
-                      id={`deal-${fieldKey}`}
-                      type="text"
-                      value={handoff[fieldKey] ?? ''}
-                      onChange={(e) =>
-                        setHandoff({ ...handoff, [fieldKey]: e.target.value })
-                      }
-                      className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#171C27] px-3 py-1.5 text-xs text-[#F5F6FA]"
-                    />
-                  </div>
-                ))}
-
-                <div>
-                  <label
-                    htmlFor="deal-planBC"
-                    className="block font-mono text-[10px] font-bold text-[#C7BEFF] uppercase"
-                  >
-                    10. Plan B / C Layered Contingency Terms
-                  </label>
-                  <textarea
-                    id="deal-planBC"
-                    rows={2}
-                    value={planBCFallback}
-                    onChange={(e) => setPlanBCFallback(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#9B8CFF]/35 bg-[#171C27] p-2.5 text-xs text-[#F5F6FA]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-3 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#212734] pb-2">
-                  <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                    Email-Ready Plain Text Preview
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(dealSheetText);
-                      setCopiedDeal(true);
-                      setTimeout(() => setCopiedDeal(false), 1600);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#1E2432] px-3 py-1 text-[11px] font-bold text-[#55E6D0] hover:bg-[#55E6D0] hover:text-[#090B10]"
-                  >
-                    {copiedDeal ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                    <span>{copiedDeal ? 'Copied Email Text' : 'Copy Deal Sheet'}</span>
-                  </button>
-                </div>
-
-                <pre className="max-h-[540px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-[#212734] bg-[#171C27] p-3.5 font-mono text-[11px] leading-relaxed text-[#F5F6FA]">
-                  {dealSheetText}
-                </pre>
-              </div>
-            </div>
           </div>
         )}
       </div>

@@ -330,6 +330,34 @@ input[type="range"].synq-slider::-webkit-slider-thumb:hover {
   }
 }
 
+/* Print layout for plain-language working documents */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  header,
+  footer,
+  .grain-layer,
+  .projector-wash,
+  .anamorphic-flare,
+  .filmstrip-rail,
+  nav,
+  button.no-print,
+  a.no-print {
+    display: none !important;
+  }
+  pre,
+  .print-doc {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+  }
+}
+
 /* Custom thin scrollbars */
 ::-webkit-scrollbar {
   width: 7px;

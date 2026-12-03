@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Compass, Grid3X3, Sparkles, AlertTriangle, ArrowRight, X } from 'lucide-react';
+import { Search, Compass, Grid3X3, Sparkles, AlertTriangle, ArrowRight, X, FileText, Users } from 'lucide-react';
 import type { PageId, StakeholderRow } from '../types.ts';
 import { DIAGNOSTIC_SCENARIOS, HANDOFF_PRESETS } from '../data/strategyData.ts';
+import { INDIAN_CASE_LIBRARY } from '../data/indianReleaseData.ts';
+import { THIRTEEN_CONSTITUENCIES } from '../data/constituencies.ts';
+import { WORKING_DOC_OPTIONS } from '../utils/workingDocuments.ts';
 import { PAGES } from '../data/pages.ts';
 
 interface CommandPaletteProps {
@@ -15,7 +18,12 @@ interface CommandPaletteProps {
 
 interface PaletteItem {
   id: string;
-  group: 'Pages' | 'Diagnostic Scenarios' | 'Deal Sheet Templates' | 'Industry Map Roles';
+  group:
+    | 'Pages'
+    | 'Diagnostic Scenarios'
+    | 'Working Desk Documents'
+    | '13 Ecosystem Constituencies'
+    | 'Industry Map Roles';
   kind: string;
   title: string;
   subtitle: string;
@@ -26,7 +34,8 @@ interface PaletteItem {
 const GROUP_ORDER: PaletteItem['group'][] = [
   'Pages',
   'Diagnostic Scenarios',
-  'Deal Sheet Templates',
+  'Working Desk Documents',
+  '13 Ecosystem Constituencies',
   'Industry Map Roles',
 ];
 
@@ -79,37 +88,91 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       icon: Compass,
     }));
 
-    const scenarioItems: PaletteItem[] = DIAGNOSTIC_SCENARIOS.filter(
-      (sc) =>
+    const indianCaseItems: PaletteItem[] = INDIAN_CASE_LIBRARY.filter(
+      (c) =>
         !q ||
-        sc.title.toLowerCase().includes(q) ||
-        sc.subtitle.toLowerCase().includes(q) ||
-        sc.event.toLowerCase().includes(q) ||
-        sc.plausibleAlternatives.toLowerCase().includes(q)
-    ).map((sc) => ({
-      id: `diag-${sc.id}`,
+        c.title.toLowerCase().includes(q) ||
+        c.problemCategory.toLowerCase().includes(q) ||
+        c.languages.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q)
+    ).map((c) => ({
+      id: `ic-${c.id}`,
       group: 'Diagnostic Scenarios',
-      kind: sc.evidenceStatus,
-      title: sc.title,
-      subtitle: sc.subtitle,
-      action: () => onNavigatePage('diagnosis', `#diagnosis?case=${sc.id}`),
+      kind: `${c.problemCategory} · ${c.evidenceStatus}`,
+      title: c.title,
+      subtitle: `${c.languages} — ${c.summary.slice(0, 110)}...`,
+      action: () => onNavigatePage('diagnosis', `#diagnosis?case=${c.id}`),
       icon: AlertTriangle,
     }));
 
-    const presetItems: PaletteItem[] = HANDOFF_PRESETS.filter(
-      (p) =>
+    const scenarioItems: PaletteItem[] = [
+      ...indianCaseItems,
+      ...DIAGNOSTIC_SCENARIOS.filter(
+        (sc) =>
+          !q ||
+          sc.title.toLowerCase().includes(q) ||
+          sc.subtitle.toLowerCase().includes(q) ||
+          sc.event.toLowerCase().includes(q) ||
+          sc.plausibleAlternatives.toLowerCase().includes(q)
+      ).map((sc) => ({
+        id: `diag-${sc.id}`,
+        group: 'Diagnostic Scenarios' as const,
+        kind: sc.evidenceStatus,
+        title: sc.title,
+        subtitle: sc.subtitle,
+        action: () => onNavigatePage('diagnosis', `#diagnosis?case=${sc.id}`),
+        icon: AlertTriangle,
+      })),
+    ];
+
+    const docItems: PaletteItem[] = [
+      ...WORKING_DOC_OPTIONS.filter(
+        (d) =>
+          !q ||
+          d.title.toLowerCase().includes(q) ||
+          d.shortLabel.toLowerCase().includes(q) ||
+          d.audience.toLowerCase().includes(q)
+      ).map((d) => ({
+        id: `doc-${d.id}`,
+        group: 'Working Desk Documents' as const,
+        kind: 'Perspective Document',
+        title: d.title,
+        subtitle: d.audience,
+        action: () => onNavigatePage('tools', `#tools?tab=handoff&doc=${d.id}`),
+        icon: FileText,
+      })),
+      ...HANDOFF_PRESETS.filter(
+        (p) =>
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.sector.toLowerCase().includes(q) ||
+          p.deliverable.toLowerCase().includes(q)
+      ).map((p) => ({
+        id: p.id,
+        group: 'Working Desk Documents' as const,
+        kind: 'Deal Sheet Preset',
+        title: p.title,
+        subtitle: `${p.sector} · ${p.responseDeadline}`,
+        action: () => onSelectPreset(p.id),
+        icon: Sparkles,
+      })),
+    ];
+
+    const groupItems: PaletteItem[] = THIRTEEN_CONSTITUENCIES.filter(
+      (g) =>
         !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.sector.toLowerCase().includes(q) ||
-        p.deliverable.toLowerCase().includes(q)
-    ).map((p) => ({
-      id: p.id,
-      group: 'Deal Sheet Templates',
-      kind: 'Deal Sheet',
-      title: p.title,
-      subtitle: `${p.sector} · ${p.responseDeadline}`,
-      action: () => onSelectPreset(p.id),
-      icon: Sparkles,
+        g.name.toLowerCase().includes(q) ||
+        g.examples.toLowerCase().includes(q) ||
+        g.typicalQuestions.toLowerCase().includes(q) ||
+        g.code.toLowerCase() === q
+    ).map((g) => ({
+      id: `grp-${g.code}`,
+      group: '13 Ecosystem Constituencies',
+      kind: `Constituency ${g.code}`,
+      title: `${g.code}. ${g.name}`,
+      subtitle: g.examples,
+      action: () => onNavigatePage('atlas', `#atlas?view=starter&group=${g.code}`),
+      icon: Users,
     }));
 
     const matrixMatches: PaletteItem[] = (q
@@ -137,7 +200,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         icon: Grid3X3,
       }));
 
-    return [...pageItems, ...scenarioItems, ...presetItems, ...matrixMatches];
+    return [...pageItems, ...scenarioItems, ...docItems, ...groupItems, ...matrixMatches];
   }, [query, rows, onNavigatePage, onSelectMatrixRow, onSelectPreset]);
 
   const grouped = useMemo(() => {

@@ -34,6 +34,18 @@ import {
   getStageCellAccessibleName,
   summarizeSectorApplicability,
 } from '../data/atlasTaxonomy.ts';
+import {
+  INDIAN_LANGUAGES,
+  INDIAN_REGIONS,
+  PRODUCTION_SCALES,
+  RELEASE_CHANNELS,
+} from '../data/indiaContext.ts';
+import {
+  THIRTEEN_CONSTITUENCIES,
+  loadProposedRoles,
+  saveProposedRole,
+  type ProposedMissingRole,
+} from '../data/constituencies.ts';
 import type { AtlasTab, MatrixDataset, StakeholderRow, ValidationNote } from '../types.ts';
 
 interface AtlasPageProps {
@@ -47,11 +59,15 @@ interface AtlasPageProps {
   initialView?: AtlasTab;
   initialSector?: string;
   initialStage?: string;
+  initialGroup?: string;
+  initialLanguage?: string;
   onSyncRoute?: (patch: {
     atlasView?: AtlasTab;
     sector?: string;
     stage?: string;
     roleId?: string;
+    constituencyCode?: string;
+    langContext?: string;
   }) => void;
   onNavigateHref: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
@@ -74,6 +90,8 @@ export const AtlasPage: React.FC<AtlasPageProps> = ({
   initialView,
   initialSector,
   initialStage,
+  initialGroup,
+  initialLanguage,
   onSyncRoute,
   onNavigateHref,
 }) => {
@@ -87,6 +105,23 @@ export const AtlasPage: React.FC<AtlasPageProps> = ({
         : dataset.meta.sectors[0])
   );
   const [selectedTaskId, setSelectedTaskId] = useState<string>(SECTOR_STARTER_TASKS[0].id);
+  const [selectedLangId, setSelectedLangId] = useState<string>(
+    initialLanguage ?? INDIAN_LANGUAGES[0].id
+  );
+  const [customLanguageNote, setCustomLanguageNote] = useState('');
+  const [selectedRegion, setSelectedRegion] = useState<string>(INDIAN_REGIONS[0]);
+  const [selectedScale, setSelectedScale] = useState<string>(PRODUCTION_SCALES[1]);
+  const [selectedChannel, setSelectedChannel] = useState<string>(RELEASE_CHANNELS[0]);
+  const [selectedGroupCodes, setSelectedGroupCodes] = useState<string[]>(() =>
+    initialGroup ? [initialGroup] : ['F', 'H']
+  );
+  const [proposedRoles, setProposedRoles] = useState<ProposedMissingRole[]>(() =>
+    loadProposedRoles()
+  );
+  const [propRoleTitle, setPropRoleTitle] = useState('');
+  const [propGroupCode, setPropGroupCode] = useState('F');
+  const [propRelationshipGap, setPropRelationshipGap] = useState('');
+  const [propSavedMsg, setPropSavedMsg] = useState('');
   const [search, setSearch] = useState('');
   const [sectorFilter, setSectorFilter] = useState(
     externalSelectedRow?.Sector ??
@@ -563,6 +598,481 @@ export const AtlasPage: React.FC<AtlasPageProps> = ({
                   );
                 })}
               </div>
+            </div>
+
+            {/* INDIAN MARKET DIMENSIONS SEPARATION */}
+            <div className="double-bezel rounded-3xl p-5 sm:p-6 space-y-4">
+              <div>
+                <span className="font-mono text-[10px] font-bold tracking-wider text-[#9B8CFF] uppercase">
+                  Keep Language, Geography, Scale & Channel Separate
+                </span>
+                <h2 className="mt-1 text-lg font-extrabold text-[#F5F6FA]">
+                  Configure Indian Release Context (Multi-role & Multi-market)
+                </h2>
+                <p className="mt-0.5 text-xs text-[#A5ADBD]">
+                  A Kannada feature can be cut in Bengaluru, dubbed in Hyderabad, screened in diaspora festivals, or
+                  watched online—and one practitioner often works across multiple seats and languages.
+                </p>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <label
+                    htmlFor="atlas-indian-lang"
+                    className="block font-mono text-[10px] font-bold text-[#55E6D0] uppercase"
+                  >
+                    Working Language
+                  </label>
+                  <select
+                    id="atlas-indian-lang"
+                    value={selectedLangId}
+                    onChange={(e) => {
+                      setSelectedLangId(e.target.value);
+                      onSyncRoute?.({ langContext: e.target.value });
+                    }}
+                    className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                  >
+                    {INDIAN_LANGUAGES.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                  {selectedLangId === 'other' && (
+                    <input
+                      type="text"
+                      value={customLanguageNote}
+                      onChange={(e) => setCustomLanguageNote(e.target.value)}
+                      placeholder="Specify language or community context"
+                      aria-label="Specify another language context"
+                      className="mt-1.5 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-1.5 text-xs text-[#F5F6FA]"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="atlas-indian-region"
+                    className="block font-mono text-[10px] font-bold text-[#9B8CFF] uppercase"
+                  >
+                    Geography / State Hub
+                  </label>
+                  <select
+                    id="atlas-indian-region"
+                    value={selectedRegion}
+                    onChange={(e) => setSelectedRegion(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                  >
+                    {INDIAN_REGIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="atlas-indian-scale"
+                    className="block font-mono text-[10px] font-bold text-[#F4BD67] uppercase"
+                  >
+                    Production Scale
+                  </label>
+                  <select
+                    id="atlas-indian-scale"
+                    value={selectedScale}
+                    onChange={(e) => setSelectedScale(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                  >
+                    {PRODUCTION_SCALES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="atlas-indian-channel"
+                    className="block font-mono text-[10px] font-bold text-[#55E6D0] uppercase"
+                  >
+                    Release Channel
+                  </label>
+                  <select
+                    id="atlas-indian-channel"
+                    value={selectedChannel}
+                    onChange={(e) => setSelectedChannel(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                  >
+                    {RELEASE_CHANNELS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Conditional Dependency Highlight */}
+              <div className="rounded-xl border border-[#F4BD67]/30 bg-[#F4BD67]/5 p-3.5 text-xs text-[#D8DCE7]">
+                <strong className="font-mono text-[10px] text-[#F4BD67] uppercase">
+                  Conditional Dependency Check:{' '}
+                </strong>
+                “The cinema’s projectionist needs the distributor’s verified captioned package before the advertised
+                Friday show” — dependency applicability depends on the selected channel ({selectedChannel}) rather than a
+                static global checkbox.
+              </div>
+            </div>
+
+            {/* 13 ECOSYSTEM CONSTITUENCIES (A-M) — MULTI-ROLE INSPECTOR */}
+            <div className="double-bezel rounded-3xl p-5 sm:p-6 space-y-5">
+              {/* Interactive Cross-Constituency Dependency Flowchart + Insights */}
+              <FlowchartDiagram
+                title="Interactive Constituency Dependency Flow · Click Any Seat Group to Toggle Inspection"
+                caption="Trace how upstream creative/budget approvals propagate down to localized captions, theatre booths, and audience access."
+                width={940}
+                height={186}
+                onSelectNode={(nodeId) => {
+                  const code = nodeId.replace('grp-', '');
+                  if (!selectedGroupCodes.includes(code)) {
+                    setSelectedGroupCodes((prev) => [...prev, code]);
+                  }
+                }}
+                nodes={[
+                  {
+                    id: 'grp-A',
+                    x: 16,
+                    y: 52,
+                    w: 165,
+                    h: 72,
+                    tag: 'Seat A',
+                    title: 'Originators & Writers',
+                    subtitle: 'Script, lyrics & meaning',
+                    detail: 'Holds dialogue & lyric intent sign-off; approves changes that alter meaning.',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'grp-E',
+                    x: 205,
+                    y: 52,
+                    w: 165,
+                    h: 72,
+                    tag: 'Seat E',
+                    title: 'Producers & Capital',
+                    subtitle: 'PO, budget & schedule',
+                    detail: 'Retains hiring and PO budget approval; cannot pass unpaid overtime as savings.',
+                    tone: 'violet',
+                  },
+                  {
+                    id: 'grp-F',
+                    x: 394,
+                    y: 16,
+                    w: 170,
+                    h: 68,
+                    tag: 'Seat F',
+                    title: 'Language & Access',
+                    subtitle: 'Subtitlers & dubbing',
+                    detail: 'Depends on locked cut + paid PO; retains right to decline rush rework.',
+                    tone: 'amber',
+                  },
+                  {
+                    id: 'grp-D',
+                    x: 394,
+                    y: 102,
+                    w: 170,
+                    h: 68,
+                    tag: 'Seat D',
+                    title: 'Dept Leads & Labs',
+                    subtitle: 'Editorial, DCP & Location',
+                    detail: 'Needs verified site packs (e.g. ENT-08-21) & checksum turnovers.',
+                    tone: 'neutral',
+                  },
+                  {
+                    id: 'grp-H',
+                    x: 590,
+                    y: 52,
+                    w: 165,
+                    h: 72,
+                    tag: 'Seat H',
+                    title: 'Exhibition & Booths',
+                    subtitle: 'Distributor & Screen 1',
+                    detail: 'Projectionist checks ingested CPL & caption sync before opening doors.',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'grp-K',
+                    x: 780,
+                    y: 52,
+                    w: 145,
+                    h: 72,
+                    tag: 'Seat K',
+                    title: 'Deaf & Public Patrons',
+                    subtitle: 'Ticket #KT-409 notice',
+                    detail: 'Receives honest captioned screening or written instant refund without tech blame.',
+                    tone: 'amber',
+                  },
+                ]}
+                edges={[
+                  { from: 'grp-A', to: 'grp-E', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                  { from: 'grp-E', to: 'grp-F', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                  { from: 'grp-E', to: 'grp-D', fromSide: 'right', toSide: 'left', tone: 'neutral' },
+                  { from: 'grp-F', to: 'grp-H', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                  { from: 'grp-D', to: 'grp-H', fromSide: 'right', toSide: 'left', dashed: true, tone: 'neutral' },
+                  { from: 'grp-H', to: 'grp-K', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                ]}
+                stepOrder={['grp-A', 'grp-E', 'grp-F', 'grp-D', 'grp-H', 'grp-K']}
+              />
+
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <span className="font-mono text-[10px] font-bold tracking-wider text-[#55E6D0] uppercase">
+                    13 Ecosystem Constituencies (A–M) · Multi-Role View
+                  </span>
+                  <h2 className="mt-1 text-lg font-extrabold text-[#F5F6FA]">
+                    Select one or more stakeholder groups you wear on a production
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#A5ADBD]">
+                    Compare what each group gives/receives, what it can decline or dispute, privacy boundaries, and explicit
+                    gaps in the legacy 45-role taxonomy.
+                  </p>
+                </div>
+                <span className="rounded-full border border-[#292F3C] bg-[#0C0F16] px-3 py-1 font-mono text-[10px] text-[#55E6D0]">
+                  {selectedGroupCodes.length} selected
+                </span>
+              </div>
+
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label="Toggle one or more of the 13 stakeholder constituencies"
+              >
+                {THIRTEEN_CONSTITUENCIES.map((grp) => {
+                  const selected = selectedGroupCodes.includes(grp.code);
+                  return (
+                    <button
+                      key={grp.code}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setSelectedGroupCodes((prev) =>
+                          prev.includes(grp.code)
+                            ? prev.length > 1
+                              ? prev.filter((c) => c !== grp.code)
+                              : prev
+                            : [...prev, grp.code]
+                        );
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-bold transition-colors ${
+                        selected
+                          ? 'border-[#55E6D0] bg-[#0E2B28] text-[#55E6D0]'
+                          : 'border-[#292F3C] bg-[#0C0F16] text-[#A5ADBD] hover:text-[#F5F6FA]'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px]">{grp.code}.</span> {grp.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {THIRTEEN_CONSTITUENCIES.filter((g) => selectedGroupCodes.includes(g.code)).map(
+                  (grp) => (
+                    <div
+                      key={grp.code}
+                      className="rounded-2xl border border-[#292F3C] bg-[#0C0F16] p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#212734] pb-3">
+                        <div>
+                          <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                            Constituency {grp.code}
+                          </div>
+                          <h3 className="mt-0.5 text-base font-extrabold text-[#F5F6FA]">{grp.name}</h3>
+                          <p className="mt-0.5 text-[11px] text-[#A5ADBD]">{grp.examples}</p>
+                        </div>
+                        <a
+                          href={grp.primaryJourneyLink.href}
+                          onClick={(e) => onNavigateHref(grp.primaryJourneyLink.href, e)}
+                          className="shrink-0 rounded-full border border-[#55E6D0]/40 bg-[#0E2B28] px-3 py-1.5 font-mono text-[10px] font-bold text-[#55E6D0] hover:bg-[#55E6D0] hover:text-[#090B10]"
+                        >
+                          {grp.primaryJourneyLink.label} →
+                        </a>
+                      </div>
+
+                      <dl className="grid gap-2.5 text-xs sm:grid-cols-2">
+                        <div className="rounded-lg bg-[#121620] p-2.5">
+                          <dt className="font-mono text-[9px] font-bold text-[#55E6D0] uppercase">
+                            Gives &amp; Receives
+                          </dt>
+                          <dd className="mt-1 text-[#D8DCE7]">{grp.givesAndReceives}</dd>
+                        </div>
+                        <div className="rounded-lg bg-[#121620] p-2.5">
+                          <dt className="font-mono text-[9px] font-bold text-[#9B8CFF] uppercase">
+                            Approve / Dispute / Decline
+                          </dt>
+                          <dd className="mt-1 text-[#D8DCE7]">{grp.approveRejectDisputeDecline}</dd>
+                        </div>
+                        <div className="rounded-lg bg-[#121620] p-2.5">
+                          <dt className="font-mono text-[9px] font-bold text-[#F4BD67] uppercase">
+                            Dependencies &amp; Evidence
+                          </dt>
+                          <dd className="mt-1 text-[#D8DCE7]">
+                            {grp.dependencies} <strong className="text-[#F4BD67]">Proof:</strong> {grp.evidenceSupplied}
+                          </dd>
+                        </div>
+                        <div className="rounded-lg bg-[#121620] p-2.5">
+                          <dt className="font-mono text-[9px] font-bold text-rose-300 uppercase">
+                            Privacy Kept &amp; Failure Risk
+                          </dt>
+                          <dd className="mt-1 text-[#D8DCE7]">
+                            {grp.privacyKept} <strong className="text-rose-300">Risk:</strong> {grp.riskIfFails}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-[11px] text-rose-100/90">
+                        <strong className="font-mono text-[10px] text-rose-300 uppercase">Coverage Gap: </strong>
+                        {grp.coverageGaps}
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+
+            {/* PROPOSE A MISSING ROLE OR CORRECTED RELATIONSHIP */}
+            <div className="double-bezel rounded-3xl p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-mono text-[10px] font-bold tracking-wider text-[#F4BD67] uppercase">
+                    Public Taxonomy Correction Desk
+                  </span>
+                  <h2 className="mt-1 text-lg font-extrabold text-[#F5F6FA]">
+                    Propose a missing role or corrected relationship
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#A5ADBD]">
+                    Notice a missing regional role (e.g., spot boy, dialect coach, single-screen projectionist, mobile
+                    theatre operator)? Log it here. Saved locally ONLY—strictly separated from reviewed baseline records.
+                  </p>
+                </div>
+                <span className="rounded-full border border-[#F4BD67]/40 bg-[#F4BD67]/10 px-3 py-1 font-mono text-[10px] font-bold text-[#F4BD67]">
+                  Unreviewed visitor suggestion (local only)
+                </span>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!propRoleTitle.trim() || !propRelationshipGap.trim()) return;
+                  const next = saveProposedRole({
+                    roleTitle: propRoleTitle.trim(),
+                    constituencyCode: propGroupCode,
+                    sectorAndLanguage: `${selectedSector} · ${
+                      INDIAN_LANGUAGES.find((l) => l.id === selectedLangId)?.label ?? selectedLangId
+                    } (${selectedRegion})`,
+                    relationshipGap: propRelationshipGap.trim(),
+                  });
+                  setProposedRoles(next);
+                  setPropRoleTitle('');
+                  setPropRelationshipGap('');
+                  setPropSavedMsg('Saved on this device as an unreviewed local suggestion.');
+                }}
+                className="grid gap-3 md:grid-cols-12"
+              >
+                <div className="md:col-span-4">
+                  <label
+                    htmlFor="prop-role-title"
+                    className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                  >
+                    Missing Role or Craft Name
+                  </label>
+                  <input
+                    id="prop-role-title"
+                    type="text"
+                    required
+                    value={propRoleTitle}
+                    onChange={(e) => setPropRoleTitle(e.target.value)}
+                    placeholder="e.g., Crowd Coordinator / Single-Screen Projectionist"
+                    className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                  />
+                </div>
+                <div className="md:col-span-3">
+                  <label
+                    htmlFor="prop-role-group"
+                    className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                  >
+                    Closest Constituency
+                  </label>
+                  <select
+                    id="prop-role-group"
+                    value={propGroupCode}
+                    onChange={(e) => setPropGroupCode(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                  >
+                    {THIRTEEN_CONSTITUENCIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code}. {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="md:col-span-5">
+                  <label
+                    htmlFor="prop-role-gap"
+                    className="block font-mono text-[10px] font-bold text-[#A5ADBD] uppercase"
+                  >
+                    Relationship or Handoff Missing From Baseline
+                  </label>
+                  <div className="mt-1 flex gap-2">
+                    <input
+                      id="prop-role-gap"
+                      type="text"
+                      required
+                      value={propRelationshipGap}
+                      onChange={(e) => setPropRelationshipGap(e.target.value)}
+                      placeholder="Who do they depend on, and what gets stalled?"
+                      className="w-full rounded-xl border border-[#292F3C] bg-[#0C0F16] px-3 py-2 text-xs text-[#F5F6FA]"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-xl bg-[#F4BD67] px-4 py-2 text-xs font-bold text-[#090B10] hover:bg-[#F7CA84]"
+                    >
+                      Save Note
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {propSavedMsg && (
+                <div className="text-xs font-semibold text-[#55E6D0]">{propSavedMsg}</div>
+              )}
+
+              {proposedRoles.length > 0 && (
+                <div className="space-y-2 border-t border-[#212734] pt-3">
+                  <div className="font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">
+                    Your Device-Local Suggestions ({proposedRoles.length}) — Not Merged Into Curated Matrix
+                  </div>
+                  <div className="grid gap-2 md:grid-cols-2">
+                    {proposedRoles.map((pr) => (
+                      <div
+                        key={pr.id}
+                        className="rounded-xl border border-[#F4BD67]/30 bg-[#0C0F16] p-3 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong className="text-[#F5F6FA]">{pr.roleTitle}</strong>
+                          <span className="rounded bg-[#F4BD67]/10 px-2 py-0.5 font-mono text-[9px] text-[#F4BD67]">
+                            {pr.status}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[#9B8CFF]">
+                          Constituency {pr.constituencyCode} · {pr.sectorAndLanguage}
+                        </div>
+                        <p className="mt-1 text-[#D8DCE7]">{pr.relationshipGap}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

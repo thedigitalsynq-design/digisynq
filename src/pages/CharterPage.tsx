@@ -5,8 +5,14 @@ import {
   AlertTriangle,
   ArrowRight,
   Info,
+  Scale,
+  ShieldCheck,
+  Table2,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageShell.tsx';
+import { FlowchartDiagram } from '../components/FlowchartDiagram.tsx';
+import { THIRTEEN_CONSTITUENCIES } from '../data/constituencies.ts';
+import { INDIAN_STATUTORY_REFERENCES } from '../data/indiaContext.ts';
 import {
   CAMPAIGN_BOUNDARY_MATRIX,
   CINEMA_CREATIVE_CONCEPTS,
@@ -80,10 +86,11 @@ export const CharterPage: React.FC<CharterPageProps> = ({
         pageId="charter"
         sections={[
           { id: 'chart-ladder', label: 'Evidence Standards (0 Published)' },
-          { id: 'chart-trust', label: 'Disputes, Privacy & Limits' },
-          { id: 'chart-packages', label: 'Primary 90-Day Pilot & Fees' },
-          { id: 'chart-cinema', label: 'Creative Concepts' },
-          { id: 'chart-pilot', label: 'Public Status & Scope Next Step' },
+          { id: 'chart-coverage', label: '13-Constituency Coverage Matrix' },
+          { id: 'chart-statutes', label: 'Indian Statutory References' },
+          { id: 'chart-trust', label: 'Disputes, Firewall & Limits' },
+          { id: 'chart-packages', label: '90-Day Pilot & Fees' },
+          { id: 'chart-pilot', label: 'Public Status & Scope Step' },
         ]}
       />
 
@@ -159,6 +166,72 @@ export const CharterPage: React.FC<CharterPageProps> = ({
                   <p className="mt-1 text-[11px] text-[#F5F6FA]">{activeTier.forbids}</p>
                 </div>
               </div>
+
+              {/* Interactive Evidence Verification Flow */}
+              <div className="pt-2">
+                <FlowchartDiagram
+                  title="How Findings Graduate From Hypothesis to Verified Proof"
+                  caption="Zero DIGISYNQ pilots have completed Stage 4 below; today all claims remain illustrative, working hypotheses, or local accounts."
+                  width={680}
+                  height={166}
+                  nodes={[
+                    {
+                      id: 'ev-0',
+                      x: 10,
+                      y: 40,
+                      w: 150,
+                      h: 66,
+                      tag: 'Current Status',
+                      title: '0 Published',
+                      subtitle: 'Pre-pilot hypotheses',
+                      detail: 'All workflows and INR/USD examples are working designs open to practitioner critique.',
+                      tone: 'amber',
+                    },
+                    {
+                      id: 'ev-1',
+                      x: 180,
+                      y: 40,
+                      w: 150,
+                      h: 66,
+                      tag: 'Gate 1',
+                      title: 'Baseline Locked',
+                      subtitle: 'Before intervention',
+                      detail: 'Requires pre-pilot delay, overtime, and fee baseline signed by production controller.',
+                      tone: 'violet',
+                    },
+                    {
+                      id: 'ev-2',
+                      x: 350,
+                      y: 40,
+                      w: 155,
+                      h: 66,
+                      tag: 'Gate 2',
+                      title: 'Dual Sign-Off',
+                      subtitle: 'Cost-bearer + Buyer',
+                      detail: 'Affected crew/subtitler/patron rep verifies no hidden unpaid cost was shifted.',
+                      tone: 'cyan',
+                    },
+                    {
+                      id: 'ev-3',
+                      x: 525,
+                      y: 40,
+                      w: 145,
+                      h: 66,
+                      tag: 'Gate 3',
+                      title: 'Habit Audited',
+                      subtitle: 'Next cycle hold',
+                      detail: 'Checks whether improvement survived after the temporary Working Circle dissolved.',
+                      tone: 'cyan',
+                    },
+                  ]}
+                  edges={[
+                    { from: 'ev-0', to: 'ev-1', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                    { from: 'ev-1', to: 'ev-2', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                    { from: 'ev-2', to: 'ev-3', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                  ]}
+                  stepOrder={['ev-0', 'ev-1', 'ev-2', 'ev-3']}
+                />
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -199,6 +272,108 @@ export const CharterPage: React.FC<CharterPageProps> = ({
                 <div key={sg.rule} className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 text-xs">
                   <div className="font-bold text-[#F4BD67]">{sg.rule}</div>
                   <p className="mt-1 text-[11px] text-[#A5ADBD]">{sg.detail}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Editorial, Critic & Aggregate Privacy Firewall (Constituencies J & L) */}
+            <div
+              id="editorial-boundary"
+              className="scroll-mt-24 rounded-2xl border border-[#9B8CFF]/40 bg-[#191634]/55 p-4 text-xs space-y-2"
+            >
+              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#C7BEFF] uppercase">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Editorial, Criticism &amp; Aggregate Privacy Firewall (Groups J &amp; L)
+              </div>
+              <p className="leading-relaxed text-[#D8DCE7]">
+                <strong className="text-[#F5F6FA]">Critic &amp; Press Independence (Group J):</strong> Screening
+                invitations and press fact sheets curated via DIGISYNQ carry ZERO review expectation, approval right, or
+                retaliatory removal. Independent criticism never enters vendor reliability scoring.
+              </p>
+              <p className="leading-relaxed text-[#D8DCE7]">
+                <strong className="text-[#F5F6FA]">Minimum Aggregate Thresholds (Group L):</strong> Institutional or
+                guild insights require minimum N-unit thresholds so a complaint inside a 10-person unit can never be
+                reverse-engineered to expose an individual daily-wage worker or assistant.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="rule-fade" />
+
+      {/* 13-CONSTITUENCY STAKEHOLDER COVERAGE MATRIX & INDIAN STATUTORY CONTEXT */}
+      <section id="chart-coverage" className="scroll-mt-24 bg-[#090B10] px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-8">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-[#55E6D0] uppercase">
+              <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Complete Ecosystem Accountability Audit · Constituencies A–M
+            </div>
+            <h2 className="text-2xl font-extrabold text-[#F5F6FA] sm:text-3xl">
+              13-Constituency Stakeholder Coverage Matrix &amp; Known Gaps
+            </h2>
+            <p className="max-w-3xl text-xs leading-relaxed text-[#A5ADBD]">
+              Rather than pretending our inherited 45-role taxonomy fits every Indian workplace, this public coverage
+              table links each constituency to its working site workflow while exposing missing role distinctions openly.
+            </p>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {THIRTEEN_CONSTITUENCIES.map((c) => (
+              <div
+                key={c.code}
+                className="flex flex-col justify-between rounded-2xl border border-[#212734] bg-[#121620] p-4 text-xs space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="rounded bg-[#0E2B28] px-2 py-0.5 font-mono text-[10px] font-bold text-[#55E6D0]">
+                      Group {c.code}
+                    </span>
+                    <span className="font-mono text-[10px] text-[#9B8CFF]">{c.workedArtifact}</span>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-[#F5F6FA]">{c.name}</h3>
+                  <p className="text-[11px] text-[#A5ADBD]">{c.examples}</p>
+                  <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-2.5 text-[11px] text-rose-100/90">
+                    <strong className="font-mono text-[9px] text-rose-300 uppercase">Exposed Gap: </strong>
+                    {c.coverageGaps}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[#212734] pt-2.5">
+                  <span className="text-[10px] text-[#A5ADBD]">
+                    Mapped rows: {c.mappedMatrixCategories.slice(0, 3).join(', ')}
+                    {c.mappedMatrixCategories.length > 3 ? ` +${c.mappedMatrixCategories.length - 3}` : ''}
+                  </span>
+                  <a
+                    href={c.primaryJourneyLink.href}
+                    onClick={(e) => onNavigateHref(c.primaryJourneyLink.href, e)}
+                    className="shrink-0 font-mono text-[10px] font-bold text-[#55E6D0] hover:underline"
+                  >
+                    Open →
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Verified Indian Statutory References */}
+          <div id="chart-statutes" className="scroll-mt-24 space-y-4 pt-4">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-[#F4BD67] uppercase">
+              <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+              Verified Indian Regulatory Context (With Exact Check Dates &amp; Scope Cautions)
+            </div>
+            <div className="grid gap-4 lg:grid-cols-3">
+              {INDIAN_STATUTORY_REFERENCES.map((ref) => (
+                <div key={ref.id} className="rounded-2xl border border-[#292F3C] bg-[#0C0F16] p-4 text-xs space-y-2.5">
+                  <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">{ref.topic}</div>
+                  <h3 className="text-sm font-bold leading-snug text-[#F5F6FA]">{ref.sourceTitle}</h3>
+                  <div className="text-[11px] text-[#9B8CFF]">{ref.authority}</div>
+                  <div className="font-mono text-[10px] text-[#F4BD67]">{ref.dateChecked}</div>
+                  <p className="text-[11px] leading-relaxed text-[#D8DCE7]">{ref.scopeSummary}</p>
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-2.5 text-[11px] text-rose-100/90">
+                    <strong>Limit / Caution:</strong> {ref.caution}
+                  </div>
                 </div>
               ))}
             </div>

@@ -12,6 +12,9 @@ export interface AppRouteState {
   blocker?: string;
   tierIdx?: number;
   protocolSection?: string;
+  docKind?: string;
+  langContext?: string;
+  constituencyCode?: string;
 }
 
 const VALID_PAGES = new Set<PageId>([
@@ -52,6 +55,9 @@ const PUBLIC_PARAM_ALLOWLIST = new Set([
   'blocker',
   'tier',
   'section',
+  'doc',
+  'lang',
+  'group',
 ]);
 
 export function parseAppHash(rawHash: string): AppRouteState {
@@ -104,6 +110,17 @@ export function parseAppHash(rawHash: string): AppRouteState {
   const section = params.get('section')?.trim();
   if (section && /^[a-z0-9-]+$/i.test(section)) state.protocolSection = section;
 
+  const docKind = params.get('doc')?.trim();
+  if (docKind && /^[a-z0-9-]+$/i.test(docKind)) state.docKind = docKind;
+
+  const langContext = params.get('lang')?.trim();
+  if (langContext && /^[a-z0-9-]+$/i.test(langContext)) state.langContext = langContext;
+
+  const constituencyCode = params.get('group')?.trim().toUpperCase();
+  if (constituencyCode && /^[A-M]$/.test(constituencyCode)) {
+    state.constituencyCode = constituencyCode;
+  }
+
   return state;
 }
 
@@ -119,6 +136,9 @@ export function buildAppHash(state: AppRouteState): string {
   if (state.blocker) params.set('blocker', state.blocker);
   if (typeof state.tierIdx === 'number') params.set('tier', String(state.tierIdx));
   if (state.protocolSection) params.set('section', state.protocolSection);
+  if (state.docKind) params.set('doc', state.docKind);
+  if (state.langContext) params.set('lang', state.langContext);
+  if (state.constituencyCode) params.set('group', state.constituencyCode);
 
   // Guard: keep only public navigation params, never private notes/drafts
   for (const key of Array.from(params.keys())) {

@@ -263,6 +263,8 @@ export function App() {
             initialView={routeState.atlasView}
             initialSector={routeState.sector}
             initialStage={routeState.stage}
+            initialGroup={routeState.constituencyCode}
+            initialLanguage={routeState.langContext}
             onSyncRoute={(patch) => updatePublicRouteParams({ page: 'atlas', ...patch })}
             onNavigateHref={handleLinkClick}
           />
@@ -274,8 +276,10 @@ export function App() {
             pinnedRows={pinnedRows}
             sectors={dataset.meta.sectors}
             initialTab={routeState.toolsTab}
+            initialDocKind={routeState.docKind}
             initialSector={routeState.sector}
             initialBlocker={routeState.blocker}
+            initialLanguage={routeState.langContext}
             importedRoleId={routeState.roleId}
             onSyncRoute={(patch) => updatePublicRouteParams({ page: 'tools', ...patch })}
           />
@@ -318,12 +322,12 @@ export function App() {
                 DIGISYNQ
               </span>
               <span className="font-mono text-[10px] text-[#A5ADBD]">
-                NEUTRAL HANDOFF COORDINATION · PRE-PILOT TOOLING
+                ENTERTAINMENT HANDOFF STEWARDSHIP · WORKING PROTOTYPE
               </span>
             </div>
             <p className="max-w-xl text-[11px] text-[#A5ADBD]">
-              Taxonomy maps {dataset.meta.sectorCount} entertainment sectors ×{' '}
-              {dataset.meta.categoryCount} role categories (working hypotheses awaiting regional interviews). Notes saved in this site stay in your browser.
+              Maps 13 Indian entertainment constituencies alongside {dataset.meta.sectorCount} sectors ×{' '}
+              {dataset.meta.categoryCount} role hypotheses (0 published empirical case studies to date). Working notes stay on your device unless you copy or download them.
             </p>
           </div>
 

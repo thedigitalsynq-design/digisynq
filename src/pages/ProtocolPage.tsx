@@ -6,15 +6,16 @@ import {
   Users,
   CheckCircle2,
   AlertTriangle,
+  Lightbulb,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageShell.tsx';
 import { FlowchartDiagram } from '../components/FlowchartDiagram.tsx';
+import { INDIAN_SIX_STAGE_METHOD } from '../data/indianReleaseData.ts';
 import {
   ABCDEF_CONTINGENCY_SCENARIOS,
   DECISION_RIGHTS_ROWS,
   FICTIONAL_MATCH_DEMO,
   MANDATE_AGREEMENT_CLAUSES,
-  UNIFIED_LOOP_STAGES,
   WORKING_CIRCLE_GOVERNANCE,
 } from '../data/strategyData.ts';
 import {
@@ -49,7 +50,7 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
   const [selectedAbcdefIdx, setSelectedAbcdefIdx] = useState(0);
   const [activeLayerCode, setActiveLayerCode] = useState<'A' | 'B' | 'C' | 'D' | 'E' | 'F'>('A');
 
-  const activeStage = UNIFIED_LOOP_STAGES[selectedStageIdx] ?? UNIFIED_LOOP_STAGES[0];
+  const activeStage = INDIAN_SIX_STAGE_METHOD[selectedStageIdx] ?? INDIAN_SIX_STAGE_METHOD[0];
   const activeChecks = gateMode === 'real' ? realChecks : demoChecks;
 
   const canSafeguardBeSatisfied = isSafeguardEligible;
@@ -102,21 +103,21 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
       <PageHeader
         pageId="protocol"
         sections={[
-          { id: 'proto-sequence', label: '8-Step Sequence' },
+          { id: 'proto-sequence', label: '6-Stage Method' },
           { id: 'proto-workspace', label: 'Role & Task Controls' },
         ]}
       />
 
-      {/* COMPACT 8-STEP OPERATING SEQUENCE FIRST (Owners, Actions, Outputs) */}
+      {/* COMPACT 6-STAGE STEWARDSHIP SEQUENCE (Owners, Actions, Outputs, Stopping Conditions) */}
       <section id="proto-sequence" className="scroll-mt-24 bg-[#090B10] px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="font-mono text-[10px] font-bold tracking-wider text-[#55E6D0] uppercase">
-                Short Operating Sequence · 8 Steps From Intake to Exit
+                Unified Operating Method · 6 Stages From Consent to Close
               </div>
               <h2 className="mt-1 text-2xl font-extrabold text-[#F5F6FA]">
-                How a temporary Working Circle opens, aligns handoffs, and dissolves
+                How a temporary Working Circle opens, aligns decisions, and dissolves
               </h2>
             </div>
             <a
@@ -124,17 +125,17 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
               onClick={(e) => onNavigateHref('#tools?tab=pilot', e)}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#55E6D0] px-4 py-2 text-xs font-bold text-[#090B10] hover:bg-[#7BF0DE]"
             >
-              <span>Start Step 1: Pilot Brief</span>
+              <span>Start Stage 1: Pilot Brief</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {UNIFIED_LOOP_STAGES.map((st, idx) => {
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+            {INDIAN_SIX_STAGE_METHOD.map((st, idx) => {
               const active = idx === selectedStageIdx;
               return (
                 <button
-                  key={st.id}
+                  key={st.stageNum}
                   type="button"
                   onClick={() => setSelectedStageIdx(idx)}
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-colors ${
@@ -145,9 +146,9 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
                 >
                   <div>
                     <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                      {st.shortTitle}
+                      Stage {st.stageNum}
                     </div>
-                    <div className="mt-1 text-xs font-extrabold text-[#F5F6FA]">{st.title}</div>
+                    <div className="mt-1 text-xs font-extrabold text-[#F5F6FA]">{st.shortTitle}</div>
                   </div>
                   <div className="mt-2 border-t border-[#212734] pt-2 text-[10px] text-[#A5ADBD]">
                     <strong className="text-[#F5F6FA]">Owner:</strong> {st.owner}
@@ -157,12 +158,12 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
             })}
           </div>
 
-          {/* Focused Active Step Detail */}
+          {/* Focused Active Stage Detail */}
           <div className="double-bezel rounded-2xl p-5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#212734] pb-3">
               <h3 className="text-base font-extrabold text-[#F5F6FA]">{activeStage.title}</h3>
-              <span className="rounded-full bg-[#2A2113] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F4BD67]">
-                Boundary: {activeStage.boundary}
+              <span className="rounded-full bg-[#2A1418] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F79A9D]">
+                Stopping Rule: {activeStage.stoppingCondition}
               </span>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -182,6 +183,42 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
               </div>
             </div>
           </div>
+
+          {/* Interactive 6-Stage Loop & Decline Safeguard Flowchart */}
+          <FlowchartDiagram
+            title="Interactive 6-Stage Method Flow · Click Any Stage to Sync Above"
+            caption="Follows one complete cycle from unauthenticated consent through evidence verification and mandatory wrap dissolution."
+            width={1060}
+            height={210}
+            selectedNodeId={`st-${selectedStageIdx + 1}`}
+            onSelectNode={(nodeId) => {
+              const n = Number(nodeId.replace('st-', ''));
+              if (!Number.isNaN(n) && n >= 1 && n <= INDIAN_SIX_STAGE_METHOD.length) {
+                setSelectedStageIdx(n - 1);
+              }
+            }}
+            nodes={INDIAN_SIX_STAGE_METHOD.map((st, idx) => ({
+              id: `st-${st.stageNum}`,
+              x: 16 + idx * 172,
+              y: 26,
+              w: 156,
+              h: 74,
+              tag: `Stage ${st.stageNum}`,
+              title: st.shortTitle,
+              subtitle: st.owner.slice(0, 22),
+              detail: `${st.action} | Stopping rule: ${st.stoppingCondition}`,
+              tone: idx === 0 || idx === 3 ? 'cyan' : idx === 2 || idx === 5 ? 'amber' : 'violet',
+            }))}
+            edges={[
+              { from: 'st-1', to: 'st-2', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              { from: 'st-2', to: 'st-3', fromSide: 'right', toSide: 'left', tone: 'violet' },
+              { from: 'st-3', to: 'st-4', fromSide: 'right', toSide: 'left', tone: 'amber' },
+              { from: 'st-4', to: 'st-5', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+              { from: 'st-5', to: 'st-6', fromSide: 'right', toSide: 'left', tone: 'violet' },
+              { from: 'st-6', to: 'st-1', fromSide: 'bottom', toSide: 'bottom', label: 'Consented pattern only', dashed: true, tone: 'amber', bendOffsetY: 54 },
+            ]}
+            stepOrder={['st-1', 'st-2', 'st-3', 'st-4', 'st-5', 'st-6']}
+          />
         </div>
       </section>
 
@@ -564,6 +601,82 @@ export const ProtocolPage: React.FC<ProtocolPageProps> = ({ onNavigateHref }) =>
                   </div>
                   <p className="mt-1.5 text-[#A5ADBD]">{FICTIONAL_MATCH_DEMO.appealRoute}</p>
                 </div>
+              </div>
+
+              {/* Newcomer Work-Sample Entry, Hold Expiry & Decline-Without-Penalty Flowchart */}
+              <FlowchartDiagram
+                title="Specialist Matching Safeguards · Work-Sample Qualification, Credit Correction & Hold Release"
+                caption="Protects newcomers from past-credit gatekeeping and shields craft specialists from unpaid holds or retaliatory blacklisting."
+                width={940}
+                height={186}
+                nodes={[
+                  {
+                    id: 'm-sample',
+                    x: 16,
+                    y: 48,
+                    w: 195,
+                    h: 72,
+                    tag: 'Newcomer Entry',
+                    title: 'Work Sample & Language',
+                    subtitle: 'Scored on craft test, not IMDb',
+                    detail: 'Newcomers qualify via consented work samples and target language verification rather than existing studio credits alone.',
+                    tone: 'cyan',
+                  },
+                  {
+                    id: 'm-credit',
+                    x: 245,
+                    y: 48,
+                    w: 195,
+                    h: 72,
+                    tag: 'Fairness Gate',
+                    title: 'Correct Record Errors',
+                    subtitle: 'Challenge misattributed wrap note',
+                    detail: 'Before any shortlist issues, workers inspect and request factual correction of credit or timeline entries.',
+                    tone: 'violet',
+                  },
+                  {
+                    id: 'm-hold',
+                    x: 474,
+                    y: 48,
+                    w: 205,
+                    h: 72,
+                    tag: 'Clear Terms',
+                    title: 'Dated Hold & Release',
+                    subtitle: 'Explicit expiry + pay trigger',
+                    detail: 'Every shortlist option names its hold expiry timestamp, release owner, and disclosed sponsor check (zero paid rank overrides).',
+                    tone: 'amber',
+                  },
+                  {
+                    id: 'm-decline',
+                    x: 713,
+                    y: 48,
+                    w: 205,
+                    h: 72,
+                    tag: 'Worker Protection',
+                    title: 'Decline Without Penalty',
+                    subtitle: 'Zero score drop for refusal',
+                    detail: 'Saying No to unpaid rush overtime or unsafe schedules records NO negative availability or reliability penalty.',
+                    tone: 'cyan',
+                  },
+                ]}
+                edges={[
+                  { from: 'm-sample', to: 'm-credit', fromSide: 'right', toSide: 'left', tone: 'cyan' },
+                  { from: 'm-credit', to: 'm-hold', fromSide: 'right', toSide: 'left', tone: 'violet' },
+                  { from: 'm-hold', to: 'm-decline', fromSide: 'right', toSide: 'left', tone: 'amber' },
+                ]}
+                stepOrder={['m-sample', 'm-credit', 'm-hold', 'm-decline']}
+              />
+
+              <div className="rounded-xl border border-[#212734] bg-[#0C0F16] p-4 text-xs">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                  Indian Specialist Context Note
+                </div>
+                <p className="mt-1 text-[#D8DCE7]">
+                  Matching covers independent regional subtitlers, dubbing directors, post finishing leads, and live
+                  sound engineers with explicit spoken-language fluency tags. Sponsor payments NEVER boost a candidate
+                  above craft fit or availability truth.
+                </p>
               </div>
             </div>
           )}

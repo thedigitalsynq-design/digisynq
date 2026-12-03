@@ -43,8 +43,8 @@ export const TopNav: React.FC<TopNavProps> = ({
             <div className="text-sm font-extrabold tracking-tight text-[#F5F6FA] transition-colors group-hover:text-[#55E6D0]">
               DIGISYNQ
             </div>
-            <div className="hidden font-mono text-[9px] tracking-wider text-[#A5ADBD] sm:block">
-              NEUTRAL COORDINATION
+            <div className="hidden font-mono text-[9px] tracking-wider text-[#A5ADBD] xl:block">
+              HANDOFF STEWARDSHIP
             </div>
           </div>
         </a>
@@ -63,7 +63,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 onClick={(e) => onNavigateHref(href, e)}
-                className={`flex min-h-[34px] items-center justify-center rounded-xl px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors lg:rounded-full lg:px-3.5 ${
+                className={`flex min-h-[34px] items-center justify-center rounded-xl px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors lg:rounded-full lg:px-2.5 xl:px-3 ${
                   active
                     ? 'bg-[#1E2432] text-[#55E6D0] ring-1 ring-[#55E6D0]/35'
                     : 'text-[#A5ADBD] hover:bg-white/[0.05] hover:text-[#F5F6FA]'
@@ -110,9 +110,9 @@ export const TopNav: React.FC<TopNavProps> = ({
           <a
             href={pilotHref}
             onClick={(e) => onNavigateHref(pilotHref, e)}
-            className="hidden min-h-[34px] items-center gap-1 rounded-full bg-[#55E6D0] px-3.5 py-1.5 text-xs font-bold text-[#090B10] transition-colors hover:bg-[#7BF0DE] xl:inline-flex"
+            className="hidden min-h-[34px] shrink-0 items-center gap-1 rounded-full bg-[#55E6D0] px-3 py-1.5 text-[11px] font-bold whitespace-nowrap text-[#090B10] transition-colors hover:bg-[#7BF0DE] xl:inline-flex"
           >
-            <span>Bring a stalled handoff</span>
+            <span>Pilot Brief</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </a>
         </div>

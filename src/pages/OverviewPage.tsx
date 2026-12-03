@@ -1,23 +1,26 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  Film,
   CheckCircle2,
   AlertTriangle,
   ShieldCheck,
-  Layers,
+  FileCheck2,
+  Clock,
+  MapPin,
+  Box,
+  GitBranch,
+  Lightbulb,
 } from 'lucide-react';
 import {
-  CORE_HYPOTHESIS,
-  HYPOTHESIS_TESTS,
-  STAKEHOLDER_DIE_FACES,
-  STAKEHOLDER_OPERATING_FLOWS,
-  UNIFIED_CONCEPT_TITLE,
-  WORKED_WRAP_EXAMPLE,
-  WRAP_GUARDRAIL_CHECKS,
-} from '../data/strategyData.ts';
+  BELAKINA_DIE_FACES,
+  FLAGSHIP_RELEASE_META,
+  FOUR_ENTRY_QUESTIONS,
+  RELEASE_MANIFEST_FIELDS,
+  VENUE_DISPATCH_TABLE,
+  VERIFY_FIRST_OPTIONS,
+} from '../data/indianReleaseData.ts';
 import { PAGES } from '../data/pages.ts';
-import { FlowchartDiagram } from '../components/FlowchartDiagram.tsx';
+import { FlowchartDiagram, type FlowEdge, type FlowNode } from '../components/FlowchartDiagram.tsx';
 
 interface OverviewPageProps {
   totalRows: number;
@@ -27,582 +30,681 @@ interface OverviewPageProps {
   onNavigateHref: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  MATCHED: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+  MISMATCH: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
+  UNRESOLVED: 'border-[#F4BD67]/40 bg-[#F4BD67]/12 text-[#F4BD67]',
+  BOOKED: 'border-[#9B8CFF]/40 bg-[#9B8CFF]/12 text-[#C4BAFF]',
+};
+
+const RELEASE_FLOW_NODES: FlowNode[] = [
+  {
+    id: 'rel-upload',
+    x: 40,
+    y: 40,
+    w: 220,
+    h: 72,
+    tag: 'Thu 18:10 IST · Trigger',
+    title: 'Cut v4.2 Uploaded',
+    subtitle: '28s trim in Scene 14',
+    detail:
+      'Distributor circulates Picture Cut v4.2 electronically while regional halls hold DCP v3.8 and approved Wed 16:00 IST Captions v3.8.',
+    tone: 'danger',
+  },
+  {
+    id: 'rel-meaning',
+    x: 330,
+    y: 40,
+    w: 220,
+    h: 72,
+    tag: 'Constituency A · Creative',
+    title: 'Writer / Director Check',
+    subtitle: 'Scene 14 wording diff',
+    detail:
+      'Director & writer inspect closing dialogue trim side by side; mechanical 28s offsets break dialogue nuance unless approved.',
+    tone: 'cyan',
+  },
+  {
+    id: 'rel-po',
+    x: 620,
+    y: 40,
+    w: 230,
+    h: 72,
+    tag: 'Constituency E · Producer',
+    title: 'PO or Hold v3.8 Gate',
+    subtitle: 'No unpaid rush work',
+    detail:
+      'Producer retains budget authority: issue paid overnight PO for Friday 07:00 IST QC OR lock synchronized Cut v3.8 through Sunday.',
+    tone: 'violet',
+  },
+  {
+    id: 'rel-sub',
+    x: 330,
+    y: 165,
+    w: 220,
+    h: 72,
+    tag: 'Constituency F · Captioner',
+    title: 'Subtitler Scope Reply',
+    subtitle: 'Accept paid PO or decline',
+    detail:
+      'Subtitler inspects locked v4.2 proxy + PO before starting overnight sync, or exercises the right to decline unpaid rush work.',
+    tone: 'amber',
+  },
+  {
+    id: 'rel-booth',
+    x: 620,
+    y: 165,
+    w: 230,
+    h: 72,
+    tag: 'Constituency H · Kaveri Booth',
+    title: '10:00 IST Spot Test',
+    subtitle: 'Verify Screen 1 CPL + CC',
+    detail:
+      'Night/morning projectionist logs DCP UUID match and 3-minute captioned playback 9 hours before Friday 19:15 IST door opening.',
+    tone: 'cyan',
+  },
+  {
+    id: 'rel-patron',
+    x: 900,
+    y: 100,
+    w: 230,
+    h: 76,
+    tag: 'Constituency K · Patron #KT-409',
+    title: 'Written Patron Notice',
+    subtitle: 'Verified hall or full refund',
+    detail:
+      'Deaf viewer receives written SMS/portal certainty—either confirmed captioned show OR instant full refund + transfer without technical guesswork.',
+    tone: 'amber',
+  },
+];
+
+const RELEASE_FLOW_EDGES: FlowEdge[] = [
+  { from: 'rel-upload', to: 'rel-meaning', fromSide: 'right', toSide: 'left', label: 'EDL diff', tone: 'danger' },
+  { from: 'rel-meaning', to: 'rel-po', fromSide: 'right', toSide: 'left', label: 'Meaning check', tone: 'cyan' },
+  { from: 'rel-po', to: 'rel-sub', fromSide: 'bottom', toSide: 'right', label: 'If PO signed', tone: 'amber' },
+  { from: 'rel-sub', to: 'rel-booth', fromSide: 'right', toSide: 'left', label: 'Synced SRT', tone: 'cyan' },
+  { from: 'rel-po', to: 'rel-booth', fromSide: 'bottom', toSide: 'top', label: 'Or hold v3.8', dashed: true, tone: 'violet' },
+  { from: 'rel-booth', to: 'rel-patron', fromSide: 'right', toSide: 'left', label: '11:00 IST notice', tone: 'amber' },
+];
+
 export const OverviewPage: React.FC<OverviewPageProps> = ({
   totalRows,
   sectorCount,
   categoryCount,
-  stageCount,
   onNavigateHref,
 }) => {
-  const [exampleMode, setExampleMode] = useState<'problem' | 'intervention'>('intervention');
-  const [selectedFlowNodeId, setSelectedFlowNodeId] = useState<string>('w-gate');
-  const [activeDieIdx, setActiveDieIdx] = useState<number>(0);
+  const [selectedVerifyId, setSelectedVerifyId] = useState<'package_version' | 'caption_sync' | 'show_listing'>(
+    'package_version'
+  );
+  const [selectedDieIdx, setSelectedDieIdx] = useState<number>(2); // Default to Subtitler / Captioner or cycle through all 6
 
-  const activeDieFace = STAKEHOLDER_DIE_FACES[activeDieIdx] ?? STAKEHOLDER_DIE_FACES[0];
-  const primaryFlow = STAKEHOLDER_OPERATING_FLOWS[0];
+  const activeVerify =
+    VERIFY_FIRST_OPTIONS.find((v) => v.id === selectedVerifyId) ?? VERIFY_FIRST_OPTIONS[0];
+  const activeDieFace = BELAKINA_DIE_FACES[selectedDieIdx] ?? BELAKINA_DIE_FACES[0];
+
   const pilotHref =
-    '#tools?tab=pilot&sector=Feature%20film&blocker=Missing%20camera%20logs%20at%20unit%20wrap';
+    '#tools?tab=pilot&sector=Feature%20film&blocker=Cut%20v4.2%20vs%20Approved%20Captions%20v3.8%20ahead%20of%20Friday%20show';
+
+  const scrollToManifest = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const el = document.getElementById('manifest-section');
+    if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+  };
 
   return (
     <div>
-      {/* HERO — Built around one recognizable production failure */}
-      <section className="relative overflow-clip bg-[#090B10] px-4 pt-10 pb-12 sm:px-6 lg:px-8 lg:pt-14 lg:pb-16">
+      {/* 1. HERO — Thursday 19:40 IST Recognizable Production Situation First */}
+      <section className="relative overflow-clip border-b border-[#212734] bg-[#090B10] px-4 pt-9 pb-11 sm:px-6 lg:px-8 lg:pt-12 lg:pb-14">
         <div
           className="projector-wash"
           aria-hidden="true"
           style={
             {
               '--wash-primary': 'rgba(85, 230, 208, 0.08)',
-              '--wash-secondary': 'rgba(244, 189, 103, 0.05)',
+              '--wash-secondary': 'rgba(155, 140, 255, 0.06)',
             } as React.CSSProperties
           }
         />
 
-        <div className="relative mx-auto max-w-7xl space-y-8">
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold tracking-[0.12em] uppercase">
-                <span className="h-2 w-2 rounded-full bg-[#F4BD67]" aria-hidden="true" />
-                <span className="text-[#F4BD67]">Working hypothesis</span>
-                <span className="text-[#4B5569]" aria-hidden="true">·</span>
-                <span className="text-[#A5ADBD]">{UNIFIED_CONCEPT_TITLE}</span>
+        <div className="relative z-10 mx-auto max-w-7xl space-y-6">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            {/* Left narrative */}
+            <div className="space-y-4 lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold">
+                <span className="rounded-full border border-[#F4BD67]/40 bg-[#F4BD67]/10 px-2.5 py-0.5 text-[#F4BD67]">
+                  {FLAGSHIP_RELEASE_META.evidenceStatus} · Fictional Independent Feature
+                </span>
+                <span className="rounded-full border border-white/10 bg-[#171C27] px-2.5 py-0.5 text-[#A5ADBD]">
+                  {FLAGSHIP_RELEASE_META.decisionTimestamp}
+                </span>
               </div>
 
-              <h1 className="mt-4 text-[clamp(1.95rem,3.9vw,3.15rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-[#F5F6FA]">
-                A shoot wraps. The editor is waiting. Camera logs are missing—and{' '}
-                <span className="text-[#55E6D0]">nobody owns the turnover sign-off.</span>
+              <h1 className="text-[clamp(1.9rem,4.1vw,3.15rem)] leading-[1.06] font-extrabold tracking-[-0.03em] text-[#F5F6FA]">
+                See the same handoff from another seat.
               </h1>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#A5ADBD]">
-                DIGISYNQ works between independent production companies, freelancers, post houses,
-                and distributors to pinpoint where deliverables, approvals, payments, and credits
-                stall—and help those teams agree on written handoff rules without handing over
-                creative or budget authority.
+              <p className="max-w-2xl text-base leading-relaxed text-[#D8DCE7]">
+                <strong className="text-[#F5F6FA]">Thursday evening dilemma:</strong> On the fictional Kannada
+                independent feature <em className="text-[#55E6D0]">{FLAGSHIP_RELEASE_META.workingTitle}</em>, the
+                distributor sends <strong className="text-[#F5F6FA]">Picture Cut v4.2</strong> at 18:10 IST—trimming
+                Scene 14 by 28 seconds. Approved captions match <strong className="text-[#F5F6FA]">v3.8</strong>,{' '}
+                <strong className="text-[#F5F6FA]">Kaveri Talkies</strong> Screen 1 holds v3.8, and Deaf patron{' '}
+                <strong className="font-mono text-[#F4BD67]">Ticket #KT-409</strong> is booked for tomorrow’s
+                advertised 19:15 IST captioned show.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              {/* Category Definition */}
+              <div className="rounded-2xl border border-[#292F3C] bg-[#121620]/90 p-4">
+                <div className="font-mono text-[10px] font-bold tracking-wider text-[#55E6D0] uppercase">
+                  Entertainment Handoff Stewardship
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#A5ADBD]">
+                  DIGISYNQ helps independent parties establish <strong className="text-[#F5F6FA]">what is due</strong>,{' '}
+                  <strong className="text-[#F5F6FA]">who can decide</strong>,{' '}
+                  <strong className="text-[#F5F6FA]">who depends on that decision</strong>,{' '}
+                  <strong className="text-[#F5F6FA]">who carries the cost of delay</strong>, and{' '}
+                  <strong className="text-[#F5F6FA]">what evidence closes the issue</strong>. Producers keep hiring and
+                  budget authority; creators keep creative decisions; vendors own execution; workers can decline.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
-                  href={pilotHref}
-                  onClick={(e) => onNavigateHref(pilotHref, e)}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#55E6D0] px-6 py-3 text-sm font-bold text-[#090B10] shadow-[0_0_24px_rgba(85,230,208,0.24)] transition-colors hover:bg-[#7BF0DE]"
+                  href="#overview#manifest-section"
+                  onClick={scrollToManifest}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#55E6D0] px-5 py-2.5 text-sm font-bold text-[#090B10] shadow-[0_0_24px_rgba(85,230,208,0.28)] transition-colors hover:bg-[#7BF0DE]"
                 >
-                  <span>Bring us a stalled handoff</span>
+                  <span>Inspect the release handoff</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
 
                 <a
-                  href="#atlas"
-                  onClick={(e) => onNavigateHref('#atlas', e)}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#3A4253] bg-[#171C27] px-6 py-3 text-sm font-bold text-[#F5F6FA] transition-colors hover:border-[#55E6D0]/60 hover:bg-[#1E2432]"
+                  href={pilotHref}
+                  onClick={(e) => onNavigateHref(pilotHref, e)}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#292F3C] bg-[#171C27] px-5 py-2.5 text-sm font-semibold text-[#F5F6FA] transition-colors hover:border-[#9B8CFF]/50 hover:text-[#9B8CFF]"
                 >
-                  <span>Explore the industry map</span>
+                  <span>Bring a stalled handoff</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            {/* Right: Clear Accountability Card */}
-            <div className="double-bezel min-w-0 space-y-3 rounded-3xl p-5 sm:p-6 lg:col-span-5">
-              <div className="flex items-center justify-between gap-2 border-b border-[#212734] pb-3">
-                <span className="font-mono text-[10px] font-bold tracking-wider text-[#55E6D0] uppercase">
-                  Who Does What · Plain Breakdown
+            {/* Right: Explicit Role Separation & Honest Evidence Status */}
+            <aside className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-5 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-bold tracking-wider text-[#F4BD67] uppercase">
+                  Release Decision Boundaries
                 </span>
-                <span className="rounded-full bg-[#2A2113] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F4BD67]">
-                  Illustrative scenario
+                <span className="rounded border border-[#292F3C] bg-[#171C27] px-2 py-0.5 font-mono text-[10px] text-[#A5ADBD]">
+                  0 published pilots
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 text-xs">
-                <div className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
-                  What DIGISYNQ Does
+              <p className="mt-2 text-xs leading-relaxed text-[#A5ADBD]">
+                {FLAGSHIP_RELEASE_META.cbfcContext}
+              </p>
+
+              <dl className="mt-4 space-y-2.5 text-xs">
+                <div className="rounded-xl border border-[#212734] bg-[#121620] p-3">
+                  <dt className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                    Decision Owner (Producer / Director / Distributor)
+                  </dt>
+                  <dd className="mt-1 text-[#D8DCE7]">
+                    Approves Scene 14 meaning, authorizes an overtime PO, or locks synchronized Cut v3.8 across Kaveri
+                    Talkies and Mysuru/Mangaluru halls.
+                  </dd>
                 </div>
-                <p className="mt-1 leading-relaxed text-[#F5F6FA]">
-                  {WORKED_WRAP_EXAMPLE.whatDigisynqDoes}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                {WORKED_WRAP_EXAMPLE.whatEachPartyReceives.map((item) => (
-                  <div
-                    key={item.party}
-                    className="rounded-xl border border-[#212734] bg-[#0C0F16] p-3 text-xs"
-                  >
-                    <div className="font-bold text-[#55E6D0]">{item.party}</div>
-                    <p className="mt-1 text-[#F5F6FA]">Receives: {item.receives}</p>
-                    <p className="mt-1 text-[11px] text-[#A5ADBD]">
-                      Decision retained: {item.retainsAuthority}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+                <div className="rounded-xl border border-[#212734] bg-[#121620] p-3">
+                  <dt className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
+                    Protected Worker Boundary (Subtitler & Projectionist)
+                  </dt>
+                  <dd className="mt-1 text-[#D8DCE7]">
+                    Subtitler retains the right to decline unpaid overnight rework; projectionist never improvises
+                    subtitle files over mismatched cuts.
+                  </dd>
+                </div>
+                <div className="rounded-xl border border-[#212734] bg-[#121620] p-3">
+                  <dt className="font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                    Patron & Audience Remedy (Ticket #KT-409)
+                  </dt>
+                  <dd className="mt-1 text-[#D8DCE7]">
+                    Booked Deaf viewer never diagnoses mastering files—receives timely written text notice plus alternate
+                    verified hall or full instant refund.
+                  </dd>
+                </div>
+              </dl>
+            </aside>
           </div>
 
-          {/* Scope & Honesty Ledger Bar */}
-          <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <dt className="font-mono text-[10px] font-bold tracking-wider text-[#9FA8BC] uppercase">
-                Who It Serves
-              </dt>
-              <dd className="mt-1 font-semibold text-[#F5F6FA]">
-                Filmmakers, working crew, post houses, rights teams, funders &amp; exhibitors
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[10px] font-bold tracking-wider text-[#9FA8BC] uppercase">
-                Taxonomy Combinations Mapped
-              </dt>
-              <dd className="mt-1 font-semibold text-[#55E6D0]">
-                {sectorCount} sectors × {categoryCount} roles = {totalRows.toLocaleString()} pairs ({stageCount} stage categories)
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[10px] font-bold tracking-wider text-[#9FA8BC] uppercase">
-                Public Evidence Status
-              </dt>
-              <dd className="mt-1 text-[#A5ADBD]">
-                <strong className="text-[#F4BD67]">Working hypothesis:</strong> 0 externally verified pilots published yet; field validation open.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[10px] font-bold tracking-wider text-[#9FA8BC] uppercase">
-                Decision &amp; Commercial Boundary
-              </dt>
-              <dd className="mt-1 text-[#A5ADBD]">
-                Producers keep hiring &amp; budget authority; freelancers can decline; disclosed pilot fees only.
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <div className="rule-fade" />
-
-      {/* SECTION 2: CONSOLIDATED WORKED EXAMPLE + 3 WRAP GUARDRAIL CHECKS */}
-      <section className="bg-[#10141D] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl space-y-8">
-          <div className="double-bezel overflow-clip rounded-3xl">
-            <div className="filmstrip-rail" aria-hidden="true" />
-            <div className="space-y-6 p-5 sm:p-8">
-              <div className="flex flex-col justify-between gap-4 border-b border-[#212734] pb-5 lg:flex-row lg:items-end">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold tracking-wider uppercase">
-                    <Film className="h-4 w-4 text-[#55E6D0]" aria-hidden="true" />
-                    <span className="text-[#55E6D0]">Worked Example · Camera-to-Post Turnover</span>
-                    <span className="rounded-full bg-[#2A2113] px-2 py-0.5 text-[10px] text-[#F4BD67]">
-                      {exampleMode === 'problem' ? 'Illustrative scenario' : 'Pilot target'}
-                    </span>
-                  </div>
-                  <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA]">
-                    {WORKED_WRAP_EXAMPLE.title}
-                  </h2>
-                  <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[#A5ADBD]">
-                    {WORKED_WRAP_EXAMPLE.sceneSetting}
-                  </p>
-                </div>
-
-                <div className="inline-flex shrink-0 rounded-full border border-[#292F3C] bg-[#0C0F16] p-1 text-[11px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setExampleMode('problem')}
-                    className={`rounded-full px-3.5 py-1.5 transition-colors ${
-                      exampleMode === 'problem'
-                        ? 'bg-[#2A1418] text-[#F79A9D]'
-                        : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
-                    }`}
-                  >
-                    Uncoordinated problem
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setExampleMode('intervention')}
-                    className={`rounded-full px-3.5 py-1.5 transition-colors ${
-                      exampleMode === 'intervention'
-                        ? 'bg-[#0E2B28] text-[#55E6D0]'
-                        : 'text-[#A5ADBD] hover:text-[#F5F6FA]'
-                    }`}
-                  >
-                    Proposed handoff rule
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-                <div className="space-y-4 lg:col-span-8">
-                  <FlowchartDiagram
-                    title={`Turnover Breakdown & Recovery Path (${
-                      exampleMode === 'problem' ? 'Illustrative scenario' : 'Pilot target'
-                    })`}
-                    caption="Select any step box or step controls to inspect owner, deadline, and recovery action"
-                    width={760}
-                    height={144}
-                    selectedNodeId={selectedFlowNodeId}
-                    onSelectNode={setSelectedFlowNodeId}
-                    nodes={[
-                      {
-                        id: 'w-wrap',
-                        x: 10,
-                        y: 26,
-                        w: 140,
-                        h: 64,
-                        tag: 'EVENT',
-                        title: 'Shoot Block Wraps',
-                        subtitle: 'Drives leave set',
-                        detail: WORKED_WRAP_EXAMPLE.sceneSetting,
-                        tone: 'neutral',
-                      },
-                      {
-                        id: 'w-miss',
-                        x: 162,
-                        y: 26,
-                        w: 140,
-                        h: 64,
-                        tag: 'MISSING ITEM',
-                        title: 'Missing Logs & Trims',
-                        subtitle: 'No slate manifest',
-                        detail: WORKED_WRAP_EXAMPLE.missingItem,
-                        tone: exampleMode === 'problem' ? 'danger' : 'amber',
-                      },
-                      {
-                        id: 'w-gate',
-                        x: 314,
-                        y: 26,
-                        w: 140,
-                        h: 64,
-                        tag: exampleMode === 'problem' ? 'NO OWNER' : 'OWNERS',
-                        title: exampleMode === 'problem' ? 'Unclear Sign-Off' : 'DIT + Post Sup',
-                        subtitle: exampleMode === 'problem' ? 'Bounces across chats' : '48h intake gate',
-                        detail: WORKED_WRAP_EXAMPLE.accountableOwner,
-                        tone: exampleMode === 'problem' ? 'danger' : 'cyan',
-                      },
-                      {
-                        id: 'w-dead',
-                        x: 466,
-                        y: 26,
-                        w: 140,
-                        h: 64,
-                        tag: 'CONSEQUENCE',
-                        title: exampleMode === 'problem' ? 'Conform Stall' : '12h / 24h Fix Sync',
-                        subtitle: exampleMode === 'problem' ? 'Crunch & late pay' : '48h max deadline',
-                        detail:
-                          exampleMode === 'problem'
-                            ? WORKED_WRAP_EXAMPLE.downstreamConsequence
-                            : `${WORKED_WRAP_EXAMPLE.deadline} ${WORKED_WRAP_EXAMPLE.recoveryPath}`,
-                        tone: exampleMode === 'problem' ? 'danger' : 'violet',
-                      },
-                      {
-                        id: 'w-rec',
-                        x: 618,
-                        y: 26,
-                        w: 132,
-                        h: 64,
-                        tag: exampleMode === 'problem' ? 'EXPOSED' : 'RECOVERED',
-                        title: exampleMode === 'problem' ? 'Delayed Cut' : 'Paid & Ready Cut',
-                        subtitle: exampleMode === 'problem' ? 'Post backlog' : 'Crew rest safe',
-                        detail:
-                          exampleMode === 'problem'
-                            ? WORKED_WRAP_EXAMPLE.withoutHandoffSpec.summary
-                            : WORKED_WRAP_EXAMPLE.withHandoffSpec.summary,
-                        tone: exampleMode === 'problem' ? 'danger' : 'cyan',
-                      },
-                    ]}
-                    edges={[
-                      { from: 'w-wrap', to: 'w-miss', fromSide: 'right', toSide: 'left', tone: 'amber' },
-                      {
-                        from: 'w-miss',
-                        to: 'w-gate',
-                        fromSide: 'right',
-                        toSide: 'left',
-                        dashed: exampleMode === 'problem',
-                        tone: exampleMode === 'problem' ? 'danger' : 'cyan',
-                      },
-                      {
-                        from: 'w-gate',
-                        to: 'w-dead',
-                        fromSide: 'right',
-                        toSide: 'left',
-                        dashed: exampleMode === 'problem',
-                        tone: exampleMode === 'problem' ? 'danger' : 'violet',
-                      },
-                      {
-                        from: 'w-dead',
-                        to: 'w-rec',
-                        fromSide: 'right',
-                        toSide: 'left',
-                        dashed: exampleMode === 'problem',
-                        tone: exampleMode === 'problem' ? 'danger' : 'cyan',
-                      },
-                    ]}
-                  />
-
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 text-xs">
-                      <div className="font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
-                        Missing Item
-                      </div>
-                      <p className="mt-1 leading-relaxed text-[#F5F6FA]">
-                        {WORKED_WRAP_EXAMPLE.missingItem}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 text-xs">
-                      <div className="font-mono text-[10px] font-bold text-[#F79A9D] uppercase">
-                        Consequence
-                      </div>
-                      <p className="mt-1 leading-relaxed text-[#A5ADBD]">
-                        {WORKED_WRAP_EXAMPLE.downstreamConsequence}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 text-xs">
-                      <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                        Accountable Owner &amp; Clock
-                      </div>
-                      <p className="mt-1 leading-relaxed text-[#F5F6FA]">
-                        {WORKED_WRAP_EXAMPLE.accountableOwner}
-                      </p>
-                      <p className="mt-1 font-mono text-[10px] text-[#55E6D0]">
-                        {WORKED_WRAP_EXAMPLE.deadline}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-[#212734] bg-[#0C0F16] p-3.5 text-xs">
-                      <div className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
-                        Recovery Path
-                      </div>
-                      <p className="mt-1 leading-relaxed text-[#A5ADBD]">
-                        {WORKED_WRAP_EXAMPLE.recoveryPath}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: Mandatory Guardrails Beside the Worked Example */}
-                <aside className="space-y-3 rounded-2xl border border-[#55E6D0]/30 bg-[#0C0F16] p-4 lg:col-span-4">
-                  <div className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-wider text-[#55E6D0] uppercase">
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>Outcome Validity Checks</span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[#A5ADBD]">
-                    Every worked recovery is tested against three fairness checks before counting
-                    as an improvement:
-                  </p>
-                  {WRAP_GUARDRAIL_CHECKS.map((chk) => (
-                    <div
-                      key={chk.id}
-                      className="rounded-xl border border-[#212734] bg-[#171C27] p-3 text-xs"
-                    >
-                      <div className="flex items-center gap-1.5 font-bold text-[#F5F6FA]">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F4BD67]" aria-hidden="true" />
-                        <span>{chk.title}</span>
-                      </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-[#A5ADBD]">{chk.rule}</p>
-                    </div>
-                  ))}
-                  <a
-                    href="#diagnosis?case=missing-turnover"
-                    onClick={(e) => onNavigateHref('#diagnosis?case=missing-turnover', e)}
-                    className="inline-flex items-center gap-1.5 pt-1 font-mono text-[11px] font-bold text-[#55E6D0] hover:underline"
-                  >
-                    <span>See full diagnosis &amp; invoice separation in Set &amp; Deal Realities</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </aside>
-              </div>
-            </div>
-            <div className="filmstrip-rail" aria-hidden="true" />
-          </div>
-
-          {/* SECTION 3: SIX-SIDED CINEMA PERSPECTIVE DIE (ONE SHARED TRAILER SPOILER DECISION) */}
-          <div className="double-bezel rounded-3xl p-5 sm:p-8">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#212734] pb-5 lg:flex-row lg:items-end">
-              <div>
-                <div className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-[#F4BD67] uppercase">
-                  <Layers className="h-4 w-4" aria-hidden="true" />
-                  <span>Six-Sided Cinema Perspective · Illustrative scenario</span>
-                </div>
-                <h2 className="mt-1.5 text-2xl font-extrabold text-[#F5F6FA]">
-                  One decision, six stakeholder positions: {activeDieFace.decisionScenario}
-                </h2>
-              </div>
-              <span className="text-xs text-[#A5ADBD]">
-                Select any stakeholder face to inspect their specific concern, decision right, and risk
+          {/* 2. THE FOUR ORDINARY-LANGUAGE QUESTIONS */}
+          <div className="pt-2">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-mono text-[11px] font-bold tracking-wider text-[#A5ADBD] uppercase">
+                Start from any question — no account, employer name, or confidential upload needed
+              </h2>
+              <span className="font-mono text-[10px] text-[#55E6D0]">
+                Saves notes locally on your phone/device only
               </span>
             </div>
 
-            <div className="mt-6 grid items-center gap-6 lg:grid-cols-12">
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#212734] bg-[#0C0F16] p-4 lg:col-span-4">
-                <svg
-                  viewBox="0 0 220 200"
-                  className="h-44 w-full max-w-[220px] select-none"
-                  role="img"
-                  aria-label={`Six-sided cinema perspective wheel, currently viewing ${activeDieFace.stakeholder}`}
-                >
-                  <circle cx="110" cy="100" r="80" fill="#10141D" stroke="#212734" />
-                  {STAKEHOLDER_DIE_FACES.map((face, idx) => {
-                    const a1 = ((idx * 60 - 90) * Math.PI) / 180;
-                    const a2 = (((idx + 1) * 60 - 90) * Math.PI) / 180;
-                    const aMid = (((idx + 0.5) * 60 - 90) * Math.PI) / 180;
-                    const x1 = 110 + Math.cos(a1) * 76;
-                    const y1 = 100 + Math.sin(a1) * 76;
-                    const x2 = 110 + Math.cos(a2) * 76;
-                    const y2 = 100 + Math.sin(a2) * 76;
-                    const mx = 110 + Math.cos(aMid) * 46;
-                    const my = 100 + Math.sin(aMid) * 46;
-                    const active = idx === activeDieIdx;
-                    return (
-                      <g
-                        key={face.id}
-                        onClick={() => setActiveDieIdx(idx)}
-                        className="cursor-pointer"
-                      >
-                        <polygon
-                          points={`110,100 ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`}
-                          fill={active ? face.tone : '#171C27'}
-                          fillOpacity={active ? 0.28 : 0.85}
-                          stroke={active ? face.tone : '#292F3C'}
-                          strokeWidth={active ? 1.8 : 1}
-                        />
-                        <circle
-                          cx={mx}
-                          cy={my}
-                          r={active ? 5 : 3}
-                          fill={active ? face.tone : '#4B5569'}
-                        />
-                      </g>
-                    );
-                  })}
-                  <circle cx="110" cy="100" r="24" fill="#090B10" stroke={activeDieFace.tone} strokeWidth="1.6" />
-                  <text
-                    x="110"
-                    y="103"
-                    textAnchor="middle"
-                    className="fill-[#F5F6FA] font-mono text-[8px] font-bold"
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {FOUR_ENTRY_QUESTIONS.map((item) => {
+                const isLocalScroll = item.route === '#overview#manifest-section';
+                return (
+                  <a
+                    key={item.id}
+                    href={item.route}
+                    onClick={(e) => {
+                      if (isLocalScroll) {
+                        scrollToManifest(e);
+                      } else {
+                        onNavigateHref(item.route, e);
+                      }
+                    }}
+                    className="group flex flex-col justify-between rounded-2xl border border-[#212734] bg-[#121620] p-4 transition-colors hover:border-[#55E6D0]/50 hover:bg-[#171C27]"
                   >
-                    TRAILER CUT
-                  </text>
-                </svg>
-                <div className="mt-1 text-center font-mono text-[10px] font-bold text-[#F4BD67]">
-                  {activeDieFace.stakeholder}
+                    <div>
+                      <p className="text-sm font-bold leading-snug text-[#F5F6FA] group-hover:text-[#55E6D0]">
+                        {item.question}
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-[#A5ADBD]">{item.summary}</p>
+                    </div>
+                    <div className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#55E6D0]">
+                      <span>Open path</span>
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. INTERACTIVE THURSDAY RELEASE MANIFEST + VERIFY FIRST CHOOSER */}
+      <section id="manifest-section" className="border-b border-[#212734] bg-[#0C0F16] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-8">
+          <div>
+            <span className="font-mono text-[11px] font-bold tracking-wider text-[#55E6D0] uppercase">
+              Worked Example 01 · Interactive Release Manifest
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F5F6FA]">
+              {FLAGSHIP_RELEASE_META.workingTitle} — Thursday 19:40 IST Version Ledger
+            </h2>
+            <p className="mt-1 max-w-3xl text-sm text-[#A5ADBD]">
+              Instead of guessing from group-chat screenshots, examine every live deliverable, owner, and status field in
+              one neutral table before selecting what to test first.
+            </p>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {RELEASE_MANIFEST_FIELDS.map((field) => (
+              <div
+                key={field.id}
+                className="flex flex-col justify-between rounded-xl border border-[#212734] bg-[#121620] p-4"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold tracking-wider text-[#A5ADBD] uppercase">
+                      {field.label}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        STATUS_BADGE[field.status] ?? STATUS_BADGE.UNRESOLVED
+                      }`}
+                    >
+                      {field.status}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm font-semibold leading-snug text-[#F5F6FA]">{field.value}</p>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#212734] pt-2.5 text-[11px] text-[#A5ADBD]">
+                  <span>
+                    <strong className="text-[#D8DCE7]">Owner:</strong> {field.owner}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#55E6D0]">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {field.timestampIst}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Choose What to Verify First */}
+          <div className="rounded-2xl border border-[#292F3C] bg-[#121620] p-5">
+            <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+              <div>
+                <h3 className="text-lg font-extrabold text-[#F5F6FA]">
+                  Choose what to verify first (smallest discriminating check)
+                </h3>
+                <p className="text-xs text-[#A5ADBD]">
+                  Test one fact before waking teams for unpaid overnight edits or cancelling valid Friday shows.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Choose verification check">
+              {VERIFY_FIRST_OPTIONS.map((opt) => {
+                const active = opt.id === selectedVerifyId;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedVerifyId(opt.id)}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-[#55E6D0] bg-[#0E2B28] text-[#55E6D0]'
+                        : 'border-[#292F3C] bg-[#171C27] text-[#A5ADBD] hover:text-[#F5F6FA]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 grid gap-4 rounded-xl border border-[#212734] bg-[#0C0F16] p-4 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-7">
+                <div>
+                  <div className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">Question Tested</div>
+                  <p className="mt-1 text-sm font-semibold text-[#F5F6FA]">{activeVerify.question}</p>
+                </div>
+                <div>
+                  <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                    Smallest Objective Check
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#D8DCE7]">{activeVerify.smallestCheck}</p>
+                </div>
+                <div>
+                  <div className="font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                    If Confirmed — Practical Consequence
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#D8DCE7]">{activeVerify.findingIfConfirmed}</p>
                 </div>
               </div>
 
-              <div className="space-y-4 lg:col-span-8">
-                <div className="flex flex-wrap gap-2" role="tablist" aria-label="Cinema perspective stakeholders">
-                  {STAKEHOLDER_DIE_FACES.map((face, idx) => (
-                    <button
-                      key={face.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeDieIdx === idx}
-                      onClick={() => setActiveDieIdx(idx)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                        activeDieIdx === idx
-                          ? 'bg-[#F4BD67] text-[#090B10]'
-                          : 'border border-[#292F3C] bg-[#0C0F16] text-[#A5ADBD] hover:text-[#F5F6FA]'
-                      }`}
-                    >
-                      {face.stakeholder}
-                    </button>
-                  ))}
+              <div className="space-y-3 lg:col-span-5">
+                <div className="rounded-lg border border-[#212734] bg-[#121620] p-3">
+                  <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">Who Owns Next Action</div>
+                  <p className="mt-1 text-xs text-[#D8DCE7]">{activeVerify.whoMustAct}</p>
                 </div>
-
-                <div className="grid gap-3 md:grid-cols-3" role="tabpanel" aria-live="polite">
-                  <div className="rounded-2xl border border-[#F2666B]/30 bg-[#2A1418]/50 p-4">
-                    <div className="font-mono text-[10px] font-bold text-[#F79A9D] uppercase">
-                      Distinct Concern
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#F5F6FA]">
-                      {activeDieFace.concern}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-[#55E6D0]/30 bg-[#0E2B28]/55 p-4">
-                    <div className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                      Decision They Own
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#F5F6FA]">
-                      {activeDieFace.decisionOwned}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-[#9B8CFF]/30 bg-[#191634]/55 p-4">
-                    <div className="font-mono text-[10px] font-bold text-[#C7BEFF] uppercase">
-                      Practical Consequence
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#F5F6FA]">
-                      {activeDieFace.consequence}
-                    </p>
-                  </div>
+                <div className="rounded-lg border border-[#212734] bg-[#121620] p-3">
+                  <div className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">Agreed Options</div>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-[#A5ADBD]">
+                    {activeVerify.agreedAlternatives.map((alt) => (
+                      <li key={alt}>{alt}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3">
+                  <div className="font-mono text-[10px] font-bold text-rose-300 uppercase">Unresolved Boundary</div>
+                  <p className="mt-1 text-xs text-rose-100/90">{activeVerify.unresolvedObligations}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* SECTION 4: WORKFLOW PREVIEW + TESTABLE PROMISE + DIRECT LINKS TO SECTIONS */}
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="double-bezel rounded-3xl p-6 lg:col-span-6">
-              <div className="font-mono text-[11px] font-bold tracking-wider text-[#55E6D0] uppercase">
-                How Stakeholder Coordination Works
+          {/* Interactive Release Decision Flow & Key Handoff Insights */}
+          <div className="space-y-4">
+            <FlowchartDiagram
+              title="Interactive Decision Flow · Thursday 19:40 IST Release Branch"
+              caption="Step through how Cut v4.2 branches between paid caption reconform, holding synchronized v3.8, booth verification, and Patron #KT-409 notice."
+              width={1160}
+              height={280}
+              nodes={RELEASE_FLOW_NODES}
+              edges={RELEASE_FLOW_EDGES}
+              stepOrder={['rel-upload', 'rel-meaning', 'rel-po', 'rel-sub', 'rel-booth', 'rel-patron']}
+            />
+
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="rounded-xl border border-[#212734] bg-[#121620] p-4">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                  Insight 01 · Never Guess From Chat
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#D8DCE7]">
+                  Reading the ingested server UUID before editing captions prevents 100% of wasted rework if venues
+                  never decrypted the newer cut.
+                </p>
               </div>
-              <h2 className="mt-1.5 text-xl font-extrabold text-[#F5F6FA]">
-                {primaryFlow.stakeholder}: {primaryFlow.steps[0]?.headline}
+              <div className="rounded-xl border border-[#212734] bg-[#121620] p-4">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
+                  <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+                  Insight 02 · Separate Cost From Craft
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#D8DCE7]">
+                  The Writer verifies Scene 14 meaning; the Producer authorizes overtime money; the Subtitler retains
+                  the right to decline unpaid rush hours.
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#212734] bg-[#121620] p-4">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Insight 03 · Honest Listing Beat Late Apologies
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#D8DCE7]">
+                  A written 11:00 IST portal update gives Ticket #KT-409 dignity and choice; silence until showtime turns
+                  a technical hitch into public exclusion.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. SIX-SIDED PERSPECTIVE CUBE — All 6 Stakeholders Respond to This Same Thursday Cut Decision */}
+      <section className="border-b border-[#212734] bg-[#090B10] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+            <div>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[#9B8CFF] uppercase">
+                <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                Six-Sided Cinema Perspective · One Release Decision
+              </span>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F5F6FA]">
+                Inspect the same Thursday mismatch from all six affected seats
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#A5ADBD]">
-                {primaryFlow.steps[0]?.behindNodeAction}{' '}
-                <strong className="text-[#F5F6FA]">{primaryFlow.steps[0]?.sharedBoundary}</strong>
-              </p>
+            </div>
+            <span className="font-mono text-[11px] text-[#A5ADBD]">
+              Select any seat below to update the active response card
+            </span>
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6" role="tablist" aria-label="Six stakeholder seats">
+            {BELAKINA_DIE_FACES.map((face, idx) => {
+              const active = idx === selectedDieIdx;
+              return (
+                <button
+                  key={face.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedDieIdx(idx)}
+                  className={`flex flex-col rounded-xl border p-3 text-left transition-colors ${
+                    active
+                      ? 'border-[#55E6D0] bg-[#171C27]'
+                      : 'border-[#212734] bg-[#121620] hover:border-[#292F3C] hover:bg-[#171C27]/60'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] font-bold" style={{ color: face.tone }}>
+                    {face.constituencyCode}
+                  </span>
+                  <span className="mt-1 text-xs font-bold leading-snug text-[#F5F6FA]">{face.stakeholder}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Die Face Detail */}
+          <div className="rounded-2xl border border-[#292F3C] bg-[#121620] p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#212734] pb-4">
+              <div>
+                <div className="font-mono text-[11px] font-bold uppercase" style={{ color: activeDieFace.tone }}>
+                  Seat Response · {activeDieFace.constituencyCode}
+                </div>
+                <h3 className="mt-1 text-xl font-extrabold text-[#F5F6FA]">{activeDieFace.stakeholder}</h3>
+                <p className="mt-0.5 text-sm text-[#A5ADBD]">{activeDieFace.perspectiveHeadline}</p>
+              </div>
+
               <a
-                href="#protocol"
-                onClick={(e) => onNavigateHref('#protocol', e)}
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#55E6D0]/45 bg-[#0E2B28] px-4 py-2 text-xs font-bold text-[#55E6D0] transition-colors hover:bg-[#55E6D0] hover:text-[#090B10]"
+                href={activeDieFace.toolsDocTarget}
+                onClick={(e) => onNavigateHref(activeDieFace.toolsDocTarget, e)}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#55E6D0]/50 bg-[#0E2B28] px-4 py-2 text-xs font-bold text-[#55E6D0] transition-colors hover:bg-[#55E6D0] hover:text-[#090B10]"
               >
-                <span>Open 8-step protocol, decision rights &amp; A–F fallbacks</span>
+                <span>{activeDieFace.nextActionLabel}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="double-bezel rounded-3xl p-6 lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-bold tracking-wider text-[#9B8CFF] uppercase">
-                  Core Testable Hypothesis
-                </span>
-                <span className="rounded-full bg-[#2A2113] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F4BD67]">
-                  Working hypothesis · 0 pilots published
-                </span>
+            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-[#212734] bg-[#0C0F16] p-3.5">
+                <div className="font-mono text-[10px] font-bold text-[#A5ADBD] uppercase">What They Hold Now</div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#D8DCE7]">{activeDieFace.holdsRightNow}</p>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#F5F6FA]">{CORE_HYPOTHESIS}</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {HYPOTHESIS_TESTS.map((t) => (
-                  <div key={t.id} className="rounded-xl border border-[#212734] bg-[#0C0F16] p-2.5 text-[11px]">
-                    <div className="flex items-center gap-1 font-bold text-[#55E6D0]">
-                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>{t.label}</span>
-                    </div>
-                  </div>
-                ))}
+
+              <div className="rounded-xl border border-[#212734] bg-[#0C0F16] p-3.5">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Decision Owned
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#D8DCE7]">{activeDieFace.decisionOwned}</p>
+              </div>
+
+              <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3.5">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-rose-300 uppercase">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Cannot Be Asked To
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-rose-100/90">{activeDieFace.cannotBeAskedTo}</p>
+              </div>
+
+              <div className="rounded-xl border border-[#F4BD67]/25 bg-[#F4BD67]/5 p-3.5">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-[#F4BD67] uppercase">
+                  <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Evidence Needed
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#F5F6FA]">{activeDieFace.evidenceNeeded}</p>
+                <p className="mt-2 border-t border-white/10 pt-2 text-[11px] text-[#A5ADBD]">
+                  <strong className="text-[#F4BD67]">Risk carried:</strong> {activeDieFace.riskAndCostCarried}
+                </p>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* SECTION 5: STREAMLINED SECTION DIRECTORY (excluding overview itself) */}
+      {/* 5. THREE-VENUE VERSION DISPATCH TABLE */}
+      <section id="venue-dispatch" className="border-b border-[#212734] bg-[#0C0F16] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-5">
+          <div>
+            <span className="font-mono text-[11px] font-bold tracking-wider text-[#F4BD67] uppercase">
+              Release Circulation Across Independent Halls
+            </span>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F5F6FA]">
+              Why one uncoordinated Thursday cut breaks Friday across three venues
+            </h2>
+            <p className="mt-1 max-w-3xl text-sm text-[#A5ADBD]">
+              Regional Indian releases regularly span single-screen DCP booths, multi-screen e-delivery queues, and
+              courier hard drives arriving a day apart.
+            </p>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            {VENUE_DISPATCH_TABLE.map((v) => (
+              <div key={v.venueName} className="rounded-2xl border border-[#212734] bg-[#121620] p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-[#F5F6FA]">{v.venueName}</h3>
+                    <div className="mt-0.5 flex items-center gap-1 text-xs text-[#A5ADBD]">
+                      <MapPin className="h-3 w-3 text-[#55E6D0]" aria-hidden="true" />
+                      <span>{v.city}</span>
+                    </div>
+                  </div>
+                  <span className="rounded border border-[#292F3C] bg-[#171C27] px-2 py-0.5 font-mono text-[10px] text-[#9B8CFF]">
+                    {v.screenType}
+                  </span>
+                </div>
+
+                <dl className="space-y-2 text-xs">
+                  <div className="rounded-lg bg-[#0C0F16] p-2.5">
+                    <dt className="font-mono text-[10px] text-[#A5ADBD] uppercase">Package Held Tonight</dt>
+                    <dd className="mt-0.5 font-mono text-[11px] text-[#F5F6FA]">{v.packageHeld}</dd>
+                  </div>
+                  <div className="rounded-lg bg-[#0C0F16] p-2.5">
+                    <dt className="font-mono text-[10px] text-[#A5ADBD] uppercase">Caption State</dt>
+                    <dd className="mt-0.5 text-[#D8DCE7]">{v.captionState}</dd>
+                  </div>
+                  <div className="rounded-lg bg-[#0C0F16] p-2.5">
+                    <dt className="font-mono text-[10px] text-[#A5ADBD] uppercase">Public Show Listing</dt>
+                    <dd className="mt-0.5 text-[#F4BD67]">{v.fridayShowPromise}</dd>
+                  </div>
+                </dl>
+
+                <div className="rounded-lg border border-[#55E6D0]/25 bg-[#0E2B28]/40 p-2.5 text-xs text-[#D8DCE7]">
+                  <strong className="text-[#55E6D0]">Required Check:</strong> {v.actionRequired}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. HONEST SCOPE & CLEAN SITE SEQUENCE */}
+      <section className="bg-[#090B10] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-6">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+            <div>
+              <span className="font-mono text-[11px] font-bold tracking-wider text-[#55E6D0] uppercase">
+                Complete Ecosystem Scope · {totalRows.toLocaleString()} Baseline Combinations
+              </span>
+              <h2 className="mt-1 text-xl font-extrabold text-[#F5F6FA]">
+                Continue from this single film decision across every Indian workflow
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs text-[#A5ADBD]">
+                DIGISYNQ combines 13 stakeholder constituencies with {sectorCount} sectors × {categoryCount} baseline role
+                archetypes (= {totalRows.toLocaleString()} hypothesis combinations). Published empirical pilot count: 0.
+              </p>
+            </div>
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {PAGES.filter((p) => p.id !== 'overview').map((p) => {
+            {PAGES.slice(1).map((p) => {
               const href = `#${p.id}`;
               return (
                 <a
                   key={p.id}
                   href={href}
                   onClick={(e) => onNavigateHref(href, e)}
-                  className="double-bezel group flex flex-col justify-between rounded-2xl p-4 text-left transition-colors hover:border-[#55E6D0]/50"
+                  className="group flex flex-col justify-between rounded-xl border border-[#212734] bg-[#121620] p-4 transition-colors hover:border-[#55E6D0]/50 hover:bg-[#171C27]"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-bold text-[#55E6D0] uppercase">
-                        {p.label}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#A5ADBD] group-hover:translate-x-0.5 group-hover:text-[#55E6D0]" aria-hidden="true" />
+                    <div className="font-mono text-[10px] font-bold text-[#9B8CFF] uppercase">
+                      {p.num} · {p.label}
                     </div>
-                    <h3 className="mt-1.5 text-sm font-extrabold text-[#F5F6FA]">{p.title}</h3>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#A5ADBD]">{p.subtitle}</p>
+                    <div className="mt-1 text-sm font-bold text-[#F5F6FA] group-hover:text-[#55E6D0]">
+                      {p.title}
+                    </div>
+                  </div>
+                  <div className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] text-[#55E6D0]">
+                    <span>Go to {p.label}</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </div>
                 </a>
               );
             })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#F4BD67]/25 bg-[#F4BD67]/5 px-4 py-3 text-xs text-[#A5ADBD]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#F4BD67]" aria-hidden="true" />
+            <span>
+              <strong className="text-[#F5F6FA]">Zero fabricated metrics:</strong> All names (<em>Path of Light</em>,{' '}
+              <em>Kaveri Talkies</em>, ticket <span className="font-mono">#KT-409</span>) are fictional illustrative
+              examples built for review and practitioner critique.
+            </span>
           </div>
         </div>
       </section>
